@@ -53,3 +53,14 @@ Image/
 test-results/
 playwright-report/
 tools/
+
+# jetons temporaires (ne jamais committer)
+.tokens.tmp.json
+tools/session-check.mjs
+
+# tests locaux
+.localdb/
+tmp-*.cjs
+tmp-*.js
+tmp-*.py
+

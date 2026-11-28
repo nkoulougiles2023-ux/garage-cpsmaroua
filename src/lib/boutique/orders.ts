@@ -127,6 +127,11 @@ export async function notifierPersonnel(params: {
   message: string;
   lien?: string;
 }): Promise<void> {
+  // Certains nombres formatés en français contiennent une espace fine
+  // insécable (U+202F) que refusent les bases de données non UTF-8.
+  const nettoyer = (valeur: string) => valeur.replace(/[\u202F\u00A0]/g, " ");
+  const titre = nettoyer(params.titre);
+  const message = nettoyer(params.message);
   try {
     const personnel = await db.user.findMany({
       where: { role: { in: ["ADMIN", "MAGASINIER", "RECEPTIONNISTE"] }, isActive: true },
@@ -137,8 +142,8 @@ export async function notifierPersonnel(params: {
     await db.notification.createMany({
       data: personnel.map((membre) => ({
         userId: membre.id,
-        titre: params.titre,
-        message: params.message,
+        titre,
+        message,
         lien: params.lien,
       })),
     });

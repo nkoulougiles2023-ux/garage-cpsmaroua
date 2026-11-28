@@ -47,6 +47,8 @@ export async function markAllAsRead() {
   revalidatePath("/");
 }
 
+const nettoyerTexte = (valeur: string) => valeur.replace(/[\u202F\u00A0]/g, " ");
+
 export async function createNotificationForRole(
   role: string,
   titre: string,
@@ -67,8 +69,8 @@ export async function createNotificationForRole(
   await db.notification.createMany({
     data: users.map((u) => ({
       userId: u.id,
-      titre,
-      message,
+      titre: nettoyerTexte(titre),
+      message: nettoyerTexte(message),
       lien,
     })),
   });
@@ -98,8 +100,8 @@ export async function createNotificationForAllStaff(
   await db.notification.createMany({
     data: users.map((u) => ({
       userId: u.id,
-      titre,
-      message,
+      titre: nettoyerTexte(titre),
+      message: nettoyerTexte(message),
       lien,
     })),
   });
