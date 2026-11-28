@@ -25,7 +25,7 @@ Identité réelle (bandeau `public/CPS1.png` et plaque `public/CPS2.png`) :
 - **Auth:** NextAuth v5 credentials, JWT ; `src/middleware.ts` protège tout sauf le site public
 - **Styling:** Tailwind CSS v4 (app) + CSS custom (public)
 - **Langue:** français uniquement. Devise **FCFA (XAF)**, entiers.
-- **Déploiement:** Vercel (projet `garage-cpsmaroua`), domaine `https://garage-cpsmaroua.vercel.app`
+- **Déploiement:** Vercel (projet `garage-cpsmaroua`), **production : https://garage-cpsmaroua.vercel.app** (déployé). Base : Supabase projet `mnuxkcyphguqimvqxffp`, region eu-west-1, pooler `aws-1-eu-west-1.pooler.supabase.com` (6543 runtime / 5432 migrations).
 - **Tests:** Playwright (chromium) pour captures et E2E
 
 ## Structure clé
@@ -141,14 +141,14 @@ npx playwright test                          # E2E (si tests présents)
 - Les pages publiques utilisent `revalidate` (accueil 300 s, boutique 120 s) ; la page commande est `force-dynamic`.
 - Ne jamais importer `src/lib/db` ou `orange-webpay` dans un composant client.
 
-## État & suite
+## État & suite (mise à jour 28/11/2026)
 
 - [x] Site public complet et responsive (accueil, boutique, panier, suivi commande)
 - [x] Modèles commande/devis + migration `20261128120000_boutique_en_ligne`
 - [x] Intégration Orange Money Webpay + repli USSD + validation staff
 - [x] Gestion boutique dans l'application interne (`/commandes-boutique`)
-- [ ] Appliquer la migration sur Supabase + seed boutique
-- [ ] Configurer les variables Vercel + déployer
+- [x] Migration + seed appliqués sur Supabase (37 pièces, 5 comptes)
+- [x] Variables Vercel configurées + déploiement production + 7/7 tests production
 - [ ] Renseigner les clés marchand Orange Money (Webpay) quand disponibles
 - [ ] Photos réelles de l'atelier (remplacer les schémas)
 - [ ] Confirmer tarifs livraison / main-d'œuvre avec le gérant
