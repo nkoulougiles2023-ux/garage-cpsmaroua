@@ -2,6 +2,8 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { Role } from "@prisma/client";
+import { exigerRole } from "./guard";
 
 const defaultPermissionsByRole: Record<string, Record<string, { label: string; default: boolean }>> = {
   RECEPTIONNISTE: {
@@ -30,10 +32,15 @@ const defaultPermissionsByRole: Record<string, Record<string, { label: string; d
 };
 
 export async function getPermissionDefinitions(role: string) {
+  const acces = await exigerRole([Role.ADMIN]);
+  if (!acces.ok) return {};
   return defaultPermissionsByRole[role] ?? {};
 }
 
 export async function getUserPermissions(userId: string, role: string): Promise<Record<string, boolean>> {
+  const session = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.MAGASINIER, Role.CONTROLEUR]);
+  if (!session.ok) return {};
+
   const user = await db.user.findUnique({
     where: { id: userId },
     select: { permissions: true },
@@ -52,6 +59,9 @@ export async function updateUserPermissions(
   userId: string,
   permissions: Record<string, boolean>
 ) {
+  const acces = await exigerRole([Role.ADMIN]);
+  if (!acces.ok) return { error: acces.error };
+
   await db.user.update({
     where: { id: userId },
     data: { permissions },

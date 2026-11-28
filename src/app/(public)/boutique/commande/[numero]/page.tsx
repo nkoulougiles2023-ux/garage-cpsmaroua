@@ -191,7 +191,6 @@ export default async function PageCommande({
             modePaiement={commande.modePaiement}
             livraison={commande.livraison}
             urlPaiement={commande.urlPaiement ?? null}
-            referenceOrange={commande.referenceOrange ?? null}
             referenceDeclaree={commande.referenceDeclaree ?? null}
             retour={paiement ?? null}
           />

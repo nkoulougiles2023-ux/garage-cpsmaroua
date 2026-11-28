@@ -10,6 +10,10 @@ export const authConfig = {
   },
   session: {
     strategy: "jwt",
+    // Session courte : un compte désactivé ou un mot de passe changé ne reste
+    // pas actif indéfiniment côté navigateur.
+    maxAge: 8 * 60 * 60,
+    updateAge: 60 * 60,
   },
   callbacks: {
     async jwt({ token, user }) {

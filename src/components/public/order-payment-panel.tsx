@@ -15,7 +15,6 @@ type Props = {
   modePaiement: string;
   livraison: string;
   urlPaiement: string | null;
-  referenceOrange: string | null;
   referenceDeclaree: string | null;
   retour: string | null;
 };
@@ -29,7 +28,6 @@ export function OrderPaymentPanel({
   modePaiement,
   livraison,
   urlPaiement,
-  referenceOrange,
   referenceDeclaree,
   retour,
 }: Props) {

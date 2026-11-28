@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { GARAGE } from "@/lib/boutique/config";
 import type { Commande, CommandeLigne } from "@prisma/client";
@@ -6,15 +7,15 @@ export type CommandeComplete = Commande & { lignes: CommandeLigne[] };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-function codeAleatoire(longueur = 6): string {
+function codeAleatoire(longueur = 8): string {
   let sortie = "";
   for (let i = 0; i < longueur; i += 1) {
-    sortie += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+    sortie += ALPHABET[randomInt(0, ALPHABET.length)];
   }
   return sortie;
 }
 
-/** Numéro lisible : CMD-2026-A7K2P9 */
+/** Numéro lisible : CMD-2026-A7K2P9XQ (généré aléatoirement, non prédictible). */
 export function genererNumeroCommande(): string {
   return `CMD-${new Date().getFullYear()}-${codeAleatoire()}`;
 }
@@ -25,7 +26,7 @@ export async function genererNumeroUnique(): Promise<string> {
     const existante = await db.commande.findUnique({ where: { numero }, select: { id: true } });
     if (!existante) return numero;
   }
-  return `CMD-${new Date().getFullYear()}-${codeAleatoire(8)}`;
+  return `CMD-${new Date().getFullYear()}-${codeAleatoire(10)}`;
 }
 
 export function fraisLivraisonPour(livraison: "RETRAIT" | "MAROUA" | "AUTRE_VILLE", sousTotal: number): number {
@@ -36,12 +37,13 @@ export function fraisLivraisonPour(livraison: "RETRAIT" | "MAROUA" | "AUTRE_VILL
   return 0;
 }
 
+export const STATUTS_ENCAISSABLES = ["EN_ATTENTE_PAIEMENT", "PAIEMENT_EN_VERIFICATION"] as const;
+
 /**
  * Encaisse une commande : passe la commande en PAYEE et sort les pièces du
- * stock, de façon atomique et idempotente.
- *
- * La mise à jour conditionnelle du statut verrouille la ligne : deux appels
- * concurrents (webhook + polling) ne peuvent pas décrémenter le stock deux fois.
+ * stock, de façon atomique et idempotente. Seules les commandes en attente ou
+ * en vérification peuvent être encaissées (une commande annulée ne peut pas
+ * redevenir payée).
  */
 export async function encaisserCommande(params: {
   commandeId: string;
@@ -58,15 +60,10 @@ export async function encaisserCommande(params: {
       });
 
       if (!commande) return { ok: false, message: "Commande introuvable" };
-      if (commande.statut === "ANNULEE") {
-        return { ok: false, message: "Commande annulée" };
-      }
-      if (commande.statut === "PAYEE") {
-        return { ok: true, dejaPayee: true };
-      }
+      if (commande.statut === "PAYEE") return { ok: true, dejaPayee: true };
 
       const verrou = await tx.commande.updateMany({
-        where: { id: commandeId, statut: { not: "PAYEE" } },
+        where: { id: commandeId, statut: { in: [...STATUTS_ENCAISSABLES] } },
         data: {
           statut: "PAYEE",
           ...(reference ? { referenceOrange: reference } : {}),
@@ -74,7 +71,7 @@ export async function encaisserCommande(params: {
       });
 
       if (verrou.count === 0) {
-        return { ok: true, dejaPayee: true };
+        return { ok: false, message: "Commande annulée ou déjà traitée" };
       }
 
       let acteur = acteurId;
@@ -91,15 +88,12 @@ export async function encaisserCommande(params: {
         if (!ligne.pieceId) continue;
 
         const decrement = await tx.piece.updateMany({
-          where: {
-            id: ligne.pieceId,
-            quantiteEnStock: { gte: ligne.quantite },
-          },
+          where: { id: ligne.pieceId, quantiteEnStock: { gte: ligne.quantite } },
           data: { quantiteEnStock: { decrement: ligne.quantite } },
         });
 
         if (decrement.count === 0) {
-          // Annule toute la transaction : la commande repasse en attente.
+          // Annule toute la transaction : l'encaissement est refusé proprement.
           throw new Error(`Stock insuffisant pour « ${ligne.designation} »`);
         }
 

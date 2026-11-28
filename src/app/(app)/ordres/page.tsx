@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAuth } from "@/lib/auth-utils";
+import { requireRole } from "@/lib/auth-utils";
 import { getOrdres } from "@/lib/actions/ordres";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,7 +33,7 @@ function statutBadge(statut: StatutOR) {
 }
 
 export default async function OrdresPage() {
-  const session = await requireAuth();
+  const session = await requireRole(["ADMIN", "RECEPTIONNISTE", "CONTROLEUR", "MAGASINIER"]);
   const role = (session.user as any).role as string;
   const ordres = await getOrdres();
 

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { requireAuth } from "@/lib/auth-utils";
+import { requireRole } from "@/lib/auth-utils";
 import { getOrdreById } from "@/lib/actions/ordres";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { FacturePaymentButton } from "@/components/payments/facture-payment-butt
 import { AcompteDialog } from "@/components/payments/acompte-dialog";
 import { CreateInterventionDialog } from "@/components/controleur/create-intervention-dialog";
 import { ClotureDialog } from "@/components/controleur/cloture-dialog";
+import { StartOrdreButton } from "@/components/controleur/start-ordre-button";
 import { SignClotureAdmin } from "@/components/admin/sign-cloture-admin";
 import {
   StatutOR, StatutPanne, StatutPicklist,
@@ -54,7 +55,7 @@ const methodeLabels: Record<string, string> = {
 };
 
 export default async function OrdreDetailPage({ params }: Props) {
-  const session = await requireAuth();
+  const session = await requireRole(["ADMIN", "RECEPTIONNISTE", "CONTROLEUR", "MAGASINIER"]);
   const role = (session.user as any).role as string;
   const { id } = await params;
   const ordre = await getOrdreById(id);
@@ -364,6 +365,8 @@ export default async function OrdreDetailPage({ params }: Props) {
       {/* Actions */}
       <div className="flex items-center gap-2 flex-wrap">
         <OrdreActions ordre={{ id: ordre.id, signatureChauffeur: ordre.signatureChauffeur }} />
+        {(role === "ADMIN" || role === "RECEPTIONNISTE" || role === "CONTROLEUR") &&
+          ordre.statut === StatutOR.EN_ATTENTE && <StartOrdreButton ordreId={ordre.id} />}
         {canAssign && ordre.statut === StatutOR.EN_COURS && !ordre.ficheCloture && (
           <ClotureDialog ordreReparationId={ordre.id} />
         )}

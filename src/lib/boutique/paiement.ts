@@ -4,7 +4,7 @@ import {
   orangeMoneyConfigure,
   verifierStatutWebpay,
 } from "@/lib/payments/orange-webpay";
-import { encaisserCommande, type CommandeComplete } from "@/lib/boutique/orders";
+import { encaisserCommande, notifierPersonnel, STATUTS_ENCAISSABLES, type CommandeComplete } from "@/lib/boutique/orders";
 
 /** URL publique du site (Vercel, preview, ou variable explicite). */
 export function urlSite(): string {
@@ -119,11 +119,26 @@ export async function rafraichirStatutCommande(
       });
 
       if (resultat.statut === "SUCCESS") {
-        await encaisserCommande({
+        const encaissement = await encaisserCommande({
           commandeId: commande.id,
           reference: resultat.txnid
             ? `OM:${resultat.txnid}`
             : commande.referenceOrange,
+        });
+        if (!encaissement.ok) {
+          // Paiement capturé mais commande non honorée : on alerte l'atelier au
+          // lieu de perdre l'information (remboursement / réapprovisionnement).
+          await notifierPersonnel({
+            titre: `Paiement Orange à traiter — ${commande.numero}`,
+            message: `Paiement reçu mais encaissement impossible : ${encaissement.message ?? "erreur inconnue"}. Vérifier le stock et rembourser si nécessaire.`,
+            lien: "/commandes-boutique",
+          });
+        }
+      } else if (resultat.statut === "FAILED" || resultat.statut === "EXPIRED") {
+        // Lien Orange expiré/échoué : on le retire pour laisser le repli USSD.
+        await db.commande.updateMany({
+          where: { id: commande.id, statut: { in: [...STATUTS_ENCAISSABLES] } },
+          data: { urlPaiement: null },
         });
       }
     } catch (erreur) {
@@ -173,11 +188,26 @@ export async function traiterNotificationOrange(payload: {
         payToken: commande.referenceOrange,
       });
       if (resultat.statut === "SUCCESS") {
-        await encaisserCommande({
+        const encaissement = await encaisserCommande({
           commandeId: commande.id,
           reference: resultat.txnid
             ? `OM:${resultat.txnid}`
             : commande.referenceOrange,
+        });
+        if (!encaissement.ok) {
+          // Paiement capturé mais commande non honorée : on alerte l'atelier au
+          // lieu de perdre l'information (remboursement / réapprovisionnement).
+          await notifierPersonnel({
+            titre: `Paiement Orange à traiter — ${commande.numero}`,
+            message: `Paiement reçu mais encaissement impossible : ${encaissement.message ?? "erreur inconnue"}. Vérifier le stock et rembourser si nécessaire.`,
+            lien: "/commandes-boutique",
+          });
+        }
+      } else if (resultat.statut === "FAILED" || resultat.statut === "EXPIRED") {
+        // Lien Orange expiré/échoué : on le retire pour laisser le repli USSD.
+        await db.commande.updateMany({
+          where: { id: commande.id, statut: { in: [...STATUTS_ENCAISSABLES] } },
+          data: { urlPaiement: null },
         });
       }
       return {

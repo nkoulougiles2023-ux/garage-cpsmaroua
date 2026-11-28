@@ -28,8 +28,9 @@ export async function markAsRead(notificationId: string) {
   const session = await auth();
   if (!session?.user) return;
 
-  await db.notification.update({
-    where: { id: notificationId },
+  // Scopé à l'utilisateur : on ne peut pas marquer lue la notification d'un autre.
+  await db.notification.updateMany({
+    where: { id: notificationId, userId: session.user.id },
     data: { lu: true },
   });
   revalidatePath("/");
@@ -52,6 +53,10 @@ export async function createNotificationForRole(
   message: string,
   lien?: string
 ) {
+  const acces = await auth();
+  const roleAppelant = (acces?.user as { role?: string } | undefined)?.role;
+  if (!roleAppelant || roleAppelant === "CLIENT") return;
+
   const users = await db.user.findMany({
     where: { role: role as any, isActive: true },
     select: { id: true },
@@ -75,6 +80,10 @@ export async function createNotificationForAllStaff(
   lien?: string,
   excludeUserId?: string
 ) {
+  const acces = await auth();
+  const roleAppelant = (acces?.user as { role?: string } | undefined)?.role;
+  if (!roleAppelant || roleAppelant === "CLIENT") return;
+
   const users = await db.user.findMany({
     where: {
       isActive: true,

@@ -17,6 +17,7 @@ import {
   fraisLivraisonPour,
   genererNumeroUnique,
   notifierPersonnel,
+  STATUTS_ENCAISSABLES,
 } from "@/lib/boutique/orders";
 import {
   demarrerPaiementOrange,
@@ -165,8 +166,19 @@ export async function creerCommande(donnees: unknown): Promise<ResultatCommande>
     const lignes: Prisma.CommandeLigneCreateWithoutCommandeInput[] = [];
     let sousTotal = 0;
 
+    // Regroupe les doublons de pièce : la quantité totale commandée doit tenir
+    // dans le stock, pas chaque ligne prise isolément.
+    const quantites = new Map<string, number>();
     for (const ligne of saisie.lignes) {
-      const piece = parId.get(ligne.pieceId);
+      const cumul = (quantites.get(ligne.pieceId) ?? 0) + ligne.quantite;
+      if (cumul > 20) {
+        return { ok: false, message: "Quantité maximale : 20 par pièce" };
+      }
+      quantites.set(ligne.pieceId, cumul);
+    }
+
+    for (const [pieceId, quantite] of quantites) {
+      const piece = parId.get(pieceId);
       if (!piece) {
         return { ok: false, message: "Une pièce du panier n'existe plus au magasin." };
       }
@@ -176,20 +188,20 @@ export async function creerCommande(donnees: unknown): Promise<ResultatCommande>
           message: `« ${piece.designation} » n'est pas vendue en ligne.`,
         };
       }
-      if (piece.quantiteEnStock < ligne.quantite) {
+      if (piece.quantiteEnStock < quantite) {
         return {
           ok: false,
           message: `Stock insuffisant pour « ${piece.designation} » (${piece.quantiteEnStock} disponible${piece.quantiteEnStock > 1 ? "s" : ""}).`,
         };
       }
-      const totalLigne = piece.prixUnitaire * ligne.quantite;
+      const totalLigne = piece.prixUnitaire * quantite;
       sousTotal += totalLigne;
       lignes.push({
         piece: { connect: { id: piece.id } },
         designation: piece.designation,
         categorie: piece.categorie,
         prixUnitaire: piece.prixUnitaire,
-        quantite: ligne.quantite,
+        quantite,
       });
     }
 
@@ -291,13 +303,16 @@ export async function declarerPaiementOrange(donnees: unknown): Promise<Resultat
       return { ok: false, message: "Cette commande a été annulée." };
     }
 
-    await db.commande.update({
-      where: { id: commande.id },
+    const declaration = await db.commande.updateMany({
+      where: { id: commande.id, statut: { in: [...STATUTS_ENCAISSABLES] } },
       data: {
         referenceDeclaree: analyse.data.reference,
         statut: "PAIEMENT_EN_VERIFICATION",
       },
     });
+    if (declaration.count === 0) {
+      return { ok: false, message: "Cette commande n'est plus modifiable." };
+    }
 
     await notifierPersonnel({
       titre: `Paiement Orange Money déclaré — ${commande.numero}`,
@@ -380,13 +395,16 @@ export async function annulerCommande(
     };
   }
 
-  await db.commande.update({
-    where: { id: commandeId },
+  const annulation = await db.commande.updateMany({
+    where: { id: commandeId, statut: { in: [...STATUTS_ENCAISSABLES] } },
     data: {
       statut: "ANNULEE",
       motifAnnulation: analyse.data.motif?.trim() || "Annulée par l'atelier",
     },
   });
+  if (annulation.count === 0) {
+    return { ok: false, message: "Commande déjà payée ou déjà annulée." };
+  }
 
   revalidatePath("/commandes-boutique");
   return { ok: true, message: `Commande ${commande.numero} annulée.` };
@@ -402,7 +420,6 @@ export async function suivreCommande(numero: string): Promise<
       statut: string;
       libelle: string;
       referenceDeclaree: string | null;
-      referenceOrange: string | null;
     }
   | { ok: false; message: string }
 > {
@@ -418,7 +435,6 @@ export async function suivreCommande(numero: string): Promise<
     statut: commande.statut,
     libelle: STATUT_LABELS[commande.statut] ?? commande.statut,
     referenceDeclaree: commande.referenceDeclaree ?? null,
-    referenceOrange: commande.referenceOrange ?? null,
   };
 }
 

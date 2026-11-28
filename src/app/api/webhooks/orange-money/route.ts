@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error("Orange Money webhook error:", error);
-    // Toujours répondre 200 pour éviter des relivraisons en boucle côté Orange.
-    return NextResponse.json({ received: true, error: "processed_with_error" });
+    // 500 : Orange re-tentera la notification plutôt que de perdre un paiement.
+    return NextResponse.json({ received: false, error: "processing_failed" }, { status: 500 });
   }
 }

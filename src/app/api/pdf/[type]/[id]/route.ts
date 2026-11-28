@@ -19,6 +19,18 @@ export async function GET(
 
   const { type, id } = await params;
 
+  // Rôles habilités à imprimer les documents; un client ne peut imprimer que
+  // les documents de son propre dossier (contrôle d'appartenance plus bas).
+  const role = (session.user as { role?: string }).role;
+  const clientId = (session.user as { clientId?: string | null }).clientId;
+  const personnel = ["ADMIN", "RECEPTIONNISTE", "MAGASINIER", "CONTROLEUR"].includes(role ?? "");
+  const estMonDossier = (dossierClientId?: string | null) =>
+    Boolean(clientId && dossierClientId && clientId === dossierClientId);
+
+  if ((type === "picklist" || type === "cloture") && !personnel) {
+    return NextResponse.json({ error: "Document réservé au personnel" }, { status: 403 });
+  }
+
   try {
     let document: React.ReactElement;
     let filename: string;
@@ -40,8 +52,11 @@ export async function GET(
             { status: 404 }
           );
         }
+        if (!personnel && !estMonDossier(or.vehicle.clientId)) {
+          return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+        }
         document = React.createElement(OrPdf, { data: or });
-        filename = `OR-${or.numeroOR}.pdf`;
+        filename = `${or.numeroOR}.pdf`;
         break;
       }
 
@@ -62,6 +77,12 @@ export async function GET(
         if (!picklist.signatureAdmin) {
           return NextResponse.json(
             { error: "Le picklist doit être approuvé et signé par l'admin avant impression" },
+            { status: 403 }
+          );
+        }
+        if (picklist.statut !== "SIGNE" && picklist.statut !== "DELIVRE") {
+          return NextResponse.json(
+            { error: "Le picklist doit être signé par le contrôleur avant impression" },
             { status: 403 }
           );
         }
@@ -113,6 +134,9 @@ export async function GET(
             { error: "Facture introuvable" },
             { status: 404 }
           );
+        }
+        if (!personnel && !estMonDossier(facture.clientId)) {
+          return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
         }
         document = React.createElement(FacturePdf, { data: facture });
         filename = `Facture-${facture.numeroFacture}.pdf`;

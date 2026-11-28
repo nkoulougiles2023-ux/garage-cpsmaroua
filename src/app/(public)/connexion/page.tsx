@@ -28,7 +28,7 @@ export default function ConnexionPage() {
         },
         {
           cle: "Assistance",
-          valeur: `${GARAGE.telephonePrincipal} — du lundi au samedi, à l'atelier face au Stade Municipal.`,
+          valeur: `${GARAGE.telephonePrincipal} — atelier face au Stade Municipal, Maroua.`,
         },
       ]}
     >

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAuth } from "@/lib/auth-utils";
+import { requireRole } from "@/lib/auth-utils";
 import { getPicklists } from "@/lib/actions/picklists";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { StatutPicklist, StatutPaiementPicklist } from "@prisma/client";
 import { PicklistPaymentButton } from "@/components/payments/picklist-payment-button";
 import { ApprovePicklistButton } from "@/components/admin/approve-picklist-button";
 import { SignPicklistButton } from "@/components/controleur/sign-picklist-button";
+import { DeliverPicklistButton } from "@/components/magasin/deliver-picklist-button";
 
 function statutPicklistBadge(statut: StatutPicklist) {
   switch (statut) {
@@ -61,11 +62,13 @@ function paiementBadge(paiementStatut: StatutPaiementPicklist) {
 }
 
 export default async function PicklistsPage() {
-  const session = await requireAuth();
+  const session = await requireRole(["ADMIN", "RECEPTIONNISTE", "CONTROLEUR", "MAGASINIER"]);
   const role = (session.user as any).role as string;
   const picklists = await getPicklists();
 
   const canCreate = role === "ADMIN" || role === "CONTROLEUR";
+  const canPay = role === "ADMIN" || role === "RECEPTIONNISTE" || role === "CONTROLEUR";
+  const canDeliver = role === "ADMIN" || role === "MAGASINIER";
 
   return (
     <div className="space-y-6">
@@ -131,7 +134,7 @@ export default async function PicklistsPage() {
                     <SignPicklistButton picklistId={picklist.id} />
                   </div>
                 )}
-                {picklist.paiementStatut === StatutPaiementPicklist.NON_PAYE && picklist.montantTotal > 0 && (
+                {canPay && picklist.paiementStatut === StatutPaiementPicklist.NON_PAYE && picklist.montantTotal > 0 && (
                   <div className="pt-2">
                     <PicklistPaymentButton
                       picklistId={picklist.id}
@@ -140,6 +143,13 @@ export default async function PicklistsPage() {
                     />
                   </div>
                 )}
+                {canDeliver &&
+                  picklist.statut === StatutPicklist.SIGNE &&
+                  picklist.paiementStatut === StatutPaiementPicklist.PAYE && (
+                    <div className="pt-2">
+                      <DeliverPicklistButton picklistId={picklist.id} />
+                    </div>
+                  )}
               </CardContent>
             </Card>
           ))}

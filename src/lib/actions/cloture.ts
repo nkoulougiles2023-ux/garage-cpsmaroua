@@ -4,47 +4,75 @@ import { db } from "@/lib/db";
 import { generateNumeroCloture } from "@/lib/utils/numbering";
 import { StatutOR } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth";
+import { exigerRole, signatureValide } from "./guard";
 
+/**
+ * Clôture du dossier par le contrôleur : fiche de clôture + passage de l'OR
+ * en CLOTURE, dans une seule transaction. Refuse un dossier non démarré ou
+ * déjà clôturé, et refuse une signature vide ou mal formée.
+ */
 export async function createFicheCloture(ordreReparationId: string, signatureControleur: string) {
-  const numeroCloture = await generateNumeroCloture();
+  const acces = await exigerRole(["ADMIN", "CONTROLEUR"]);
+  if (!acces.ok) return { error: acces.error };
+  if (!signatureValide(signatureControleur)) {
+    return { error: "Signature du contrôleur requise" };
+  }
 
-  const fiche = await db.ficheCloture.create({
-    data: {
-      numeroCloture,
-      ordreReparationId,
-      signatureControleur,
-    },
-  });
-
-  await db.ordreReparation.update({
+  const ordre = await db.ordreReparation.findUnique({
     where: { id: ordreReparationId },
-    data: {
-      statut: StatutOR.CLOTURE,
-      dateSortie: new Date(),
-      signatureControleur,
-    },
+    include: { ficheCloture: true, facture: true },
   });
+  if (!ordre) return { error: "OR non trouvé" };
+  if (ordre.ficheCloture) return { error: "Ce dossier est déjà clôturé" };
+  if (ordre.statut === StatutOR.CLOTURE) return { error: "Ce dossier est déjà clôturé" };
 
-  revalidatePath(`/ordres/${ordreReparationId}`);
-  revalidatePath("/ordres");
-  revalidatePath("/dashboard");
-  return { data: fiche };
+  try {
+    const numeroCloture = await generateNumeroCloture();
+    const fiche = await db.$transaction(async (tx) => {
+      const creee = await tx.ficheCloture.create({
+        data: {
+          numeroCloture,
+          ordreReparationId,
+          signatureControleur,
+        },
+      });
+      await tx.ordreReparation.update({
+        where: { id: ordreReparationId },
+        data: {
+          statut: StatutOR.CLOTURE,
+          dateSortie: new Date(),
+          signatureControleur,
+        },
+      });
+      return creee;
+    });
+
+    revalidatePath(`/ordres/${ordreReparationId}`);
+    revalidatePath("/ordres");
+    revalidatePath("/dashboard");
+    return { data: fiche };
+  } catch (erreur) {
+    console.error("Clôture impossible:", erreur);
+    return { error: "Clôture impossible (erreur base de données)" };
+  }
 }
 
 export async function signFicheClotureAdmin(ficheId: string, signatureAdmin: string) {
-  const session = await auth();
-  if (!session?.user) return { error: "Non autorisé" };
-  const role = (session.user as any).role as string;
-  if (role !== "ADMIN") return { error: "Seul l'admin peut signer la fiche de clôture" };
+  const acces = await exigerRole(["ADMIN"]);
+  if (!acces.ok) return { error: acces.error };
+  if (!signatureValide(signatureAdmin)) return { error: "Signature de l'admin requise" };
 
-  const fiche = await db.ficheCloture.update({
-    where: { id: ficheId },
+  const fiche = await db.ficheCloture.findUnique({ where: { id: ficheId } });
+  if (!fiche) return { error: "Fiche de clôture introuvable" };
+  if (fiche.signatureAdmin) return { error: "Fiche déjà signée par l'admin" };
+
+  const miseAJour = await db.ficheCloture.updateMany({
+    where: { id: ficheId, signatureAdmin: null },
     data: { signatureAdmin },
-    include: { ordreReparation: true },
   });
+  if (miseAJour.count === 0) return { error: "Fiche déjà signée par l'admin" };
 
   revalidatePath(`/ordres/${fiche.ordreReparationId}`);
   revalidatePath("/ordres");
-  return { data: fiche };
+  return { data: { success: true } };
 }

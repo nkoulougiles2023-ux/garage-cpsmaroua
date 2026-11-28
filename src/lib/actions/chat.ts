@@ -1,12 +1,13 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { exigerRole, PERSONNEL } from "./guard";
 
+/** Messagerie interne : réservée au personnel de l'atelier. */
 export async function getMessages(cursor?: string) {
-  const session = await auth();
-  if (!session?.user) return [];
+  const acces = await exigerRole(PERSONNEL);
+  if (!acces.ok) return [];
 
   return db.chatMessage.findMany({
     take: 50,
@@ -19,8 +20,8 @@ export async function getMessages(cursor?: string) {
 }
 
 export async function sendMessage(content: string) {
-  const session = await auth();
-  if (!session?.user) return { error: "Non autorisé" };
+  const acces = await exigerRole(PERSONNEL);
+  if (!acces.ok) return { error: acces.error };
 
   const trimmed = content.trim();
   if (!trimmed || trimmed.length > 1000) {
@@ -28,10 +29,7 @@ export async function sendMessage(content: string) {
   }
 
   const message = await db.chatMessage.create({
-    data: {
-      senderId: session.user.id!,
-      content: trimmed,
-    },
+    data: { senderId: acces.userId, content: trimmed },
     include: {
       sender: { select: { id: true, nom: true, prenom: true, role: true } },
     },
