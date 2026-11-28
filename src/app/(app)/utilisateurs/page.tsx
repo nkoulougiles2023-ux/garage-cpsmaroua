@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Users } from "lucide-react";
 import { UserFormDialog } from "@/components/admin/user-form-dialog";
 import { UserPermissionsDialog } from "@/components/admin/user-permissions-dialog";
+import { ResetPasswordDialog } from "@/components/admin/reset-password-dialog";
 import { ToggleUserButton } from "./toggle-user-button";
 
 const roleColors: Record<string, string> = {
@@ -91,6 +92,10 @@ export default async function UtilisateursPage() {
                       currentPermissions={user.currentPermissions}
                     />
                   )}
+                  <ResetPasswordDialog
+                    userId={user.id}
+                    userName={`${user.prenom} ${user.nom}`}
+                  />
                   <ToggleUserButton userId={user.id} isActive={user.isActive} />
                 </div>
               </div>

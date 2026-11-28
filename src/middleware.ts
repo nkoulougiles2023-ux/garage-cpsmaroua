@@ -12,6 +12,8 @@ export default auth((req) => {
   const prefixesPublics = [
     "/boutique",
     "/connexion",
+    "/inscription",
+    "/mot-de-passe-oublie",
     "/api/auth",
     "/api/webhooks",
     "/api/boutique",

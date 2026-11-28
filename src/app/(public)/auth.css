@@ -1,0 +1,253 @@
+/* ============================================================
+   Pages d'accès (connexion, inscription, réinitialisation)
+   ============================================================ */
+
+.public-root .auth-section {
+  padding-block: clamp(2.4rem, 5.5vw, 5rem);
+  background:
+    linear-gradient(180deg, rgba(21, 22, 15, 0.02), transparent 30%),
+    var(--paper);
+}
+
+.public-root .auth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.public-root .auth-h1 {
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  max-width: 13ch;
+}
+
+.public-root .auth-copy p {
+  margin-top: 1rem;
+  max-width: 44ch;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.public-root .auth-facts {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.public-root .auth-facts li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.public-root .auth-facts li b {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+  padding-top: 0.15rem;
+}
+
+.public-root .auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid var(--signal);
+  padding-bottom: 0.15rem;
+  width: fit-content;
+}
+
+.public-root .auth-card {
+  position: relative;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: var(--shadow-card);
+  padding: clamp(1.15rem, 2.4vw, 1.8rem);
+}
+
+.public-root .auth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.15rem;
+  right: 1.15rem;
+  height: 3px;
+  background: var(--signal);
+}
+
+.public-root .auth-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.public-root .auth-card-head .h3 {
+  margin: 0;
+}
+
+.public-root .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.1rem;
+}
+
+.public-root .auth-form .btn {
+  width: 100%;
+  margin-top: 0.15rem;
+}
+
+.public-root .field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.public-root .password-wrap {
+  position: relative;
+}
+
+.public-root .password-wrap .input {
+  padding-right: 2.9rem;
+}
+
+.public-root .password-toggle {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.public-root .password-toggle:hover {
+  color: var(--ink);
+  background: rgba(21, 22, 15, 0.06);
+}
+
+.public-root .auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.55rem 1rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--rule-strong);
+  font-size: 0.84rem;
+}
+
+.public-root .auth-links a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.25em;
+}
+
+.public-root .auth-links a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.public-root .auth-note {
+  margin-top: 0.9rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.public-root .auth-message {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  border-radius: 2px;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--signal);
+  background: var(--paper-deep);
+}
+
+.public-root .auth-message.is-error {
+  border-left-color: var(--stamp);
+  background: #f6e4dd;
+}
+
+.public-root .auth-message.is-ok {
+  border-left-color: var(--ok);
+  background: #e6efe4;
+}
+
+.public-root .auth-steps {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.public-root .auth-steps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+}
+
+.public-root .auth-steps span.is-active {
+  background: var(--ink);
+  color: var(--signal);
+  border-color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .public-root .auth-grid {
+    grid-template-columns: 1fr;
+  }
+  .public-root .auth-card {
+    order: -1;
+  }
+  .public-root .auth-h1 {
+    font-size: clamp(2.5rem, 9vw, 3.4rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .public-root .field-row {
+    grid-template-columns: 1fr;
+  }
+  .public-root .auth-facts li {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

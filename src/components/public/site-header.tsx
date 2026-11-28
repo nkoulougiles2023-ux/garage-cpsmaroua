@@ -54,10 +54,14 @@ export function SiteHeader() {
           <span className="u-hide-sm">
             {GARAGE.adresseLigne1} · {GARAGE.adresseLigne2}
           </span>
-          <a href={GARAGE.telHref} className="num">
-            <Phone size={12} strokeWidth={2} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: "0.3rem" }} />
-            {GARAGE.telephonePrincipal}
-          </a>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+            <a href={GARAGE.telHref} className="num">
+              <Phone size={12} strokeWidth={2} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: "0.3rem" }} />
+              {GARAGE.telephonePrincipal}
+            </a>
+            <span aria-hidden="true" className="u-hide-sm">·</span>
+            <Link href="/connexion">Espace client</Link>
+          </span>
         </div>
       </div>
 

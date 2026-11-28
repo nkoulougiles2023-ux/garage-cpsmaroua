@@ -3,6 +3,7 @@ import { Barlow, Barlow_Condensed } from "next/font/google";
 import { SiteHeader } from "@/components/public/site-header";
 import { SiteFooter } from "@/components/public/site-footer";
 import "./public.css";
+import "./auth.css";
 
 const barlow = Barlow({
   subsets: ["latin"],

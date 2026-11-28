@@ -14,6 +14,7 @@ import {
   Gauge,
   BarChart3,
   ShoppingCart,
+  UserCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -73,7 +74,10 @@ export function Sidebar({
   permissions?: Record<string, boolean>;
 }) {
   const pathname = usePathname();
-  const allItems = navByRole[role] ?? [];
+  const allItems = [
+    ...(navByRole[role] ?? []),
+    { label: "Mon compte", href: "/mon-compte", icon: UserCircle },
+  ];
 
   // Admin and Client always see all their items. Other roles are filtered by permissions.
   const items =

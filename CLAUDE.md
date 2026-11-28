@@ -63,6 +63,9 @@ PRODUCT.md                # Vérité produit (impeccable)
 - PDF via `@react-pdf/renderer` (`/api/pdf/[type]/[id]`)
 - Server actions : `"use server"`, toutes `async`, retour `{ data }` / `{ error }`
 - Comptes de test (mot de passe `admin123`) : admin@ / controleur@ / reception@ / magasin@cpsmaroua.cm
+- Compte client démo : `client@cpsmaroua.cm` / `client123`
+- Authentification publique : `/connexion`, `/inscription` (création de compte CLIENT), `/mot-de-passe-oublie` (vérification e-mail + téléphone, jeton HMAC 20 min), `/mon-compte` (changement de mot de passe connecté). Détails : `docs/COMPTES-ET-ACCES.md`.
+- Admin : réinitialisation d'un mot de passe depuis `/utilisateurs` (bouton « Mot de passe »).
 - Taux main-d'œuvre configuré : `10 000 FCFA/h` (`src/lib/constants.ts`)
 
 ## Site public — monde visuel
