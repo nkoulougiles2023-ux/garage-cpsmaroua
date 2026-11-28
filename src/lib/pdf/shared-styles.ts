@@ -130,7 +130,7 @@ export function getStyles(preset: DensityPreset = "normal") {
       justifyContent: "space-between",
     },
     signatureBox: {
-      width: "45%",
+      width: "30%",
       borderTop: "1 solid #000",
       paddingTop: 4,
       textAlign: "center",
@@ -165,7 +165,7 @@ export function getStyles(preset: DensityPreset = "normal") {
 export const styles = getStyles("normal");
 
 export function formatMontant(montant: number): string {
-  return montant.toLocaleString("fr-FR") + " FCFA";
+  return montant + " F CFA";
 }
 
 export function formatDate(date: Date | string): string {

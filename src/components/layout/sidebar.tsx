@@ -13,6 +13,7 @@ import {
   Settings,
   Gauge,
   BarChart3,
+  ShoppingCart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Véhicules", href: "/vehicules", icon: Car },
     { label: "Magasin", href: "/magasin", icon: Package },
+    { label: "Boutique en ligne", href: "/commandes-boutique", icon: ShoppingCart },
     { label: "Factures", href: "/factures", icon: FileText },
     { label: "Paiements", href: "/paiements", icon: CreditCard },
     { label: "Rapports", href: "/rapports", icon: BarChart3 },
@@ -55,6 +57,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Picklists à livrer", href: "/picklists", icon: FileText },
     { label: "Mouvements de stock", href: "/magasin/mouvements", icon: BarChart3 },
     { label: "Alertes stock bas", href: "/magasin/alertes", icon: Package },
+    { label: "Boutique en ligne", href: "/commandes-boutique", icon: ShoppingCart },
   ],
   CLIENT: [
     { label: "Mes réparations", href: "/mes-reparations", icon: Car },

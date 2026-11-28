@@ -49,8 +49,8 @@ export async function GET(
         const picklist = await db.picklist.findUnique({
           where: { id },
           include: {
-            ordreReparation: true,
-            items: { include: { piece: true } },
+            ordreReparation: { include: { vehicle: true } },
+            items: { include: { piece: true, tache: true } },
           },
         });
         if (!picklist) {

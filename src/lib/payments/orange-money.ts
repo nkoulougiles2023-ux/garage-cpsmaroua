@@ -7,6 +7,8 @@ import {
 } from "./types";
 
 const ORANGE_BASE_URL = process.env.ORANGE_MONEY_BASE_URL || "https://api.orange.com/orange-money-webpay/dev/v1";
+const ORANGE_CURRENCY =
+  process.env.ORANGE_MONEY_CURRENCY || (/\/dev(\/|$)/.test(ORANGE_BASE_URL) ? "OUV" : "XAF");
 const ORANGE_MERCHANT_KEY = process.env.ORANGE_MONEY_MERCHANT_KEY || "";
 const ORANGE_AUTH_HEADER = process.env.ORANGE_MONEY_AUTH_HEADER || "";
 const ORANGE_NOTIF_URL = process.env.ORANGE_MONEY_NOTIF_URL || "";
@@ -48,7 +50,7 @@ export async function initiatePayment(
 
   const body = {
     merchant_key: ORANGE_MERCHANT_KEY,
-    currency: "OUV",
+    currency: ORANGE_CURRENCY,
     order_id: orderId,
     amount: request.amount,
     return_url: ORANGE_RETURN_URL || `${process.env.NEXTAUTH_URL}/paiements?status=success`,

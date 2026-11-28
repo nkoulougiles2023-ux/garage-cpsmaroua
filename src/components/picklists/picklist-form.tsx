@@ -189,7 +189,13 @@ export function PicklistForm({ ordres }: { ordres: OrdreOption[] }) {
             <Label>Ordre de Reparation</Label>
             <Select value={ordreId} onValueChange={(v) => setOrdreId(v ?? "")}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Choisir un OR" />
+                <SelectValue placeholder="Choisir un OR">
+                  {(value: string | null) => {
+                    if (!value) return "Choisir un OR";
+                    const o = ordres.find((o) => o.id === value);
+                    return o ? `${o.numeroOR} — ${o.vehicleInfo}` : value;
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {ordres.map((o) => (

@@ -1,123 +1,151 @@
-# CPS Maroua — Garage Management System
+# CPS Maroua — Garage Management System + Site public & Boutique
 
 ## Project Overview
-Military garage management app for **CPS Maroua (BIR Cameroon)**. Manages vehicle reception, repair orders, parts inventory, picklists, invoicing, and payments. All UI is in **French**.
+
+Application de gestion du garage **GARAGES CPS MAROUA** (Centre Polytechnique du Sahel, Sarl — face Stade Municipal, BP 313 Maroua, Cameroun), **plus** un site public et une boutique en ligne.
+
+Deux surfaces dans une seule application Next.js :
+
+1. **Application interne** (`/dashboard`, `/ordres`, `/magasin`, `/picklists`, `/factures`, `/paiements`, `/rapports`, `/utilisateurs`, `/parametres`, espace client) — gestion complète du cycle de réparation. UI en français, thème vert.
+2. **Site public** (`/`, `/boutique`, `/boutique/panier`, `/boutique/commande/[numero]`) — vitrine des prestations + boutique de pièces avec paiement **Orange Money**. Monde visuel « papeterie d'atelier » distinct (papier os, encre, jaune signal, tampon rouge).
+
+Identité réelle (bandeau `public/CPS1.png` et plaque `public/CPS2.png`) :
+- Garages CPS Maroua / Centre Polytechnique du Sahel (Sarl)
+- BP 313 Maroua, face Stade Municipal — tél. +237 694 44 49 35 / 677 51 43 38
+- centrepolytechniquesahel@yahoo.com
+- RC/MVR/18/B/063 · Cont. M021812675810Z · Décision 0031/DT/MINT/... du 01/01/13 · Arrêté 009/MINEFOP/... du 24/02/2011 · SGBC Maroua 06 08 0265039 08
+- Activités : prestation de services, commerce général, formation professionnelle, réparation automobile
 
 ## Tech Stack
-- **Framework:** Next.js 16 (App Router, Turbopack)
-- **UI:** shadcn/ui (base-ui variant, NOT Radix — uses `render` prop instead of `asChild`)
-- **Database:** PostgreSQL on **Neon** (free tier, cold starts ~5s)
-- **ORM:** Prisma 7 with `@prisma/adapter-pg`
-- **Auth:** NextAuth v5 (credentials provider, JWT strategy)
-- **Styling:** Tailwind CSS v4
-- **Language:** TypeScript (strict)
 
-## Key Architecture Decisions
+- **Framework:** Next.js 16.2 (App Router, Turbopack)
+- **UI interne:** shadcn/ui variante **base-ui** (`@base-ui/react`, prop `render`, PAS `asChild`)
+- **UI publique:** composants et CSS sur mesure (`src/app/(public)/public.css`), polices Barlow + Barlow Condensed via `next/font`
+- **DB:** PostgreSQL **Supabase** (pooler port 6543, `?pgbouncer=true`), Prisma 7 + `@prisma/adapter-pg`
+- **Auth:** NextAuth v5 credentials, JWT ; `src/middleware.ts` protège tout sauf le site public
+- **Styling:** Tailwind CSS v4 (app) + CSS custom (public)
+- **Langue:** français uniquement. Devise **FCFA (XAF)**, entiers.
+- **Déploiement:** Vercel (projet `garage-cpsmaroua`), domaine `https://garage-cpsmaroua.vercel.app`
+- **Tests:** Playwright (chromium) pour captures et E2E
 
-### Database
-- Prisma config in `prisma.config.ts` loads env via `dotenv/config` (reads `.env`, NOT `.env.local`)
-- Both `.env` and `.env.local` must have the same `DATABASE_URL`
-- Prisma seed requires `PrismaPg` adapter (see `prisma/seed.ts`)
-- Run migrations: `npx prisma migrate dev --name <name>`
+## Structure clé
 
-### Authentication & Roles
-- 5 roles: `ADMIN`, `RECEPTIONNISTE`, `MAGASINIER`, `CONTROLEUR`, `CLIENT`
-- Role stored in JWT token, accessed via `(session.user as any).role`
-- `requireRole()` and `requireAuth()` in `src/lib/auth-utils.ts`
-- Admin can toggle per-user page permissions (JSON field on User model)
-
-### Picklist Approval Workflow
 ```
-EN_ATTENTE → APPROUVE_ADMIN (admin signs) → SIGNE (controleur signs) → DELIVRE (magasinier delivers)
-```
-Admin must approve before controleur can sign. Without admin signature, picklist cannot be printed or sent to magasin.
-
-### shadcn/ui Notes
-- Uses `@base-ui/react` (NOT `@radix-ui`). Components use `render` prop pattern:
-  ```tsx
-  // CORRECT:
-  <DialogTrigger render={<Button>Click</Button>} />
-  <Button render={<Link href="/foo" />}>Link</Button>
-
-  // WRONG (will error):
-  <DialogTrigger asChild><Button>Click</Button></DialogTrigger>
-  ```
-- `Select.onValueChange` signature: `(value: string | null) => void`
-
-## Project Structure
-```
-src/
-  app/(app)/              # Authenticated routes (wrapped in AppShell)
-    dashboard/            # Admin dashboard
-    controleur/           # Controleur command panel
-    magasin/              # Magasinier pages
-      dashboard/          # Magasinier dashboard
-      entree/             # Stock entry
-      mouvements/         # Movement history
-      alertes/            # Low stock alerts
-      nouveau/            # New piece form
-    reception/
-      dashboard/          # Receptionist dashboard
-      nouveau/            # New vehicle reception
-    ordres/               # Repair orders
-    picklists/            # Picklists management
-    factures/             # Invoices
-    paiements/            # Payments
-    utilisateurs/         # User management (admin only)
-  components/
-    layout/               # Sidebar, Header, AppShell
-    magasin/              # Stock components (search, filters, forms, barcode)
-    admin/                # Admin components (user form, permissions, picklist approval)
-    controleur/           # Controleur components (sign picklist)
-    payments/             # Payment buttons (Orange Money, MTN MoMo)
-    ordres/               # OR components (signature pad, etc.)
-    ui/                   # shadcn/ui primitives
-  lib/
-    actions/              # Server actions (one file per domain)
-    validators/           # Zod schemas
-    utils/                # Helpers (numbering, etc.)
-    auth.ts               # NextAuth config
-    auth-utils.ts         # Auth helpers (requireRole, requireAuth)
-    db.ts                 # Prisma client singleton
+src/app/
+  (app)/                  # Application interne (AppShell + auth)
+    commandes-boutique/   # Gestion des commandes boutique + demandes de devis (ADMIN/MAGASINIER/RECEPTIONNISTE)
+  (public)/               # Site public (sans auth)
+    layout.tsx            # Shell public, fonts, header/footer, SEO
+    page.tsx              # Accueil : héros + prestations + boutique + circuit + maison + contact
+    public.css            # Monde visuel public (tokens + composants)
+    boutique/page.tsx     # Catalogue filtrable
+    boutique/panier/      # Tunnel de commande (client)
+    boutique/commande/[numero]/ # Suivi commande + paiement Orange Money
+  api/webhooks/orange-money/ # Notifications Orange Money Webpay (boutique + flux historique)
+src/components/public/    # Header, panier, fiches, produits, formulaires, tunnel
+src/lib/boutique/         # config (enseigne, services, tarifs), queries, orders, paiement
+src/lib/payments/         # orange-webpay.ts (nouveau client OAuth Webpay), orange-money.ts (historique), mtn-momo.ts
+src/lib/actions/boutique.ts # Server actions publiques (devis, commandes, paiement) + staff (validation/annulation)
+src/lib/shop/             # store panier zustand persist + store UI
+prisma/schema.prisma      # Modèles app + Commande/CommandeLigne/DemandeDevis
+prisma/seed-boutique.ts   # Catalogue de départ (pièces, prix FCFA, stock)
+PRODUCT.md                # Vérité produit (impeccable)
+.impeccable/surfaces/landing.md # Contrat de direction du site public
 ```
 
-## Server Actions Pattern
-All mutations use `"use server"` actions in `src/lib/actions/`. Pattern:
-```ts
-"use server";
-import { db } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
+## Application interne — rappels
 
-export async function doSomething(data: {...}) {
-  const session = await auth();
-  if (!session?.user) return { error: "Non autorisé" };
-  // ... mutation with db.$transaction for multi-step
-  revalidatePath("/path");
-  return { data: result };
-}
+- **5 rôles:** `ADMIN`, `RECEPTIONNISTE`, `MAGASINIER`, `CONTROLEUR`, `CLIENT` (rôle dans le JWT, lu via `(session.user as any).role`)
+- `requireRole()` / `requireAuth()` dans `src/lib/auth-utils.ts` (redirigent, à utiliser dans les pages)
+- **Circuit picklist:** `EN_ATTENTE → APPROUVE_ADMIN → SIGNE → DELIVRE`
+- Sections atelier : `TOLERIE`, `SOUDURE`, `ELECTRICITE`, `POIDS_LOURDS`, `POIDS_LEGERS`
+- Numérotation auto : `OR-YYYY-NNN`, `PK-...`, `FC-...`, `FAC-...`
+- PDF via `@react-pdf/renderer` (`/api/pdf/[type]/[id]`)
+- Server actions : `"use server"`, toutes `async`, retour `{ data }` / `{ error }`
+- Comptes de test (mot de passe `admin123`) : admin@ / controleur@ / reception@ / magasin@cpsmaroua.cm
+- Taux main-d'œuvre configuré : `10 000 FCFA/h` (`src/lib/constants.ts`)
+
+## Site public — monde visuel
+
+Contrat complet : `.impeccable/surfaces/landing.md`. En bref :
+- **Papier os** `#F2EDE1`, **encre** `#15160F`, **jaune atelier** `#FFC400`, **tampon rouge** `#A9321B`, **acier** `#191D1B`.
+- **Barlow Condensed** (titres capitales) + **Barlow** (texte). Chiffres tabulaires. Rayons ≤ 4 px.
+- Motifs : fiche d'intervention perforée (spécimen), registre des prestations en lignes, tickets de stock, schéma technique de camion au trait, tampons inclinés, filets pointillés.
+- Tout est **en français**, aucune mention inventée (pas de témoignages, pas de photos). Le bandeau officiel et les mentions légales sont les preuves.
+- Composants publics : `site-header`, `cart-panel`, `quote-form`, `job-card`, `blueprint`, `service-register`, `product-card`, `boutique-catalogue`, `checkout-form`, `order-payment-panel`, `reveal`, `brands-strip`, `part-art` (illustrations SVG par catégorie).
+- Classes utilitaires du monde : `.display`, `.h2`, `.h3`, `.label`, `.label-sm`, `.wrap`, `.section`, `.on-steel`, `.btn`, `.btn-primary`, `.input`, `.select`, `.field`, `.notice`, `.stamp-mark`, `.status-stamp`.
+- `prefers-reduced-motion` respecté ; contenu visible sans JS (Reveal + noscript).
+
+## Boutique & Orange Money
+
+- Catalogue = pièces réelles du magasin : `Piece.enVenteEnLigne = true` et `quantiteEnStock > 0`. Fallback `PIECES_DEMO` si la base est injoignable (boutons désactivés, jamais de page cassée).
+- Panier : zustand + localStorage (`cps-panier-v1`), rendu client uniquement après hydratation.
+- **Server actions** (`src/lib/actions/boutique.ts`) : recalculent **toujours** les prix depuis la base, vérifient le stock, génèrent `CMD-AAAA-XXXXXX`, notifient le personnel.
+- **Orange Money Webpay** (`src/lib/payments/orange-webpay.ts`) :
+  - Production Cameroun : `https://api.orange.com/orange-money-webpay/cm/v1`, devise `XAF` (sandbox `dev/v1` → `OUV`).
+  - OAuth : `POST https://api.orange.com/oauth/v3/token`, `Basic base64(client_id:client_secret)`.
+  - Création : `POST {base}/webpayment` → `pay_token`, `payment_url`, `notif_token`. Pas de champ `customer`.
+  - Statut : `POST {base}/transactionstatus` avec `order_id` + `amount` + `pay_token` → `INITIATED|PENDING|EXPIRED|SUCCESS|FAILED`.
+  - Notification : `{ status, notif_token, txnid }` — **pas de signature** : on retrouve la commande par `notifTokenOrange` puis on re-vérifie via l'API avant d'encaisser.
+  - Variables : `ORANGE_MONEY_BASE_URL`, `ORANGE_MONEY_TOKEN_URL`, `ORANGE_MONEY_CURRENCY`, `ORANGE_MONEY_MERCHANT_KEY`, `ORANGE_MONEY_AUTH_HEADER` (ou `ORANGE_MONEY_CLIENT_ID`/`SECRET`).
+- **Repli USSD** si les clés marchand manquent ou si l'API échoue : la commande passe en `PAIEMENT_EN_VERIFICATION`, le client paie via `#150#` au 694 44 49 35, saisit sa référence de transaction, le personnel valide dans `/commandes-boutique`.
+- **Encaissement** (`src/lib/boutique/orders.ts`) : transaction atomique + idempotente ; verrou `updateMany statut != PAYEE`, décrément du stock réel, création de `MouvementStock` SORTIE (`Vente boutique CMD-…`), notification.
+- Statuts : `EN_ATTENTE_PAIEMENT → PAIEMENT_EN_VERIFICATION → PAYEE` (ou `ANNULEE`).
+- Retrait atelier gratuit ; livraison Maroua 1 000 FCFA (offerte dès 50 000) — **à confirmer par le gérant** (`src/lib/boutique/config.ts`).
+
+## Variables d'environnement
+
+`.env` + `.env.local` (Prisma lit `.env` via `prisma.config.ts`, Next lit les deux) :
 ```
+DATABASE_URL=...supabase pooler...
+NEXTAUTH_URL=https://garage-cpsmaroua.vercel.app
+NEXTAUTH_SECRET=<secret>
+NEXT_PUBLIC_SITE_URL=https://garage-cpsmaroua.vercel.app
 
-## Commands
+ORANGE_MONEY_BASE_URL=https://api.orange.com/orange-money-webpay/cm/v1
+ORANGE_MONEY_CURRENCY=XAF
+ORANGE_MONEY_MERCHANT_KEY=
+ORANGE_MONEY_AUTH_HEADER=
+ORANGE_MONEY_NOTIF_URL=https://garage-cpsmaroua.vercel.app/api/webhooks/orange-money
+ORANGE_MONEY_RETURN_URL=https://garage-cpsmaroua.vercel.app/boutique
+ORANGE_MONEY_CANCEL_URL=https://garage-cpsmaroua.vercel.app/boutique
+
+MTN_MOMO_* (collecte interne, non configuré)
+```
+Sans clés Orange Money, la boutique fonctionne en mode USSD (aucune erreur utilisateur).
+
+## Commandes
+
 ```bash
-npm run dev          # Start dev server (Turbopack)
-npm run build        # Production build
-npx prisma migrate dev --name <name>  # Run migration
-npx prisma generate  # Regenerate client
-npx tsx prisma/seed.ts  # Seed database
+npm run dev                                  # dev (Turbopack)
+npm run build                                # prisma generate + next build
+npm run start                                # prod local
+npx prisma migrate deploy                    # appliquer les migrations (Supabase)
+npx prisma generate                          # régénérer le client
+npx tsx prisma/seed.ts                       # 4 utilisateurs (password admin123)
+npx tsx prisma/seed-boutique.ts              # catalogue boutique (pièces + stock)
+node tools/screenshots.mjs                   # captures de contrôle (dev server requis)
+npx playwright test                          # E2E (si tests présents)
 ```
 
-## Test Accounts (password: admin123)
-| Role | Email |
-|------|-------|
-| Admin | admin@cpsmaroua.cm |
-| Controleur | controleur@cpsmaroua.cm |
-| Receptionniste | reception@cpsmaroua.cm |
-| Magasinier | magasin@cpsmaroua.cm |
+## Développement — pièges connus
 
-## Important Notes
-- All "use server" functions must be `async` (Prisma 7 / Next.js 16 requirement)
-- Currency is FCFA, formatted with `toLocaleString("fr-FR")`
-- Dates formatted with `fr-FR` locale
-- Permissions are stored as JSON on User model, filtered in sidebar
-- Neon DB has cold starts — first request after idle may take 5-10s
+- Next 16 : `params` et `searchParams` sont **des Promises** dans les pages.
+- Prisma 7 + adapter-pg : `PrismaPg({ connectionString })` obligatoire.
+- `.env.local` seul ne suffit pas pour Prisma CLI → `.env` doit contenir `DATABASE_URL`.
+- Le middleware matcher exclut les fichiers avec extension ; `/` et `/boutique*` sont explicitement publics.
+- shadcn base-ui : `<DialogTrigger render={<Button/>}>` (pas `asChild`) ; `Select.onValueChange` reçoit `string | null`.
+- Les pages publiques utilisent `revalidate` (accueil 300 s, boutique 120 s) ; la page commande est `force-dynamic`.
+- Ne jamais importer `src/lib/db` ou `orange-webpay` dans un composant client.
+
+## État & suite
+
+- [x] Site public complet et responsive (accueil, boutique, panier, suivi commande)
+- [x] Modèles commande/devis + migration `20261128120000_boutique_en_ligne`
+- [x] Intégration Orange Money Webpay + repli USSD + validation staff
+- [x] Gestion boutique dans l'application interne (`/commandes-boutique`)
+- [ ] Appliquer la migration sur Supabase + seed boutique
+- [ ] Configurer les variables Vercel + déployer
+- [ ] Renseigner les clés marchand Orange Money (Webpay) quand disponibles
+- [ ] Photos réelles de l'atelier (remplacer les schémas)
+- [ ] Confirmer tarifs livraison / main-d'œuvre avec le gérant

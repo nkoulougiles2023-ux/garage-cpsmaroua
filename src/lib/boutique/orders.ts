@@ -1,0 +1,154 @@
+import { db } from "@/lib/db";
+import { GARAGE } from "@/lib/boutique/config";
+import type { Commande, CommandeLigne } from "@prisma/client";
+
+export type CommandeComplete = Commande & { lignes: CommandeLigne[] };
+
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function codeAleatoire(longueur = 6): string {
+  let sortie = "";
+  for (let i = 0; i < longueur; i += 1) {
+    sortie += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+  }
+  return sortie;
+}
+
+/** Numéro lisible : CMD-2026-A7K2P9 */
+export function genererNumeroCommande(): string {
+  return `CMD-${new Date().getFullYear()}-${codeAleatoire()}`;
+}
+
+export async function genererNumeroUnique(): Promise<string> {
+  for (let essai = 0; essai < 6; essai += 1) {
+    const numero = genererNumeroCommande();
+    const existante = await db.commande.findUnique({ where: { numero }, select: { id: true } });
+    if (!existante) return numero;
+  }
+  return `CMD-${new Date().getFullYear()}-${codeAleatoire(8)}`;
+}
+
+export function fraisLivraisonPour(livraison: "RETRAIT" | "MAROUA" | "AUTRE_VILLE", sousTotal: number): number {
+  if (livraison === "RETRAIT") return 0;
+  if (livraison === "MAROUA") {
+    return sousTotal >= GARAGE.seuilLivraisonOfferte ? 0 : GARAGE.fraisLivraisonMaroua;
+  }
+  return 0;
+}
+
+/**
+ * Encaisse une commande : passe la commande en PAYEE et sort les pièces du
+ * stock, de façon atomique et idempotente.
+ *
+ * La mise à jour conditionnelle du statut verrouille la ligne : deux appels
+ * concurrents (webhook + polling) ne peuvent pas décrémenter le stock deux fois.
+ */
+export async function encaisserCommande(params: {
+  commandeId: string;
+  acteurId?: string;
+  reference?: string;
+}): Promise<{ ok: boolean; dejaPayee?: boolean; message?: string }> {
+  const { commandeId, acteurId, reference } = params;
+
+  try {
+    return await db.$transaction(async (tx) => {
+      const commande = await tx.commande.findUnique({
+        where: { id: commandeId },
+        include: { lignes: true },
+      });
+
+      if (!commande) return { ok: false, message: "Commande introuvable" };
+      if (commande.statut === "ANNULEE") {
+        return { ok: false, message: "Commande annulée" };
+      }
+      if (commande.statut === "PAYEE") {
+        return { ok: true, dejaPayee: true };
+      }
+
+      const verrou = await tx.commande.updateMany({
+        where: { id: commandeId, statut: { not: "PAYEE" } },
+        data: {
+          statut: "PAYEE",
+          ...(reference ? { referenceOrange: reference } : {}),
+        },
+      });
+
+      if (verrou.count === 0) {
+        return { ok: true, dejaPayee: true };
+      }
+
+      let acteur = acteurId;
+      if (!acteur) {
+        const membre = await tx.user.findFirst({
+          where: { role: { in: ["ADMIN", "MAGASINIER"] }, isActive: true },
+          select: { id: true },
+          orderBy: { createdAt: "asc" },
+        });
+        acteur = membre?.id;
+      }
+
+      for (const ligne of commande.lignes) {
+        if (!ligne.pieceId) continue;
+
+        const decrement = await tx.piece.updateMany({
+          where: {
+            id: ligne.pieceId,
+            quantiteEnStock: { gte: ligne.quantite },
+          },
+          data: { quantiteEnStock: { decrement: ligne.quantite } },
+        });
+
+        if (decrement.count === 0) {
+          // Annule toute la transaction : la commande repasse en attente.
+          throw new Error(`Stock insuffisant pour « ${ligne.designation} »`);
+        }
+
+        if (acteur) {
+          await tx.mouvementStock.create({
+            data: {
+              pieceId: ligne.pieceId,
+              type: "SORTIE",
+              quantite: ligne.quantite,
+              motif: `Vente boutique ${commande.numero}`,
+              statutValidation: "VALIDE",
+              valideParId: acteur,
+              dateValidation: new Date(),
+              effectueParId: acteur,
+            },
+          });
+        }
+      }
+
+      return { ok: true };
+    });
+  } catch (erreur) {
+    const message = erreur instanceof Error ? erreur.message : "Encaissement impossible";
+    console.error("Encaissement commande:", message);
+    return { ok: false, message };
+  }
+}
+
+export async function notifierPersonnel(params: {
+  titre: string;
+  message: string;
+  lien?: string;
+}): Promise<void> {
+  try {
+    const personnel = await db.user.findMany({
+      where: { role: { in: ["ADMIN", "MAGASINIER", "RECEPTIONNISTE"] }, isActive: true },
+      select: { id: true },
+    });
+    if (personnel.length === 0) return;
+
+    await db.notification.createMany({
+      data: personnel.map((membre) => ({
+        userId: membre.id,
+        titre: params.titre,
+        message: params.message,
+        lien: params.lien,
+      })),
+    });
+  } catch (erreur) {
+    console.error("Notification personnel impossible:", erreur);
+  }
+}

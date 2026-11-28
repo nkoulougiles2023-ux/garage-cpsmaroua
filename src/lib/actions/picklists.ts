@@ -76,7 +76,19 @@ export async function createPicklist(data: {
     session.user.id!
   );
 
-  return { data: picklist };
+  // Convert Decimal fields to plain numbers for Client Component serialization
+  return {
+    data: {
+      ...picklist,
+      items: picklist.items.map((item) => ({
+        ...item,
+        heuresMainOeuvre: Number(item.heuresMainOeuvre),
+        tache: item.tache
+          ? { ...item.tache, heuresStd: item.tache.heuresStd != null ? Number(item.tache.heuresStd) : null }
+          : null,
+      })),
+    },
+  };
 }
 
 export async function approvePicklist(picklistId: string, signature: string) {

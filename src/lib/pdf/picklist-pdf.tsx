@@ -14,17 +14,17 @@ export function PicklistPdf({ data }: { data: any }) {
   const picklist = data;
   const or = picklist.ordreReparation;
 
-  // A tâche adds a sub-row, so count it toward density.
+  // A tâche adds a sub-row; +2 accounts for vehicle info + 3 signature boxes.
   const rowCount = (picklist.items || []).reduce(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (sum: number, item: any) => sum + 1 + (item.tache ? 1 : 0),
-    0
+    2
   );
   const styles = getStyles(pickDensity(rowCount));
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={styles.page} wrap={false}>
         {/* Header Banner */}
         <Image src={CPS1_PATH} style={styles.headerImage} />
         <View style={styles.header}>
@@ -39,6 +39,14 @@ export function PicklistPdf({ data }: { data: any }) {
             <Text style={styles.label}>Ordre de Réparation :</Text>
             <Text style={styles.value}>{or?.numeroOR}</Text>
           </View>
+          {or?.vehicle && (
+            <View style={styles.row}>
+              <Text style={styles.label}>Véhicule :</Text>
+              <Text style={styles.value}>
+                {or.vehicle.marque} {or.vehicle.modele} — {or.vehicle.matricule}
+              </Text>
+            </View>
+          )}
           <View style={styles.row}>
             <Text style={styles.label}>Mécanicien :</Text>
             <Text style={styles.value}>{picklist.mecanicienNom}</Text>
@@ -130,6 +138,15 @@ export function PicklistPdf({ data }: { data: any }) {
 
         {/* Signatures */}
         <View style={styles.signatureArea}>
+          <View style={styles.signatureBox}>
+            {or?.signatureChauffeur && (
+              <Image
+                src={or.signatureChauffeur}
+                style={styles.signatureImage}
+              />
+            )}
+            <Text>Signature Chauffeur</Text>
+          </View>
           <View style={styles.signatureBox}>
             {picklist.signatureControleur && (
               <Image

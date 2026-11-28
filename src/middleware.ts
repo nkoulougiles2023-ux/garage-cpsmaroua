@@ -7,8 +7,21 @@ const { auth } = NextAuth(authConfig);
 export default auth((req) => {
   const { pathname } = req.nextUrl;
 
-  const publicRoutes = ["/connexion", "/api/auth", "/api/webhooks"];
-  if (publicRoutes.some((route) => pathname.startsWith(route))) {
+  // Site public : accueil, boutique, commandes en ligne, connexion, webhooks.
+  const routesPubliquesExactes = ["/"];
+  const prefixesPublics = [
+    "/boutique",
+    "/connexion",
+    "/api/auth",
+    "/api/webhooks",
+    "/api/boutique",
+  ];
+
+  const estPublic =
+    routesPubliquesExactes.includes(pathname) ||
+    prefixesPublics.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+
+  if (estPublic) {
     return NextResponse.next();
   }
 

@@ -202,11 +202,102 @@ model Piece {
   quantiteEnStock Int       @default(0)
   seuilAlerte     Int       @default(5)
   emplacement     String?
+  description     String?
+  enVenteEnLigne  Boolean   @default(true)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   picklistItems     PicklistItem[]
   mouvementsStock   MouvementStock[]
+  lignesCommande    CommandeLigne[]
+}
+
+// ============================================================
+// Boutique en ligne (site public) — commandes de pièces
+// ============================================================
+
+enum StatutCommande {
+  EN_ATTENTE_PAIEMENT
+  PAIEMENT_EN_VERIFICATION
+  PAYEE
+  ANNULEE
+}
+
+enum ModePaiementBoutique {
+  ORANGE_MONEY
+  RETRAIT_ATELIER
+}
+
+enum LivraisonBoutique {
+  RETRAIT
+  MAROUA
+  AUTRE_VILLE
+}
+
+model Commande {
+  id               String                 @id @default(cuid())
+  numero           String                 @unique
+  nomClient        String
+  telephone        String
+  email            String?
+  ville            String                 @default("Maroua")
+  adresse          String?
+  note             String?
+  modePaiement     ModePaiementBoutique   @default(ORANGE_MONEY)
+  livraison        LivraisonBoutique      @default(RETRAIT)
+  statut           StatutCommande         @default(EN_ATTENTE_PAIEMENT)
+  sousTotal        Int                    @default(0)
+  fraisLivraison   Int                    @default(0)
+  total            Int                    @default(0)
+  referenceOrange  String?
+  notifTokenOrange String?
+  orderIdOrange    String?
+  urlPaiement      String?
+  /** Référence de transaction Orange Money déclarée par le client en mode USSD. */
+  referenceDeclaree String?
+  motifAnnulation  String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  lignes           CommandeLigne[]
+
+  @@index([telephone])
+  @@index([statut])
+  @@index([createdAt])
+}
+
+model CommandeLigne {
+  id           String    @id @default(cuid())
+  commandeId   String
+  commande     Commande  @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  pieceId      String?
+  piece        Piece?    @relation(fields: [pieceId], references: [id], onDelete: SetNull)
+  designation  String
+  categorie    String?
+  prixUnitaire Int
+  quantite     Int
+
+  @@index([commandeId])
+}
+
+enum StatutDemandeDevis {
+  NOUVELLE
+  TRAITEE
+}
+
+model DemandeDevis {
+  id         String            @id @default(cuid())
+  nom        String
+  telephone  String
+  email      String?
+  service    String?
+  vehicule   String?
+  message    String?
+  statut     StatutDemandeDevis @default(NOUVELLE)
+  createdAt  DateTime          @default(now())
+
+  @@index([statut])
+  @@index([createdAt])
 }
 
 model Picklist {

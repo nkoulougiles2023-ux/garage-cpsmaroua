@@ -45,3 +45,11 @@ next-env.d.ts
 Image/
 
 .vercel
+
+# impeccable / tests (working material)
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+test-results/
+playwright-report/
+tools/

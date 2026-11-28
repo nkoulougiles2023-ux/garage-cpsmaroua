@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
+import { Toaster } from "@/components/ui/sonner";
 import { getUserPermissions } from "@/lib/actions/permissions";
 import { getUnreadCount } from "@/lib/actions/notifications";
 
@@ -24,8 +25,11 @@ export default async function AppLayout({
   ]);
 
   return (
-    <AppShell userName={userName} role={role} permissions={permissions} notificationCount={notificationCount} userId={userId}>
-      {children}
-    </AppShell>
+    <>
+      <AppShell userName={userName} role={role} permissions={permissions} notificationCount={notificationCount} userId={userId}>
+        {children}
+      </AppShell>
+      <Toaster position="top-right" richColors />
+    </>
   );
 }
