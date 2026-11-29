@@ -1,7 +1,7 @@
 "use client";
 
-import { MobileMoneyDialog } from "./mobile-money-dialog";
 import { useRouter } from "next/navigation";
+import { EncaissementDialog } from "./encaissement-dialog";
 
 interface PicklistPaymentButtonProps {
   picklistId: string;
@@ -14,15 +14,14 @@ export function PicklistPaymentButton({
   ordreReparationId,
   montant,
 }: PicklistPaymentButtonProps) {
-  const router = useRouter();
 
   return (
-    <MobileMoneyDialog
+    <EncaissementDialog
       montant={montant}
       ordreReparationId={ordreReparationId}
       picklistId={picklistId}
       typePaiement="PICKLIST"
-      onSuccess={() => router.refresh()}
+      label={`Encaisser ${montant.toLocaleString("fr-FR")} FCFA`}
     />
   );
 }

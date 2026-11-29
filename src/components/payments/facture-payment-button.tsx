@@ -1,7 +1,7 @@
 "use client";
 
-import { MobileMoneyDialog } from "./mobile-money-dialog";
 import { useRouter } from "next/navigation";
+import { EncaissementDialog } from "./encaissement-dialog";
 
 interface FacturePaymentButtonProps {
   factureId: string;
@@ -14,15 +14,14 @@ export function FacturePaymentButton({
   ordreReparationId,
   montantRestant,
 }: FacturePaymentButtonProps) {
-  const router = useRouter();
 
   return (
-    <MobileMoneyDialog
+    <EncaissementDialog
       montant={montantRestant}
       ordreReparationId={ordreReparationId}
       factureId={factureId}
       typePaiement="SOLDE_FINAL"
-      onSuccess={() => router.refresh()}
+      label={`Encaisser le solde (${montantRestant.toLocaleString("fr-FR")} FCFA)`}
     />
   );
 }
