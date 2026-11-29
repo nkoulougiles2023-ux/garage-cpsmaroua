@@ -39,13 +39,21 @@ export function SiteFooter() {
 
           <div className="footer-col">
             <span className="label">Atelier</span>
-            <a href={GARAGE.telHref} className="num">{GARAGE.telephonePrincipal}</a>
+            <a href={GARAGE.telRendezVousHref} className="num">
+              Rendez-vous : {GARAGE.telephoneRendezVous}
+            </a>
+            <a href={GARAGE.telHref} className="num">
+              Atelier : {GARAGE.telephonePrincipal}
+            </a>
             <a href={GARAGE.telSecondaireHref} className="num">{GARAGE.telephoneSecondaire}</a>
             <a href={GARAGE.mailto}>{GARAGE.email}</a>
-            <a href={GARAGE.whatsapp} target="_blank" rel="noopener noreferrer">
+            <a href={GARAGE.whatsappRendezVous} target="_blank" rel="noopener noreferrer">
               WhatsApp atelier
             </a>
             <Link href="/connexion">Espace personnel</Link>
+            <a href={GARAGE.telDirectionHref} className="num" style={{ opacity: 0.75 }}>
+              Direction : {GARAGE.telephoneDirection}
+            </a>
           </div>
         </div>
 

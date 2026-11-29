@@ -15,7 +15,7 @@
   --rule-strong: #a99f87;
   --signal: #ffc400;
   --signal-deep: #e5af00;
-  --stamp: #a9321b;
+  --stamp: #c81e1e;
   --stamp-ink: #fdf6ec;
   --steel: #191d1b;
   --steel-2: #232826;
@@ -3007,4 +3007,47 @@ html:has(.public-root) {
     width: 2.2rem;
     height: 2.2rem;
   }
+}
+
+/* ---------- Cohésion couleurs logo : accents rouges vifs ---------- */
+.public-root .section-head {
+  position: relative;
+}
+
+.public-root .section-head::before {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  left: 0;
+  width: 2.8rem;
+  height: 0.3rem;
+  background: var(--stamp);
+}
+
+.public-root #boutique {
+  border-top: 4px solid var(--stamp);
+}
+
+.public-root .part-cat {
+  border-color: var(--stamp);
+  color: var(--stamp);
+}
+
+.public-root .part-stock {
+  border-color: rgba(200, 30, 30, 0.35);
+  color: var(--ok);
+}
+
+.public-root .part-stock.is-low {
+  color: var(--stamp);
+  border-color: var(--stamp);
+}
+
+.public-root .hero-links .hero-secondary {
+  font-size: 0.92rem;
+}
+
+.public-root .service-row:hover .service-code,
+.public-root .service-row:focus-visible .service-code {
+  color: var(--signal);
 }

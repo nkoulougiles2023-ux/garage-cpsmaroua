@@ -159,11 +159,14 @@ export function SiteHeader() {
             ))}
           </nav>
           <div style={{ marginTop: "auto", display: "grid", gap: "0.6rem", paddingTop: "1.5rem" }}>
-            <a href={GARAGE.telHref} className="btn btn-primary">
+            <a href={GARAGE.telRendezVousHref} className="btn btn-primary">
               <Phone size={16} strokeWidth={1.9} aria-hidden="true" />
-              {GARAGE.telephonePrincipal}
+              Rendez-vous : {GARAGE.telephoneRendezVous}
             </a>
-            <a href={GARAGE.whatsapp} className="btn btn-outline" target="_blank" rel="noopener noreferrer">
+            <a href={GARAGE.telHref} className="btn btn-outline">
+              Atelier : {GARAGE.telephonePrincipal}
+            </a>
+            <a href={GARAGE.whatsappRendezVous} className="btn btn-outline" target="_blank" rel="noopener noreferrer">
               Écrire sur WhatsApp
             </a>
             <Link href="/connexion" className="label-sm muted" style={{ textAlign: "center", paddingTop: "0.6rem" }}>

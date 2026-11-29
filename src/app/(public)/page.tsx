@@ -89,8 +89,9 @@ export default async function Accueil() {
                 Pièces en stock
                 <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
               </Link>
-              <a href={GARAGE.whatsapp} target="_blank" rel="noopener noreferrer" className="label-sm muted" style={{ letterSpacing: "0.06em" }}>
-                ou écrivez sur WhatsApp
+              <a href={GARAGE.telRendezVousHref} className="hero-secondary" style={{ borderBottomColor: "var(--stamp)" }}>
+                Rendez-vous : {GARAGE.telephoneRendezVous}
+                <Phone size={15} strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -146,8 +147,9 @@ export default async function Accueil() {
             <div className="section-head">
               <h2 className="h2">Ce qui entre à l&apos;atelier</h2>
               <p className="head-note">
-                Six sections, un seul dossier par véhicule. Devis avant intervention ;
-                les pièces sont prélevées au magasin et facturées au prix affiché.
+                Ateliers, magasin, formation professionnelle et auto-école. Devis
+                avant intervention ; les pièces sont prélevées au magasin et
+                facturées au prix affiché.
               </p>
             </div>
           </Reveal>
@@ -332,11 +334,14 @@ export default async function Accueil() {
               </p>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.7rem", marginTop: "1.5rem" }}>
-                <a href={GARAGE.telHref} className="btn btn-primary">
+                <a href={GARAGE.telRendezVousHref} className="btn btn-primary">
                   <Phone size={16} strokeWidth={2} aria-hidden="true" />
+                  Prendre rendez-vous
+                </a>
+                <a href={GARAGE.telHref} className="btn btn-outline">
                   Appeler l&apos;atelier
                 </a>
-                <a href={GARAGE.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+                <a href={GARAGE.whatsappRendezVous} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
                   <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
                   WhatsApp
                 </a>
@@ -346,7 +351,14 @@ export default async function Accueil() {
                 </a>
               </div>
 
-              <p style={{ marginTop: "1.8rem" }}>
+              <p style={{ marginTop: "1.2rem" }}>
+                <a href={GARAGE.telRendezVousHref} className="link" style={{ fontWeight: 600 }}>
+                  Rendez-vous : {GARAGE.telephoneRendezVous}
+                </a>{" "}
+                — {GARAGE.rendezVousNom}
+              </p>
+
+              <p style={{ marginTop: "1rem" }}>
                 <a href={GARAGE.telHref} className="tel-big num">
                   {GARAGE.telephonePrincipal}
                 </a>
@@ -370,6 +382,26 @@ export default async function Accueil() {
               <a className="contact-line" href={GARAGE.telHref}>
                 <span className="contact-key">Téléphone</span>
                 <span className="contact-value num">{GARAGE.telephonePrincipal}</span>
+              </a>
+              <a className="contact-line" href={GARAGE.telRendezVousHref}>
+                <span className="contact-key">Rendez-vous</span>
+                <span className="contact-value num">
+                  {GARAGE.telephoneRendezVous}
+                  <br />
+                  <span className="label-sm muted" style={{ letterSpacing: "0.04em" }}>
+                    {GARAGE.rendezVousNom}
+                  </span>
+                </span>
+              </a>
+              <a className="contact-line" href={GARAGE.telDirectionHref}>
+                <span className="contact-key">Direction</span>
+                <span className="contact-value num">
+                  {GARAGE.telephoneDirection}
+                  <br />
+                  <span className="label-sm muted" style={{ letterSpacing: "0.04em" }}>
+                    {GARAGE.directionNom}
+                  </span>
+                </span>
               </a>
               <a className="contact-line" href={GARAGE.mailto}>
                 <span className="contact-key">E-mail</span>

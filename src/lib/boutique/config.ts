@@ -11,7 +11,8 @@ export const GARAGE = {
   enseigne: "Garages CPS Maroua",
   nom: "GARAGES CPS MAROUA",
   raisonSociale: "Centre Polytechnique du Sahel (Sarl)",
-  baseline: "Réparation automobile · Poids lourds · Formation professionnelle",
+  baseline:
+    "Réparation automobile · Poids lourds · Formation professionnelle · Auto-école",
 
   adresseLigne1: "Face Stade Municipal",
   adresseLigne2: "BP 313 — Maroua, Cameroun",
@@ -21,6 +22,18 @@ export const GARAGE = {
   telephoneSecondaire: "+237 677 51 43 38",
   telHref: "tel:+237694444935",
   telSecondaireHref: "tel:+237677514338",
+
+  /** Rendez-vous & demandes de service — contact prioritaire. */
+  telephoneRendezVous: "+237 655 00 93 13",
+  telRendezVousHref: "tel:+237655009313",
+  whatsappRendezVous: "https://wa.me/237655009313",
+  rendezVousNom: "Nazifa Saidou",
+
+  /** Direction — affichée en dernier. */
+  telephoneDirection: "+237 693 57 79 89",
+  telDirectionHref: "tel:+237693577989",
+  directionNom: "M. Madi",
+
   whatsapp: "https://wa.me/237694444935",
   email: "centrepolytechniquesahel@yahoo.com",
   mailto: "mailto:centrepolytechniquesahel@yahoo.com",
@@ -105,6 +118,38 @@ export const SERVICES_ATELIER = [
     description:
       "Le Centre Polytechnique du Sahel forme aux métiers de la mécanique, de la soudure et de la maintenance automobile.",
     tags: ["Agrément MINEFOP", "Apprentissage"],
+  },
+  {
+    code: "08",
+    slug: "climatisation",
+    nom: "Climatisation automobile",
+    description:
+      "Recharge et entretien du circuit de climatisation, recherche de fuite, compresseur, condenseur et ventilation d'habitacle.",
+    tags: ["Recharge", "Compresseur", "Habitacle"],
+  },
+  {
+    code: "09",
+    slug: "pneumatique",
+    nom: "Pneumatique",
+    description:
+      "Montage, équilibrage, réparation de crevaison, permutation et vente de pneus tourisme, 4x4 et poids lourd.",
+    tags: ["Montage", "Équilibrage", "Vente"],
+  },
+  {
+    code: "10",
+    slug: "pieces",
+    nom: "Vente de pièces détachées",
+    description:
+      "Pièces en stock au magasin : filtration, freinage, suspension, électricité, lubrifiants. Commandables en ligne avec paiement Orange Money.",
+    tags: ["Magasin", "Stock", "Orange Money"],
+  },
+  {
+    code: "11",
+    slug: "auto-ecole",
+    nom: "Auto-école",
+    description:
+      "Formation à la conduite : cursus normal en 2 mois ou accéléré en 1 mois, théorie et pratique, plus sessions de recyclage pour toutes les catégories de permis.",
+    tags: ["2 mois / 1 mois", "Théorie & pratique", "Recyclage"],
   },
 ] as const;
 
