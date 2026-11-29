@@ -2,6 +2,7 @@ import React from "react";
 import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 import { styles, formatMontant, formatDate, CPS1_PATH, CPS2_PATH } from "./shared-styles";
 import { montantEnLettres } from "@/lib/utils/montant-lettres";
+import { calculerFacture } from "@/lib/utils/facture-calcul";
 
 const localStyles = StyleSheet.create({
   twoCol: { flexDirection: "row", gap: 16, marginBottom: 8 },
@@ -95,11 +96,14 @@ export function FacturePdf({ data }: { data: any }) {
     0
   );
 
-  const montantHT = facture.montantTotal;
-  const tva = client.tvaPourcent ? Math.round((montantHT * client.tvaPourcent) / 100) : 0;
-  const retenue = client.retenuePourcent ? Math.round((montantHT * client.retenuePourcent) / 100) : 0;
-  const netAPayer = montantHT + tva - retenue;
-  const libelleRetenue = client.libelleRetenue || "IR";
+  const calcul = calculerFacture({
+    formule: client.formuleFacturation,
+    montantTotal: facture.montantTotal,
+    tvaPourcent: client.tvaPourcent,
+    retenuePourcent: client.retenuePourcent,
+    libelleRetenue: client.libelleRetenue,
+  });
+  const netAPayer = calcul.netAPayer;
 
   return (
     <Document>
@@ -302,30 +306,22 @@ export function FacturePdf({ data }: { data: any }) {
             <Text style={localStyles.summaryLabel}>Total Main d&apos;œuvre :</Text>
             <Text style={localStyles.summaryValue}>{formatMontant(facture.montantMainOeuvre)}</Text>
           </View>
-          <View style={localStyles.summaryRow}>
-            <Text style={localStyles.summaryLabel}>MONTANT HT :</Text>
-            <Text style={localStyles.summaryValue}>{formatMontant(montantHT)}</Text>
-          </View>
-          {tva > 0 && (
-            <View style={localStyles.summaryRow}>
-              <Text style={localStyles.summaryLabel}>TVA ({String(client.tvaPourcent).replace(".", ",")} %) :</Text>
-              <Text style={localStyles.summaryValue}>{formatMontant(tva)}</Text>
-            </View>
-          )}
-          {retenue > 0 && (
-            <View style={localStyles.summaryRow}>
-              <Text style={localStyles.summaryLabel}>
-                {libelleRetenue} ({String(client.retenuePourcent).replace(".", ",")} %) :
+          {calcul.lignes.map((ligne, index) => (
+            <View
+              key={`ligne-${index}`}
+              style={ligne.forte ? localStyles.grandTotalRow : localStyles.summaryRow}
+            >
+              <Text style={ligne.forte ? localStyles.grandTotalLabel : localStyles.summaryLabel}>
+                {ligne.label === "NET À PAYER" && proforma
+                  ? "NET À PAYER (PROFORMA) :"
+                  : `${ligne.label} :`}
               </Text>
-              <Text style={localStyles.summaryValue}>- {formatMontant(retenue)}</Text>
+              <Text style={ligne.forte ? localStyles.grandTotalValue : localStyles.summaryValue}>
+                {ligne.negatif ? "- " : ""}
+                {formatMontant(ligne.montant)}
+              </Text>
             </View>
-          )}
-          <View style={localStyles.grandTotalRow}>
-            <Text style={localStyles.grandTotalLabel}>
-              {proforma ? "NET À PAYER (PROFORMA) :" : "NET À PAYER :"}
-            </Text>
-            <Text style={localStyles.grandTotalValue}>{formatMontant(netAPayer)}</Text>
-          </View>
+          ))}
           {!proforma && (
             <>
               <View style={localStyles.summaryRow}>

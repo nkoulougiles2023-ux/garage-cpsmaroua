@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { generateNumeroFacture } from "@/lib/utils/numbering";
+import { detecterPreset, donneesProfilDepuisPreset } from "@/lib/facturation-presets";
 import { Prisma, StatutPicklist } from "@prisma/client";
 
 /**
@@ -91,6 +92,47 @@ export async function synchroniserFacture(ordreReparationId: string) {
 }
 
 /**
+ * Applique automatiquement le modèle d'une société connue (OLAM, CFAO, FNE,
+ * FEICOM, OCHA/PAM, OIM/PNUD/ACMS/JHPIEGO, ACF, CICR/CIMA) d'après son nom.
+ * Les profils déjà configurés ne sont jamais écrasés ; les autres clients
+ * restent en modèle STANDARD.
+ */
+export async function appliquerProfilAutomatique(clientId: string) {
+  const client = await db.client.findUnique({
+    where: { id: clientId },
+    select: {
+      id: true,
+      nom: true,
+      prenom: true,
+      modeleFacture: true,
+      prefixeFacture: true,
+      modeleNumero: true,
+      tvaPourcent: true,
+      retenuePourcent: true,
+      formuleFacturation: true,
+    },
+  });
+  if (!client) return null;
+
+  const dejaConfigure =
+    Boolean(client.modeleNumero) ||
+    Boolean(client.prefixeFacture) ||
+    Boolean(client.tvaPourcent) ||
+    Boolean(client.retenuePourcent) ||
+    Boolean(client.formuleFacturation);
+  if (dejaConfigure) return client;
+
+  const detection = detecterPreset(`${client.prenom} ${client.nom}`);
+  if (!detection) return client;
+
+  await db.client.update({
+    where: { id: clientId },
+    data: donneesProfilDepuisPreset(detection.preset, detection.prefixe),
+  });
+  return client;
+}
+
+/**
  * Numéro de facture selon le profil du client.
  * Si le client a un préfixe + modèle (ex. "{seq3}/{prefixe}/CPS/{yy}"),
  * on incrémente son compteur propre ; sinon on garde la séquence globale.
@@ -135,6 +177,8 @@ export async function creerFactureProforma(ordreReparationId: string) {
     },
   });
   if (!ordre) return { error: "OR non trouvé" as const };
+
+  await appliquerProfilAutomatique(ordre.vehicle.client.id);
 
   if (ordre.facture) {
     if (ordre.facture.statut === "PROFORMA") {
@@ -185,6 +229,7 @@ export async function assurerFacture(ordreReparationId: string) {
   });
   if (!ordre) return { error: "OR non trouvé" as const };
 
+  await appliquerProfilAutomatique(ordre.vehicle.client.id);
   const montants = calculerMontants(ordre.picklists, ordre.paiements);
 
   if (ordre.facture) {

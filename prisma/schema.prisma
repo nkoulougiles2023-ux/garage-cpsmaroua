@@ -152,6 +152,7 @@ model Client {
   garantie                 String?
   attestationServicesFaits Boolean               @default(false)
   afficherDetail           Boolean               @default(true)
+  formuleFacturation       String?
 }
 
 model Vehicle {

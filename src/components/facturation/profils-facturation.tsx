@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PRESETS_FACTURATION } from "@/lib/facturation-presets";
 import {
   enregistrerProfilFacturation,
   type ProfilFacturationClient,
@@ -46,171 +47,6 @@ const NUMEROS_MODELES = [
   "FAC-{yyyy}-{seq3}",
 ];
 
-/**
- * Modèles prédéfinis validés avec la direction (factures scannées).
- * Ils remplissent le formulaire ; il reste à vérifier puis enregistrer.
- */
-const PRESETS: { id: string; label: string; valeurs: Partial<FormState> }[] = [
-  {
-    id: "particulier",
-    label: "Particulier — facture standard (sans TVA)",
-    valeurs: {
-      typeClient: "PARTICULIER",
-      modeleFacture: "STANDARD",
-      prefixeFacture: "",
-      modeleNumero: "",
-      doitMentions: "",
-      tvaPourcent: "0",
-      retenue: "0",
-      afficherServices: false,
-      modePaiement: "",
-      delaiPaiement: "",
-      garantie: "",
-      attestationServicesFaits: false,
-      afficherDetail: true,
-    },
-  },
-  {
-    id: "olam",
-    label: "OLAM — AIR 5,5 % + mentions DOIT",
-    valeurs: {
-      typeClient: "ENTREPRISE",
-      modeleFacture: "STANDARD",
-      prefixeFacture: "OLAM",
-      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
-      doitMentions:
-        "DOIT : OLAM CAMEROUN SA\nRC.DLA/1995/B/014347\nCC.M059500001389L\nN° STATISTIQUE : 7844101S 1U\nCAPITAL : 200 000 000 FCFA",
-      tvaPourcent: "0",
-      retenue: "5.5|AIR",
-      afficherServices: false,
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-  {
-    id: "cfao",
-    label: "CFAO Mobility — IR 2,2 % + services rendus",
-    valeurs: {
-      typeClient: "ENTREPRISE",
-      modeleFacture: "STANDARD",
-      prefixeFacture: "CFAO",
-      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
-      doitMentions:
-        "DOIT À : CFAO MOBILITY CAMEROON\nBP : 211217 BONABERI\nNIU : M09710000634G\nRC : RC/DLA/1987/B/04060",
-      tvaPourcent: "0",
-      retenue: "2.2|IR",
-      afficherServices: true,
-      modePaiement: "Virement bancaire / Orange Money / Cash",
-      delaiPaiement: "1 mois",
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-  {
-    id: "fne",
-    label: "FNE — TVA 19,25 % + IR 5,5 %",
-    valeurs: {
-      typeClient: "ENTREPRISE",
-      modeleFacture: "STANDARD",
-      prefixeFacture: "FNE",
-      modeleNumero: "{seq4}/CPS/{prefixe}/{yy}",
-      doitMentions: "DOIT : FNE (Fonds National de l'Emploi)\nRC : à compléter\nNIU : à compléter",
-      tvaPourcent: "19.25",
-      retenue: "5.5|IR",
-      afficherServices: true,
-      modePaiement: "Virement bancaire",
-      delaiPaiement: "1 mois",
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-  {
-    id: "feicom",
-    label: "FEICOM — TVA 19,25 % + AIR 5,5 %",
-    valeurs: {
-      typeClient: "ADMINISTRATION",
-      modeleFacture: "STANDARD",
-      prefixeFacture: "FEICOM",
-      modeleNumero: "{seq4}/{prefixe}/CPS/{yy}",
-      doitMentions: "DOIT : FEICOM\nRC : à compléter\nNIU : à compléter",
-      tvaPourcent: "19.25",
-      retenue: "5.5|AIR",
-      afficherServices: true,
-      modePaiement: "Virement bancaire",
-      delaiPaiement: "1 mois",
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-  {
-    id: "ocha-pam",
-    label: "OCHA / PAM — proforma + AIR 2,2 % + services rendus",
-    valeurs: {
-      typeClient: "ONG",
-      modeleFacture: "PROFORMA",
-      prefixeFacture: "OCHA",
-      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
-      doitMentions: "",
-      tvaPourcent: "0",
-      retenue: "2.2|AIR",
-      afficherServices: true,
-      modePaiement: "Virement bancaire / Orange Money / Cash",
-      delaiPaiement: "1 mois",
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-  {
-    id: "ong-proforma",
-    label: "ONG / organisation — proforma (OIM, PNUD, ACMS, JHPIEGO…)",
-    valeurs: {
-      typeClient: "ONG",
-      modeleFacture: "PROFORMA",
-      prefixeFacture: "",
-      modeleNumero: "{seq3}/CPS/{yy}",
-      doitMentions: "",
-      tvaPourcent: "0",
-      retenue: "0",
-      afficherServices: false,
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-  {
-    id: "acf",
-    label: "ACF — proforma + attestation de services faits",
-    valeurs: {
-      typeClient: "ONG",
-      modeleFacture: "PROFORMA",
-      prefixeFacture: "ACF",
-      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
-      doitMentions: "",
-      tvaPourcent: "0",
-      retenue: "0",
-      afficherServices: false,
-      garantie: "Garantie batterie : 6 mois",
-      afficherDetail: true,
-      attestationServicesFaits: true,
-    },
-  },
-  {
-    id: "cicr-cima",
-    label: "CICR / CIMA — facture standard sans TVA ni retenue",
-    valeurs: {
-      typeClient: "ENTREPRISE",
-      modeleFacture: "STANDARD",
-      prefixeFacture: "",
-      modeleNumero: "{seq3}/CPS/{yy}",
-      doitMentions: "",
-      tvaPourcent: "0",
-      retenue: "0",
-      afficherServices: false,
-      afficherDetail: true,
-      attestationServicesFaits: false,
-    },
-  },
-];
-
 type FormState = {
   typeClient: string;
   modeleFacture: string;
@@ -225,6 +61,7 @@ type FormState = {
   afficherServices: boolean;
   attestationServicesFaits: boolean;
   afficherDetail: boolean;
+  formuleFacturation: string;
 };
 
 function etatDepuisClient(c: ProfilFacturationClient): FormState {
@@ -242,8 +79,35 @@ function etatDepuisClient(c: ProfilFacturationClient): FormState {
     afficherServices: c.afficherServices,
     attestationServicesFaits: c.attestationServicesFaits,
     afficherDetail: c.afficherDetail,
+    formuleFacturation: c.formuleFacturation ?? "STANDARD",
   };
 }
+
+
+function valeursDepuisProfil(profil: (typeof PRESETS_FACTURATION)[number]["profil"]): Partial<FormState> {
+  return {
+    typeClient: profil.typeClient,
+    modeleFacture: profil.modeleFacture,
+    prefixeFacture: profil.prefixeFacture ?? "",
+    modeleNumero: profil.modeleNumero ?? "",
+    doitMentions: profil.doitMentions ?? "",
+    tvaPourcent: String(profil.tvaPourcent ?? 0),
+    retenue: profil.retenuePourcent ? `${profil.retenuePourcent}|${profil.libelleRetenue ?? "IR"}` : "0",
+    modePaiement: profil.modePaiement ?? "",
+    delaiPaiement: profil.delaiPaiement ?? "",
+    garantie: profil.garantie ?? "",
+    afficherServices: profil.afficherServices,
+    attestationServicesFaits: profil.attestationServicesFaits,
+    afficherDetail: profil.afficherDetail,
+    formuleFacturation: profil.formuleFacturation,
+  };
+}
+
+const PRESETS = PRESETS_FACTURATION.map((p) => ({
+  id: p.id,
+  label: p.label,
+  valeurs: valeursDepuisProfil(p.profil),
+}));
 
 const LIBELLE_TYPE: Record<string, string> = Object.fromEntries(
   TYPES_CLIENT.map((t) => [t.value, t.label])

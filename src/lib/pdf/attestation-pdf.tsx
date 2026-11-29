@@ -2,6 +2,7 @@ import React from "react";
 import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 import { styles, formatDate, formatMontant, CPS1_PATH, CPS2_PATH } from "./shared-styles";
 import { montantEnLettres } from "@/lib/utils/montant-lettres";
+import { calculerFacture } from "@/lib/utils/facture-calcul";
 
 const localStyles = StyleSheet.create({
   reference: { fontSize: 10, color: "#374151", marginBottom: 10 },
@@ -34,9 +35,14 @@ export function AttestationPdf({ data }: { data: any }) {
     for (const item of pk.items ?? []) pieces.push(item);
   }
 
-  const tva = client.tvaPourcent ? Math.round((facture.montantTotal * client.tvaPourcent) / 100) : 0;
-  const retenue = client.retenuePourcent ? Math.round((facture.montantTotal * client.retenuePourcent) / 100) : 0;
-  const netAPayer = facture.montantTotal + tva - retenue;
+  const calcul = calculerFacture({
+    formule: client.formuleFacturation,
+    montantTotal: facture.montantTotal,
+    tvaPourcent: client.tvaPourcent,
+    retenuePourcent: client.retenuePourcent,
+    libelleRetenue: client.libelleRetenue,
+  });
+  const netAPayer = calcul.netAPayer;
   const nomClient = `${client.prenom ?? ""} ${client.nom ?? ""}`.trim();
 
   return (
@@ -116,28 +122,15 @@ export function AttestationPdf({ data }: { data: any }) {
         </View>
 
         <View style={localStyles.encadre}>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Montant total des prestations (HT)</Text>
-            <Text style={localStyles.valeur}>{formatMontant(facture.montantTotal)}</Text>
-          </View>
-          {tva > 0 && (
-            <View style={localStyles.ligne}>
-              <Text style={localStyles.cle}>TVA (19,25 %)</Text>
-              <Text style={localStyles.valeur}>{formatMontant(tva)}</Text>
-            </View>
-          )}
-          {retenue > 0 && (
-            <View style={localStyles.ligne}>
-              <Text style={localStyles.cle}>
-                {client.libelleRetenue || "IR"} ({String(client.retenuePourcent).replace(".", ",")} %)
+          {calcul.lignes.map((ligne, index) => (
+            <View key={`att-ligne-${index}`} style={localStyles.ligne}>
+              <Text style={localStyles.cle}>{ligne.label}</Text>
+              <Text style={localStyles.valeur}>
+                {ligne.negatif ? "- " : ""}
+                {formatMontant(ligne.montant)}
               </Text>
-              <Text style={localStyles.valeur}>- {formatMontant(retenue)}</Text>
             </View>
-          )}
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Net à payer</Text>
-            <Text style={localStyles.valeur}>{formatMontant(netAPayer)}</Text>
-          </View>
+          ))}
         </View>
 
         <Text style={localStyles.paragraphe}>

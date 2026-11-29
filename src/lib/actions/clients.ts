@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { clientSchema } from "@/lib/validators/client";
 import { revalidatePath } from "next/cache";
 import { PERSONNEL, exigerRole } from "./guard";
+import { appliquerProfilAutomatique } from "@/lib/facturation";
 
 export async function createClient(data: unknown) {
   const acces = await exigerRole(["ADMIN", "RECEPTIONNISTE", "CONTROLEUR"]);
@@ -31,6 +32,8 @@ export async function createClient(data: unknown) {
     },
   });
 
+  // Applique automatiquement le modèle d'une société connue (OLAM, CFAO…).
+  await appliquerProfilAutomatique(client.id);
   revalidatePath("/ordres");
   return { data: client };
 }

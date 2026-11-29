@@ -10,6 +10,7 @@ const TYPES_CLIENT: TypeClientFacturation[] = ["PARTICULIER", "ENTREPRISE", "ONG
 const MODELES: ModeleFacture[] = ["STANDARD", "PROFORMA"];
 const TVA_POSSIBLES = [0, 19.25];
 const RETENUES_POSSIBLES = [0, 2.2, 5.5];
+const FORMULES = ["STANDARD", "IR_NET", "TTC_AIR", "TVA_IR", "TVA_AIR_NET", "HT_SERVICES"];
 
 export async function getClientsFacturation() {
   const acces = await exigerRole(GESTION);
@@ -36,6 +37,7 @@ export async function getClientsFacturation() {
       garantie: true,
       attestationServicesFaits: true,
       afficherDetail: true,
+      formuleFacturation: true,
       _count: { select: { factures: true } },
     },
     orderBy: [{ nom: "asc" }, { prenom: "asc" }],
@@ -88,6 +90,10 @@ export async function enregistrerProfilFacturation(clientId: string, donnees: un
     return { error: "Le modèle de numéro contient {prefixe} : renseignez le préfixe du client." };
   }
 
+  const formuleFacturation = FORMULES.includes(String(d.formuleFacturation ?? ""))
+    ? String(d.formuleFacturation)
+    : "STANDARD";
+
   const client = await db.client.findUnique({ where: { id: clientId }, select: { id: true } });
   if (!client) return { error: "Client introuvable." };
 
@@ -109,6 +115,7 @@ export async function enregistrerProfilFacturation(clientId: string, donnees: un
         garantie: texte(d.garantie, 200) || null,
         attestationServicesFaits: Boolean(d.attestationServicesFaits),
         afficherDetail: Boolean(d.afficherDetail),
+        formuleFacturation,
       },
     });
     revalidatePath("/facturation-modeles");
