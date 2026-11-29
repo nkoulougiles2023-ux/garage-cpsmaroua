@@ -72,6 +72,18 @@ export default async function MesFacturesPage() {
                       <FileText className="mr-1 h-3 w-3" />
                       PDF
                     </Button>
+                    {f.client.attestationServicesFaits && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        render={
+                          <Link href={"/api/pdf/attestation/" + f.id} target="_blank" />
+                        }
+                      >
+                        <FileText className="mr-1 h-3 w-3" />
+                        Attestation
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>

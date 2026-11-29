@@ -59,7 +59,11 @@ export default async function FacturesPage() {
                   <div className="flex items-center gap-3">
                     <div className="text-right">
                       <Badge variant={f.statut === "PAYEE" ? "default" : "secondary"}>
-                        {f.statut === "PAYEE" ? "Payée" : "En attente"}
+                        {f.statut === "PAYEE"
+                          ? "Payée"
+                          : f.statut === "PROFORMA"
+                            ? "Proforma"
+                            : "En attente"}
                       </Badge>
                       {f.montantRestant > 0 && (
                         <p className="mt-1 text-xs text-destructive">
@@ -76,12 +80,30 @@ export default async function FacturesPage() {
                       <FileText className="mr-1 h-4 w-4" />
                       PDF
                     </Button>
-                    {f.montantRestant > 0 && (
-                      <FacturePaymentButton
-                        factureId={f.id}
+                    {f.statut === "PROFORMA" ? (
+                      <EmettreFactureButton
                         ordreReparationId={f.ordreReparationId}
-                        montantRestant={f.montantRestant}
+                        label="Finaliser la facture"
                       />
+                    ) : (
+                      f.montantRestant > 0 && (
+                        <FacturePaymentButton
+                          factureId={f.id}
+                          ordreReparationId={f.ordreReparationId}
+                          montantRestant={f.montantRestant}
+                        />
+                      )
+                    )}
+                    {f.client.attestationServicesFaits && (
+                      <Button
+                        nativeButton={false}
+                        variant="outline"
+                        size="sm"
+                        render={<Link href={`/api/pdf/attestation/${f.id}`} target="_blank" />}
+                      >
+                        <FileText className="mr-1 h-4 w-4" />
+                        Attestation
+                      </Button>
                     )}
                   </div>
                 </CardContent>

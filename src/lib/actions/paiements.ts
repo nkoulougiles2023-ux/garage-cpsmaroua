@@ -46,6 +46,17 @@ export async function createPaiement(data: {
   });
   if (!ordre) return { error: "Ordre de réparation introuvable" };
 
+  const factureDuDossier = await db.facture.findUnique({
+    where: { ordreReparationId: data.ordreReparationId },
+    select: { statut: true },
+  });
+  if (factureDuDossier?.statut === "PROFORMA") {
+    return {
+      error:
+        "Facture proforma non finalisée : clôturez le dossier (ou finalisez la facture) avant d'encaisser.",
+    };
+  }
+
   if (data.picklistId) {
     const picklist = await db.picklist.findUnique({
       where: { id: data.picklistId },

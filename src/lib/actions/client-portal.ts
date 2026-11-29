@@ -27,8 +27,9 @@ export async function getMyFactures() {
   const clientId = (session.user as any).clientId;
   if (!clientId) return [];
   return db.facture.findMany({
-    where: { clientId },
+    where: { clientId, statut: { not: "PROFORMA" } },
     include: {
+      client: { select: { attestationServicesFaits: true } },
       ordreReparation: {
         select: {
           numeroOR: true,

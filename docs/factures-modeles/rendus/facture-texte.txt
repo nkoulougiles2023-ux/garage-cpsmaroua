@@ -1,0 +1,72 @@
+GARAGES CPS MAROUA
+Centre Polytechnique du Sahel (Sarl) - Maroua
+Facture
+N° FAC-2026-001
+DOIT : SOCIETE TEST DEPANNAGE 1
+RC/DLA/2026/B/0001
+N° STATISTIQUE : 1234567
+CAPITAL : 5 000 000 FCFA
+Client
+Nom :
+DEPANNAGE 1 TEST
+Téléphone :
+690000001
+Adresse :
+Maroua, Domayo
+OR :
+OR-2026-002
+Véhicule
+Matricule :
+TEST-DEP-01
+Marque :
+TOYOTA COROLLA
+Kilométrage :
+125000 km
+Date :
+29/11/2026
+INFORMATION SUR LES SERVICES RENDUS
+Net à payer
+55014 F CFA
+Mode de paiement
+Virement bancaire / Orange Money
+Date limite de paiement
+1 mois
+Date d'entrée au garage
+29/11/2026
+Date de sortie
+29/11/2026
+Total heures prestées
+1 h
+Pièces
+#
+Désignation
+Quantité
+Prix unitaire
+Total
+1
+Plaquettes de frein avant — Toyota Hilux
+2
+18500 F CFA
+37000 F CFA
+Récapitulatif
+Total Pièces :
+37000 F CFA
+Total Main d'œuvre :
+10000 F CFA
+MONTANT HT :
+47000 F CFA
+TVA (19,25 %) :
+9048 F CFA
+AIR (2,2 %) :
+- 1034 F CFA
+NET À PAYER :
+55014 F CFA
+Montant payé :
+47000 F CFA
+Statut :
+Payée
+Arrêté la présente facture à la somme de : CINQUANTE-CINQ MILLE QUATORZE FRANCS CFA.
+Garantie pièces : 3 mois
+Signature Client
+Signature CPS MAROUA
+CPS MAROUA — Facture FAC-2026-001 — Généré le 29/11/2026

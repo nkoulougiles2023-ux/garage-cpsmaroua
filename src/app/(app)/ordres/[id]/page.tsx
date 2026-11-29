@@ -15,6 +15,7 @@ import { CreateInterventionDialog } from "@/components/controleur/create-interve
 import { ClotureDialog } from "@/components/controleur/cloture-dialog";
 import { StartOrdreButton } from "@/components/controleur/start-ordre-button";
 import { SignClotureAdmin } from "@/components/admin/sign-cloture-admin";
+import { ProformaButton } from "@/components/factures/proforma-button";
 import {
   StatutOR, StatutPanne, StatutPicklist,
   StatutPaiementPicklist, StatutIntervention,
@@ -367,6 +368,11 @@ export default async function OrdreDetailPage({ params }: Props) {
         <OrdreActions ordre={{ id: ordre.id, signatureChauffeur: ordre.signatureChauffeur }} />
         {(role === "ADMIN" || role === "RECEPTIONNISTE" || role === "CONTROLEUR") &&
           ordre.statut === StatutOR.EN_ATTENTE && <StartOrdreButton ordreId={ordre.id} />}
+        {(role === "ADMIN" || role === "CONTROLEUR") &&
+          !ordre.facture &&
+          ordre.statut !== StatutOR.CLOTURE && (
+            <ProformaButton ordreReparationId={ordre.id} />
+          )}
         {canAssign && ordre.statut === StatutOR.EN_COURS && !ordre.ficheCloture && (
           <ClotureDialog ordreReparationId={ordre.id} />
         )}

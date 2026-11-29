@@ -61,6 +61,19 @@ enum StatutPaiementPicklist {
 enum StatutFacture {
   EN_ATTENTE
   PAYEE
+  PROFORMA
+}
+
+enum TypeClientFacturation {
+  PARTICULIER
+  ENTREPRISE
+  ONG
+  ADMINISTRATION
+}
+
+enum ModeleFacture {
+  STANDARD
+  PROFORMA
 }
 
 enum TypePaiement {
@@ -122,6 +135,23 @@ model Client {
   vehicles     Vehicle[]
   factures     Facture[]
   bonsCommande BonCommande[]
+
+  // Profil de facturation (modèles différents selon le type de client)
+  typeClient               TypeClientFacturation @default(PARTICULIER)
+  modeleFacture            ModeleFacture         @default(STANDARD)
+  prefixeFacture           String?
+  modeleNumero             String?
+  compteurFacture          Int                   @default(0)
+  doitMentions             String?
+  tvaPourcent              Float?
+  retenuePourcent          Float?
+  libelleRetenue           String?
+  afficherServices         Boolean               @default(false)
+  modePaiement             String?
+  delaiPaiement            String?
+  garantie                 String?
+  attestationServicesFaits Boolean               @default(false)
+  afficherDetail           Boolean               @default(true)
 }
 
 model Vehicle {

@@ -80,9 +80,89 @@ export async function synchroniserFacture(ordreReparationId: string) {
       montantTotal: montants.montantTotal,
       montantPaye: montants.montantPaye,
       montantRestant: montants.montantRestant,
-      statut: montants.montantRestant <= 0 ? "PAYEE" : "EN_ATTENTE",
+      statut:
+        ordre.facture.statut === "PROFORMA"
+          ? "PROFORMA"
+          : montants.montantRestant <= 0
+            ? "PAYEE"
+            : "EN_ATTENTE",
     },
   });
+}
+
+/**
+ * Numéro de facture selon le profil du client.
+ * Si le client a un préfixe + modèle (ex. "{seq3}/{prefixe}/CPS/{yy}"),
+ * on incrémente son compteur propre ; sinon on garde la séquence globale.
+ */
+export async function genererNumeroFacturePourClient(clientId: string): Promise<string> {
+  const client = await db.client.findUnique({
+    where: { id: clientId },
+    select: { prefixeFacture: true, modeleNumero: true, compteurFacture: true },
+  });
+  if (!client?.prefixeFacture || !client.modeleNumero) {
+    return generateNumeroFacture();
+  }
+
+  const seq = client.compteurFacture + 1;
+  await db.client.update({ where: { id: clientId }, data: { compteurFacture: seq } });
+
+  const maintenant = new Date();
+  return client.modeleNumero
+    .replace(/\{seq4\}/g, String(seq).padStart(4, "0"))
+    .replace(/\{seq3\}/g, String(seq).padStart(3, "0"))
+    .replace(/\{seq\}/g, String(seq))
+    .replace(/\{prefixe\}/g, client.prefixeFacture)
+    .replace(/\{yyyy\}/g, String(maintenant.getFullYear()))
+    .replace(/\{yy\}/g, String(maintenant.getFullYear()).slice(-2));
+}
+
+/**
+ * Émet une facture PROFORMA (avant clôture) avec le numéro du client.
+ * Elle sera finalisée automatiquement à la clôture du dossier.
+ */
+export async function creerFactureProforma(ordreReparationId: string) {
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreReparationId },
+    include: {
+      vehicle: { include: { client: true } },
+      picklists: true,
+      paiements: true,
+      facture: true,
+    },
+  });
+  if (!ordre) return { error: "OR non trouvé" as const };
+
+  if (ordre.facture) {
+    if (ordre.facture.statut === "PROFORMA") {
+      return { data: ordre.facture, dejaExistante: true };
+    }
+    return { error: "Une facture existe déjà pour ce dossier." as const };
+  }
+
+  const montants = calculerMontants(ordre.picklists, ordre.paiements);
+  if (montants.montantTotal <= 0) {
+    return {
+      error:
+        "Aucun montant à facturer pour l'instant : enregistrez d'abord les pièces et la main-d'œuvre du dossier (picklists).",
+    } as const;
+  }
+
+  const numeroFacture = await genererNumeroFacturePourClient(ordre.vehicle.client.id);
+  const facture = await db.facture.create({
+    data: {
+      numeroFacture,
+      ordreReparationId,
+      clientId: ordre.vehicle.client.id,
+      montantPieces: montants.montantPieces,
+      montantMainOeuvre: montants.montantMainOeuvre,
+      montantTotal: montants.montantTotal,
+      montantPaye: montants.montantPaye,
+      montantRestant: montants.montantRestant,
+      statut: "PROFORMA",
+    },
+  });
+  return { data: facture };
 }
 
 /**
@@ -105,6 +185,22 @@ export async function assurerFacture(ordreReparationId: string) {
   const montants = calculerMontants(ordre.picklists, ordre.paiements);
 
   if (ordre.facture) {
+    // Une proforma devient la facture définitive à la clôture : on la
+    // recalcule et on lui donne son statut de facture.
+    if (ordre.facture.statut === "PROFORMA") {
+      const facture = await db.facture.update({
+        where: { id: ordre.facture.id },
+        data: {
+          montantPieces: montants.montantPieces,
+          montantMainOeuvre: montants.montantMainOeuvre,
+          montantTotal: montants.montantTotal,
+          montantPaye: montants.montantPaye,
+          montantRestant: montants.montantRestant,
+          statut: montants.montantRestant <= 0 ? "PAYEE" : "EN_ATTENTE",
+        },
+      });
+      return { data: facture, dejaExistante: true };
+    }
     const facture = await synchroniserFacture(ordreReparationId);
     return { data: facture ?? ordre.facture, dejaExistante: true };
   }
@@ -117,7 +213,7 @@ export async function assurerFacture(ordreReparationId: string) {
   }
 
   try {
-    const numeroFacture = await generateNumeroFacture();
+    const numeroFacture = await genererNumeroFacturePourClient(ordre.vehicle.client.id);
     const facture = await db.facture.create({
       data: {
         numeroFacture,

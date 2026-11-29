@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { createFacture } from "@/lib/actions/factures";
 
 /** Émission manuelle de la facture d'un dossier encore ouvert. */
-export function EmettreFactureButton({ ordreReparationId }: { ordreReparationId: string }) {
+export function EmettreFactureButton({
+  ordreReparationId,
+  label = "Émettre la facture",
+}: {
+  ordreReparationId: string;
+  label?: string;
+}) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -28,7 +34,7 @@ export function EmettreFactureButton({ ordreReparationId }: { ordreReparationId:
           });
         }}
       >
-        {enCours ? "Émission…" : "Émettre la facture"}
+        {enCours ? "Émission…" : label}
       </Button>
       {erreur && <p className="max-w-[260px] text-right text-xs text-destructive">{erreur}</p>}
     </div>
