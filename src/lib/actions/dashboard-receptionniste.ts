@@ -2,8 +2,12 @@
 
 import { db } from "@/lib/db";
 import { StatutOR, StatutPicklist } from "@prisma/client";
+import { exigerRole } from "./guard";
 
 export async function getReceptionnisteDashboardStats() {
+  const acces = await exigerRole(["ADMIN", "RECEPTIONNISTE"]);
+  if (!acces.ok) throw new Error(acces.error);
+
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const today = new Date();

@@ -1,8 +1,12 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { exigerRole } from "./guard";
 
 export async function getMagasinierDashboardStats() {
+  const acces = await exigerRole(["ADMIN", "MAGASINIER"]);
+  if (!acces.ok) throw new Error(acces.error);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);

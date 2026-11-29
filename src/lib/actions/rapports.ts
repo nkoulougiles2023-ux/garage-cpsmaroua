@@ -2,8 +2,26 @@
 
 import { db } from "@/lib/db";
 import { StatutOR, StatutPicklist } from "@prisma/client";
+import { exigerRole } from "./guard";
 
 export async function getReportStats() {
+  // Données financières : réservées à l'administration et au chef d'atelier.
+  const acces = await exigerRole(["ADMIN", "CONTROLEUR"]);
+  if (!acces.ok) {
+    return {
+      totalVehicules: 0,
+      totalOrdres: 0,
+      ordresEnCours: 0,
+      ordresClotures: 0,
+      revenusMois: 0,
+      revenusTotal: 0,
+      piecesEnStock: 0,
+      piecesStockBas: 0,
+      picklistsEnAttente: 0,
+      ordresRecentsClotures: [],
+    };
+  }
+
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 

@@ -34,7 +34,9 @@ function dateFr(date: Date): string {
 }
 
 export default async function CommandesBoutiquePage() {
-  await requireRole([Role.ADMIN, Role.MAGASINIER, Role.RECEPTIONNISTE]);
+  const session = await requireRole([Role.ADMIN, Role.MAGASINIER, Role.RECEPTIONNISTE]);
+  const role = (session.user as any).role as string;
+  const peutTraiter = role === "ADMIN" || role === "MAGASINIER";
 
   const [commandes, demandes] = await Promise.all([
     db.commande.findMany({
@@ -180,6 +182,7 @@ export default async function CommandesBoutiquePage() {
                         commandeId={commande.id}
                         numero={commande.numero}
                         statut={commande.statut}
+                        peutTraiter={peutTraiter}
                       />
                     </TableCell>
                   </TableRow>

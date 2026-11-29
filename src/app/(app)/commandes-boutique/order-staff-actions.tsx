@@ -11,14 +11,24 @@ export function OrderStaffActions({
   commandeId,
   numero,
   statut,
+  peutTraiter,
 }: {
   commandeId: string;
   numero: string;
   statut: string;
+  peutTraiter: boolean;
 }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [confirmation, setConfirmation] = useState<"valider" | "annuler" | null>(null);
+
+  if (!peutTraiter) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        Validation réservée au magasin / admin
+      </span>
+    );
+  }
 
   const finalisee = statut === "PAYEE" || statut === "ANNULEE";
 

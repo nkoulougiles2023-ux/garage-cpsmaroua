@@ -1,8 +1,12 @@
 "use server";
 import { db } from "@/lib/db";
 import { StatutOR } from "@prisma/client";
+import { exigerRole } from "./guard";
 
 export async function getDashboardStats() {
+  const acces = await exigerRole(["ADMIN"]);
+  if (!acces.ok) throw new Error(acces.error);
+
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
