@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Guide de formation — Garages CPS Maroua</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1f2937;
+    font-size: 9.4pt;
+    line-height: 1.4;
+    background: #fff;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  .brandbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid #14532d;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  .brandbar img { width: 26px; height: 26px; border-radius: 50%; background: #fff; }
+  .brandbar .name { font-size: 9pt; font-weight: 700; color: #14532d; letter-spacing: 0.04em; }
+  .brandbar .doc { margin-left: auto; font-size: 8pt; color: #6b7280; }
+
+  h1, h2, h3, h4 { color: #14532d; margin: 0 0 6px 0; }
+  h2.chapter {
+    font-size: 15pt;
+    border-left: 5px solid #c9a227;
+    padding-left: 9px;
+    margin-bottom: 7px;
+    line-height: 1.2;
+  }
+  h3 { font-size: 11.4pt; margin-top: 8px; margin-bottom: 4px; }
+  h4 { font-size: 10pt; color: #166534; margin-top: 7px; }
+  p { margin: 0 0 5px 0; }
+  ul, ol { margin: 4px 0 8px 0; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  small { color: #6b7280; }
+
+  .muted { color: #6b7280; }
+  .strong { font-weight: 700; }
+  .green { color: #14532d; }
+  .gold { color: #a07d1c; }
+
+  .lead { font-size: 11pt; color: #374151; }
+
+  /* Couverture */
+  .cover {
+    min-height: 238mm;
+    border-radius: 8px;
+    background: linear-gradient(150deg, #0f3d22 0%, #14532d 55%, #1d6b3a 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 18mm 16mm;
+  }
+  .cover img.logo { width: 42mm; height: 42mm; border-radius: 50%; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+  .cover .kicker { letter-spacing: .35em; font-size: 9pt; margin-top: 12mm; color: #d9e7d6; }
+  .cover h1 { color: #fff; font-size: 30pt; margin: 4mm 0 3mm; line-height: 1.1; }
+  .cover h1 span { color: #f5d97a; }
+  .cover .sub { font-size: 12pt; color: #e6efe4; max-width: 150mm; }
+  .cover .flowline { margin-top: 12mm; font-size: 9.5pt; color: #f5d97a; letter-spacing: .02em; }
+  .cover .meta { margin-top: 14mm; font-size: 8.5pt; color: #cfe0cb; line-height: 1.7; }
+  .cover .meta b { color: #fff; }
+
+  /* Couleurs encadrés */
+  .callout { border-radius: 5px; padding: 6px 10px; margin: 6px 0; border-left: 4px solid; font-size: 9pt; }
+  .tip { background: #f0f7f1; border-color: #166534; }
+  .warn { background: #fdf6e7; border-color: #b45309; }
+  .danger { background: #fdeeee; border-color: #b91c1c; }
+  .info { background: #eef3fb; border-color: #1d4ed8; }
+  .callout b.t { display: block; font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+
+  /* Étapes */
+  .step { display: flex; gap: 9px; margin: 5px 0; }
+  .step .num {
+    flex: none; width: 8mm; height: 8mm; border-radius: 50%;
+    background: #14532d; color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: 9pt;
+  }
+  .step .body { flex: 1; }
+  .step .body h4 { margin-top: 0; }
+
+  /* Tableaux */
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 8.8pt; }
+  th { background: #14532d; color: #fff; text-align: left; padding: 4px 7px; font-weight: 600; }
+  td { border-bottom: 1px solid #e5e7eb; padding: 3.5px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8faf7; }
+  td.center, th.center { text-align: center; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 8pt; font-weight: 600; }
+  .b-green { background: #dcfce7; color: #166534; }
+  .b-amber { background: #fef3c7; color: #92400e; }
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .b-red { background: #fee2e2; color: #991b1b; }
+
+  /* Schéma du circuit */
+  .flow { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; margin: 7px 0 3px; }
+  .flow .box {
+    flex: 1 1 26%;
+    background: #f2f7f2;
+    border: 1.5px solid #b9cdb8;
+    border-radius: 6px;
+    padding: 7px 9px;
+    min-height: 14mm;
+  }
+  .flow .box b { display: block; color: #14532d; font-size: 9.4pt; }
+  .flow .box span { font-size: 8.4pt; color: #4b5563; }
+  .flow .arrow { align-self: center; color: #c9a227; font-weight: 800; font-size: 13pt; }
+
+  /* Images */
+  figure { margin: 5px 0 7px; }
+  figure img { max-width: 100%; max-height: 66mm; width: auto; margin: 0 auto; border: 1px solid #cbd5d1; border-radius: 4px; display: block; }
+  figure.small img { max-height: 100mm; }
+  figcaption { font-size: 8.3pt; color: #6b7280; margin-top: 3px; text-align: center; }
+  .imgrow { display: flex; gap: 8px; }
+  .imgrow figure { flex: 1; margin: 0; }
+  .imgrow figure img { width: 100%; max-height: 88mm; object-fit: cover; object-position: top; }
+
+  .toc { margin-top: 6px; }
+  .toc .row { display: flex; border-bottom: 1px dotted #cbd5d1; padding: 5px 0; font-size: 10pt; }
+  .toc .row .n { width: 9mm; color: #c9a227; font-weight: 800; }
+  .toc .row .t { flex: 1; }
+  .toc .row .r { color: #6b7280; font-size: 9pt; }
+
+  .two-col { display: flex; gap: 12px; }
+  .two-col > div { flex: 1; }
+  .card { border: 1px solid #d7e0d6; background: #fbfdfa; border-radius: 6px; padding: 9px 11px; }
+  .card h4 { margin-top: 0; }
+  .kv { display: flex; border-bottom: 1px solid #e3e9e2; padding: 3px 0; font-size: 9.3pt; }
+  .kv .k { width: 42%; color: #6b7280; }
+  .kv .v { flex: 1; font-weight: 600; }
+  .faq-q { font-weight: 700; color: #14532d; margin-top: 7px; }
+  .faq-a { margin: 1px 0 6px; }
+  .cover-no { page-break-after: always; }
+  .divider { height: 1px; background: #e5e7eb; margin: 10px 0; }
+  .url { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; color: #1d4ed8; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- ================= COUVERTURE ================= -->
+<section class="page cover-no">
+  <div class="cover">
+    <img class="logo" src="images/logo-cps.png" alt="Logo CPS Maroua" />
+    <div class="kicker">DOCUMENT INTERNE · FORMATION DU PERSONNEL</div>
+    <h1>Guide de formation<br /><span>Atelier &amp; Facturation</span></h1>
+    <div class="sub">Réception, ordre de réparation, picklist, encaissement, livraison des pièces, clôture et facture — pas à pas, avec les écrans réels de l'application.</div>
+    <div class="flowline">RÉCEPTION → OR SIGNÉ → PICKLIST → ENCAISSEMENT → LIVRAISON → CLÔTURE → FACTURE</div>
+    <div class="meta">
+      <b>GARAGES CPS MAROUA</b> — Centre Polytechnique du Sahel (Sarl)<br />
+      Face Stade Municipal · BP 313 Maroua, Cameroun<br />
+      Tél. +237 694 44 49 35 · centrepolytechniquesahel@yahoo.com<br /><br />
+      Version 1.0 — 29 novembre 2026 · Application : garage-cpsmaroua.vercel.app
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOMMAIRE / RÔLES ================= -->
+<section class="page">
+  <div class="brandbar">
+    <img src="images/logo-cps.png" alt="" />
+    <span class="name">GARAGES CPS MAROUA</span>
+    <span class="doc">Guide de formation · Sommaire</span>
+  </div>
+
+  <h2 class="chapter">Sommaire &amp; organisation</h2>
+
+  <div class="toc">
+    <div class="row"><span class="n">1</span><span class="t">Se connecter et sécuriser son compte</span><span class="r">p. 3</span></div>
+    <div class="row"><span class="n">2</span><span class="t">Réception d'un véhicule : les 5 étapes</span><span class="r">p. 4</span></div>
+    <div class="row"><span class="n">3</span><span class="t">Ordre de réparation signé et intervention</span><span class="r">p. 5</span></div>
+    <div class="row"><span class="n">4</span><span class="t">Picklist : pièces, main-d'œuvre, approbation, signature</span><span class="r">p. 6</span></div>
+    <div class="row"><span class="n">5</span><span class="t">Encaissement : espèces, virement, mobile money</span><span class="r">p. 7</span></div>
+    <div class="row"><span class="n">6</span><span class="t">Livraison des pièces et gestion du stock</span><span class="r">p. 8</span></div>
+    <div class="row"><span class="n">7</span><span class="t">Clôture du dossier et facture</span><span class="r">p. 9</span></div>
+    <div class="row"><span class="n">8</span><span class="t">Suivi des factures et espace client</span><span class="r">p. 10</span></div>
+    <div class="row"><span class="n">9</span><span class="t">Boutique en ligne : commandes et Orange Money</span><span class="r">p. 11</span></div>
+    <div class="row"><span class="n">10</span><span class="t">Rôles, bonnes pratiques et checklist</span><span class="r">p. 12</span></div>
+    <div class="row"><span class="n">11</span><span class="t">Questions fréquentes et erreurs à éviter</span><span class="r">p. 13</span></div>
+    <div class="row"><span class="n">12</span><span class="t">Annexes : documents de démonstration et contacts</span><span class="r">p. 14</span></div>
+  </div>
+
+  <h3>À qui s'adresse ce guide ?</h3>
+  <table>
+    <tr><th>Rôle</th><th>Ce qu'il fait dans l'application</th><th>Écrans principaux</th></tr>
+    <tr><td><b>Réceptionniste</b></td><td>Accueille le client, crée le véhicule et l'OR, fait signer le chauffeur, démarre l'intervention, encaisse les acomptes.</td><td>Nouvelle réception, Ordres, Picklists</td></tr>
+    <tr><td><b>Contrôleur (chef d'atelier)</b></td><td>Assigne les pannes, suit les interventions, crée les picklists, signe les picklists et les clôtures.</td><td>Panneau de commandes, Picklists, Ordres</td></tr>
+    <tr><td><b>Magasinier</b></td><td>Gère le stock, enregistre les entrées, livre les pièces des picklists signées et payées, suit les alertes.</td><td>Inventaire, Entrée de stock, Picklists à livrer, Mouvements</td></tr>
+    <tr><td><b>Admin / caisse</b></td><td>Approuve et signe les picklists, encaisse, émet et encaisse les factures, gère les utilisateurs et les paramètres.</td><td>Factures, Utilisateurs, Paramètres</td></tr>
+    <tr><td><b>Client</b></td><td>Suit ses réparations, ses acomptes et ses factures, gère son mot de passe.</td><td>Mes réparations, Mes factures, Mon compte</td></tr>
+  </table>
+
+  <div class="callout tip">
+    <b class="t">À retenir</b>
+    Chaque rôle ne voit que ce qui le concerne. Un écran manquant dans le menu signifie simplement que le rôle n'y a pas accès : ne pas partager son compte, ne pas prêter ses identifiants.
+  </div>
+
+  <div class="callout warn">
+    <b class="t">Avant de commencer</b>
+    Vérifier l'adresse de l'application : <span class="url">https://garage-cpsmaroua.vercel.app</span> — ne jamais saisir ses identifiants sur un autre lien reçu par message.
+  </div>
+</section>
+
+<!-- ================= 1. CONNEXION ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 1 · Connexion</span></div>
+  <h2 class="chapter">1 · Se connecter et sécuriser son compte</h2>
+
+  <figure>
+    <img src="images/01-connexion.png" alt="Page de connexion" />
+    <figcaption>Écran de connexion — https://garage-cpsmaroua.vercel.app/connexion</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ouvrir l'application</h4><p>Taper l'adresse <span class="url">https://garage-cpsmaroua.vercel.app</span> puis cliquer sur <b>Espace personnel</b> (en haut à droite) ou aller directement sur <b>/connexion</b>.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Saisir ses identifiants</h4><p>Adresse e-mail professionnelle et mot de passe. Le mot de passe est personnel : ne jamais le communiquer ni le noter sur le comptoir.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Changer le mot de passe après la première connexion</h4><p>Menu <b>Mon compte → changer le mot de passe</b>. Utiliser au moins 8 caractères avec chiffres et majuscules.</p></div></div>
+
+  <h3>Mot de passe oublié</h3>
+  <ul>
+    <li><b>Employé :</b> demander à l'administrateur, qui réinitialise le mot de passe depuis <b>Utilisateurs → bouton « Mot de passe »</b>.</li>
+    <li><b>Client :</b> page <b>Mot de passe oublié</b> — il faut saisir l'e-mail <i>et</i> le numéro de téléphone enregistrés sur sa fiche. Le lien de réinitialisation est valable 20 minutes.</li>
+    <li><b>Nouveau client :</b> page <b>Créer un compte client</b> — s'il existait déjà une fiche client avec le même numéro de téléphone, le compte est automatiquement rattaché au dossier (il verra ses réparations et factures).</li>
+  </ul>
+
+  <div class="callout danger">
+    <b class="t">Sécurité</b>
+    Ne jamais laisser une session ouverte sur le poste d'accueil. Se déconnecter avec l'icône en haut à droite. Un compte désactivé ne peut plus se connecter, même avec le bon mot de passe.
+  </div>
+
+  <h3>Les comptes de l'atelier</h3>
+  <table>
+    <tr><th>Rôle</th><th>Compte</th><th>Usage</th></tr>
+    <tr><td>Administrateur</td><td>admin@cpsmaroua.cm</td><td>Direction, caisse, validation finale, utilisateurs</td></tr>
+    <tr><td>Contrôleur</td><td>controleur@cpsmaroua.cm</td><td>Chef d'atelier : pannes, picklists, clôtures</td></tr>
+    <tr><td>Réceptionniste</td><td>reception@cpsmaroua.cm</td><td>Accueil, réception, OR, acomptes</td></tr>
+    <tr><td>Magasinier</td><td>magasin@cpsmaroua.cm</td><td>Stock, livraison des pièces</td></tr>
+  </table>
+  <p class="muted"><small>Mots de passe initiaux : à changer dès la première utilisation (voir document « Comptes et accès »).</small></p>
+</section>
+
+<!-- ================= 2. RÉCEPTION ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 2 · Réception</span></div>
+  <h2 class="chapter">2 · Réception d'un véhicule : les 5 étapes</h2>
+  <p class="lead">Menu <b>Nouvelle réception</b>. C'est ici que commence tout dossier : sans réception, il n'y a ni ordre de réparation, ni picklist, ni facture.</p>
+
+  <figure>
+    <img src="images/03-reception.png" alt="Écran nouvelle réception" />
+    <figcaption>Étape 1 sur 5 — le fil conducteur affiche les 5 étapes : Client, Véhicule, Réception, Pannes, Résumé.</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div class="body"><h4>Client</h4><p>Rechercher d'abord par nom ou téléphone. Si le client existe, cliquer sur sa fiche. Sinon <b>+ Nouveau client</b> : prénom, nom, téléphone obligatoires ; e-mail et adresse recommandés (ils servent au compte client et aux factures).</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Véhicule</h4><p>Matricule, type (voiture / camion / bus), marque, modèle. Le numéro de châssis est facultatif mais utile pour les gros dossiers.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Réception</h4><p>Nom et téléphone du chauffeur, kilométrage, niveau de carburant, usure des pneus. Noter aussi le lot de bord et la prochaine vidange si connus.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Pannes signalées</h4><p>Saisir au moins une panne, avec les mots du client. Utiliser <b>+ Ajouter une panne</b> pour les cas multiples.</p></div></div>
+  <div class="step"><div class="num">5</div><div class="body"><h4>Résumé puis création de l'OR</h4><p>Relire client, véhicule, réception et pannes puis cliquer sur <b>Créer l'Ordre de Réparation</b>. Le numéro <b>OR-AAAA-NNN</b> est généré automatiquement et le dossier s'ouvre.</p></div></div>
+
+  <div class="callout tip">
+    <b class="t">Bon réflexe</b>
+    Pendant la réception, faire le tour du véhicule avec le chauffeur. Toute rayure ou pièce manquante doit être notée : c'est la preuve en cas de litige à la restitution.
+  </div>
+  <div class="callout warn">
+    <b class="t">Attention</b>
+    Une réception mal saisie se corrige difficilement après coup. Vérifier le numéro de téléphone : c'est lui qui permettra au client de créer son compte et de retrouver son dossier.
+  </div>
+</section>
+
+<!-- ================= 3. OR / SIGNATURE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 3 · OR signé</span></div>
+  <h2 class="chapter">3 · Ordre de réparation signé et démarrage</h2>
+  <p class="lead">Le dossier OR est la fiche d'identité du véhicule à l'atelier. Il doit être <b>signé par le chauffeur</b> avant toute impression, et <b>démarré</b> avant les travaux.</p>
+
+  <figure>
+    <img src="images/05-dossier-haut.png" alt="Détail d'un ordre de réparation" />
+    <figcaption>Dossier OR-2026-002 : véhicule, client, chauffeur, signature, pannes et picklist. Le bouton PDF OR n'est actif qu'après la signature du chauffeur.</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div class="body"><h4>Faire signer le chauffeur</h4><p>En bas du dossier, bouton <b>Signature du chauffeur</b>. Le chauffeur signe dans le cadre avec le doigt ou la souris, puis cliquer sur <b>Confirmer</b>.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Imprimer / archiver l'OR</h4><p>Le bouton <b>PDF OR</b> devient disponible. L'OR contient l'identité du client, le véhicule, la réception, les pannes et la signature. Une copie est remise au chauffeur.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Démarrer l'intervention</h4><p>Bouton <b>Démarrer l'intervention</b> : le dossier passe en <b>EN COURS</b>. C'est obligatoire pour pouvoir clôturer plus tard.</p></div></div>
+
+  <h3>Les statuts du dossier</h3>
+  <table>
+    <tr><th>Statut</th><th>Signification</th><th>Action attendue</th></tr>
+    <tr><td><span class="badge b-amber">EN ATTENTE</span></td><td>Dossier créé, travaux pas encore lancés</td><td>Signature chauffeur puis démarrage</td></tr>
+    <tr><td><span class="badge b-blue">EN COURS</span></td><td>Travaux en cours</td><td>Assigner les pannes, créer les picklists</td></tr>
+    <tr><td><span class="badge b-green">CLÔTURÉ</span></td><td>Fiche de clôture générée, facture émise</td><td>Remise du véhicule et des documents</td></tr>
+  </table>
+
+  <div class="callout danger">
+    <b class="t">Le piège à éviter</b>
+    Sans signature du chauffeur, pas d'impression OR. Sans démarrage, pas de clôture. Si le bouton « Clôturer l'OR » n'apparaît pas, vérifier d'abord le statut du dossier.
+  </div>
+</section>
+
+<!-- ================= 4. PICKLIST ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 4 · Picklist</span></div>
+  <h2 class="chapter">4 · Picklist : pièces, main-d'œuvre, signatures</h2>
+  <p class="lead">La picklist est le bon de sortie des pièces. C'est elle qui fait le lien entre le magasin, le travail de l'atelier et la facture.</p>
+
+  <figure>
+    <img src="images/07-nouveau-picklist.png" alt="Formulaire de création d'une picklist" />
+    <figcaption>Création d'un picklist : choisir l'OR, le mécanicien, scanner le code-barre de la pièce, choisir la tâche puis les heures.</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div class="body"><h4>Créer la picklist</h4><p>Menu <b>Picklists → Nouveau Picklist</b>. Choisir l'<b>Ordre de Réparation</b>, saisir le nom du <b>mécanicien</b>, vérifier le <b>taux horaire</b> (10 000 FCFA/h par défaut).</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Ajouter les pièces</h4><p>Scanner ou saisir le code-barre (ex. CPS-0014) puis <b>Chercher</b>. Ajuster la quantité. Ajouter autant de pièces que nécessaire.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Associer la tâche du catalogue</h4><p>Rechercher la tâche (ex. vidange, freins, climatisation). Les heures sont pré-remplies depuis le catalogue. Pour une tâche « à devis », saisir les heures manuellement.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Vérifier le total puis créer</h4><p>Total = pièces + (heures × taux horaire). Cliquer sur <b>Créer le picklist</b> : le magasinier reçoit une notification.</p></div></div>
+
+  <h3>Circuit de la picklist</h3>
+  <div class="flow">
+    <div class="box"><b>EN ATTENTE</b><span>Créée par le contrôleur</span></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>APPROUVÉ ADMIN</b><span>Signature de l'admin</span></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>SIGNÉ</b><span>Signature du contrôleur</span></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>PAYÉ</b><span>Encaissement au guichet</span></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>LIVRÉ</b><span>Sortie de stock magasin</span></div>
+  </div>
+
+  <div class="callout tip">
+    <b class="t">Qui signe quoi</b>
+    L'<b>admin</b> approuve la picklist (bouton « Approuver (Admin) »), le <b>contrôleur</b> la signe (bouton « Signer la picklist »), le <b>magasinier</b> livre après paiement. L'admin peut aussi signer et livrer.
+  </div>
+  <div class="callout warn">
+    <b class="t">Règle d'or</b>
+    Une pièce ne sort du magasin que si la picklist est <b>signée ET payée</b>. Sans paiement, le bouton de livraison n'apparaît pas — c'est normal, il faut d'abord encaisser.
+  </div>
+
+
+</section>
+
+<!-- ================= 5. ENCAISSEMENT ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 5 · Encaissement</span></div>
+  <h2 class="chapter">5 · Encaissement : espèces, virement, mobile money</h2>
+  <p class="lead">Tout encaissement doit être saisi dans l'application le jour même. C'est la saisie qui met à jour le dossier, la picklist et la facture.</p>
+
+  <h3>Encaisser une picklist (ou un solde de facture)</h3>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ouvrir le bouton d'encaissement</h4><p>Depuis la page <b>Picklists</b> ou depuis le dossier OR, cliquer sur <b>Encaisser … FCFA</b>.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Vérifier le montant</h4><p>Le montant attendu est affiché. Le champ « Montant reçu » peut être ajusté en cas de paiement partiel (le reste restera dû).</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Choisir la méthode</h4><p><b>Espèces</b> (cas le plus courant), <b>Virement</b>, ou <b>Mobile Money (déjà reçu)</b> si la transaction a été confirmée sur le téléphone. Saisir la référence du reçu si disponible.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Confirmer</h4><p>Cliquer sur <b>Confirmer l'encaissement</b>. Le paiement apparaît dans le dossier et la facture est mise à jour automatiquement.</p></div></div>
+
+  <h3>Encaisser un acompte</h3>
+  <p>Dans le dossier OR, bouton <b>Acompte</b> : montant + méthode + référence. L'acompte est visible dans « Paiements » et dans la rubrique <b>Factures → Dossiers en cours — situation</b>.</p>
+
+  <div class="callout info">
+    <b class="t">Orange Money &amp; MTN</b>
+    La boutique en ligne encaisse Orange Money. Pour les paiements Mobile Money reçus sur le téléphone de l'atelier, choisir « Mobile Money (déjà reçu) » et noter la référence de la transaction : c'est la trace comptable.
+  </div>
+  <div class="callout warn">
+    <b class="t">Ne jamais encaisser « de mémoire »</b>
+    Un paiement non saisi = une facture fausse et un client qui conteste. Si un doute existe, saisir un acompte et signaler le reste dû.
+  </div>
+
+  <div class="kv"><span class="k">Méthodes disponibles</span><span class="v">Espèces · Virement · Mobile Money déjà reçu</span></div>
+  <div class="kv"><span class="k">Types de paiement</span><span class="v">Acompte · Picklist · Solde final</span></div>
+  <div class="kv"><span class="k">Traçabilité</span><span class="v">Chaque paiement est horodaté et rattaché au dossier</span></div>
+</section>
+
+<!-- ================= 6. LIVRAISON / STOCK ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 6 · Livraison &amp; stock</span></div>
+  <h2 class="chapter">6 · Livraison des pièces et gestion du stock</h2>
+  <p class="lead">La sortie de stock n'est jamais saisie à la main : elle découle de la livraison d'une picklist. Cela évite les écarts d'inventaire.</p>
+
+  <figure>
+    <img src="images/09-magasin.png" alt="Inventaire du magasin" />
+    <figcaption>Inventaire : quantités, seuils d'alerte et prix. Les pièces en stock bas sont signalées.</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div class="body"><h4>Vérifier la picklist</h4><p>Elle doit être au statut <b>SIGNÉ</b> et <b>PAYÉ</b>. Si un bouton manque, la cause est affichée par le statut.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Livrer les pièces</h4><p>Page <b>Picklists</b> → bouton <b>Livrer les pièces</b> → <b>Confirmer la sortie</b>. Le stock est décrémenté automatiquement et un mouvement <b>SORTIE</b> est enregistré.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Contrôler l'opération</h4><p>Page <b>Mouvements de stock</b> : vérifier la ligne « Picklist PK-… ». Page <b>Alertes stock bas</b> : anticiper les réapprovisionnements.</p></div></div>
+
+  <h3>Les autres opérations du magasinier</h3>
+  <table>
+    <tr><th>Opération</th><th>Où</th><th>Règle</th></tr>
+    <tr><td>Entrée de stock (achat, retour)</td><td>Magasin → Entrée de stock</td><td>Doit être validée par le contrôleur/admin avant d'ajouter au stock</td></tr>
+    <tr><td>Consultation inventaire</td><td>Magasin → Inventaire</td><td>Recherche par code-barre ou désignation</td></tr>
+    <tr><td>Stock bas</td><td>Magasin → Alertes stock bas</td><td>Commander avant la rupture</td></tr>
+    <tr><td>Sortie exceptionnelle</td><td>Magasin → Mouvements</td><td>Uniquement via une picklist pour une vente ou une intervention</td></tr>
+  </table>
+
+  <div class="callout danger">
+    <b class="t">Ne pas modifier le stock à la main</b>
+    Toute pièce qui sort doit être rattachée à une picklist (atelier) ou à une commande boutique. Sinon la facture et l'inventaire ne correspondent plus.
+  </div>
+</section>
+
+<!-- ================= 7. CLÔTURE / FACTURE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 7 · Clôture &amp; facture</span></div>
+  <h2 class="chapter">7 · Clôture du dossier et facture</h2>
+  <p class="lead">La clôture génère la <b>fiche de clôture</b> et émet la <b>facture</b> à partir des picklists signées ou livrées. C'est l'étape finale du dossier.</p>
+
+  <div class="step"><div class="num">1</div><div class="body"><h4>Vérifier que tout est prêt</h4><p>OR en <b>EN COURS</b>, pannes traitées, picklists signées/livrées, encaissements saisis. Utiliser la checklist page 12.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Faire signer le contrôleur</h4><p>Dans le dossier OR, bouton <b>Clôturer l'OR</b> : le contrôleur signe dans le cadre puis confirme. L'OR passe en <b>CLÔTURÉ</b> et la fiche <b>FC-AAAA-NNN</b> est créée.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Faire signer l'admin</h4><p>Sur la fiche de clôture, bouton <b>Signer (Admin)</b>. La fiche comporte alors la signature du contrôleur et celle de l'admin.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>La facture est émise automatiquement</h4><p>Une facture <b>FAC-AAAA-NNN</b> est créée avec les pièces et la main-d'œuvre des picklists signées/livrées. Le bouton <b>PDF</b> permet de l'imprimer et de la remettre au client.</p></div></div>
+
+  <div class="imgrow">
+    <figure><img src="images/doc-cloture.png" alt="Fiche de clôture" /><figcaption>Fiche de clôture signée (contrôleur + admin).</figcaption></figure>
+    <figure><img src="images/doc-facture.png" alt="Facture" /><figcaption>Facture : pièces, main-d'œuvre, total, payé, signatures client + CPS.</figcaption></figure>
+  </div>
+
+  <div class="callout warn">
+    <b class="t">Cas particulier : facture non émise à la clôture</b>
+    Si aucune picklist n'est signée ou livrée, le montant facturable est de 0 : l'application refuse d'émettre une facture vide et affiche un message. Il faut d'abord enregistrer les pièces/main-d'œuvre, puis émettre la facture manuellement depuis <b>Factures → Dossiers en cours</b>.
+  </div>
+
+  <div class="callout info">
+    <b class="t">Documents à remettre au client</b>
+    OR signé (à la réception) · Picklist signée (bon de sortie pièces) · Fiche de clôture signée · Facture. Tous sont disponibles en PDF depuis le dossier OR.
+  </div>
+</section>
+
+<!-- ================= 8. SUIVI FACTURES / CLIENT ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 8 · Suivi &amp; espace client</span></div>
+  <h2 class="chapter">8 · Suivi des factures et espace client</h2>
+
+  <figure>
+    <img src="images/08-factures.png" alt="Rubrique factures" />
+    <figcaption>Rubrique Factures : les factures émises avec total, montant versé, statut et reste à payer.</figcaption>
+  </figure>
+
+  <h3>Deux sections dans « Factures »</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Factures émises</h4>
+      <ul>
+        <li>Numéro, OR, client, total, versé, reste.</li>
+        <li>Statut <b>Payée</b> ou <b>En attente</b>.</li>
+        <li>Bouton <b>PDF</b> pour imprimer.</li>
+        <li>Bouton <b>Encaisser le solde</b> si reste à payer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Dossiers en cours — situation</h4>
+      <ul>
+        <li>Dossiers ouverts avec acomptes ou pièces.</li>
+        <li>Pièces, main-d'œuvre, total estimé, <b>acompte versé</b>.</li>
+        <li>Bouton <b>Voir le dossier</b>.</li>
+        <li>Bouton <b>Émettre la facture</b> (si nécessaire).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Espace client</h3>
+  <p>Le client se connecte avec le compte créé sur <b>/inscription</b> (même téléphone que sa fiche client). Il voit :</p>
+  <ul>
+    <li><b>Mes réparations</b> — l'état de ses dossiers et interventions.</li>
+    <li><b>Mes factures</b> — factures émises, acomptes versés, situation des dossiers en cours.</li>
+    <li><b>Mon compte</b> — changement de mot de passe.</li>
+  </ul>
+
+  <div class="callout tip">
+    <b class="t">Le client ne voit rien ?</b>
+    Son compte n'est probablement pas rattaché à sa fiche client. Il doit créer son compte avec <b>le même numéro de téléphone</b> que celui de la fiche, ou l'administrateur vérifie la fiche dans Utilisateurs / Clients.
+  </div>
+
+  <div class="callout warn">
+    <b class="t">Rappel comptable</b>
+    Un acompte n'est pas une facture. Il apparaît dans « Dossiers en cours — situation » tant que le dossier n'est pas clôturé. La facture définitive est émise à la clôture (ou manuellement par l'admin/contrôleur).
+  </div>
+</section>
+
+<!-- ================= 9. BOUTIQUE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 9 · Boutique en ligne</span></div>
+  <h2 class="chapter">9 · Boutique en ligne : commandes et Orange Money</h2>
+
+  <div class="imgrow">
+    <figure><img src="images/12-boutique.png" alt="Boutique publique" /><figcaption>Boutique publique : catalogue réel du magasin, panier, paiement Orange Money.</figcaption></figure>
+    <figure><img src="images/10-commandes-boutique.png" alt="Gestion des commandes boutique" /><figcaption>Gestion interne : commandes et demandes de devis.</figcaption></figure>
+  </div>
+
+  <h3>Parcours client</h3>
+  <ol>
+    <li>Le client choisit des pièces sur <b>/boutique</b> et remplit son panier.</li>
+    <li>Il commande : nom, téléphone, retrait atelier ou livraison Maroua.</li>
+    <li>Il paie par <b>Orange Money</b> (paiement en ligne si les clés marchand sont configurées) ou par <b>USSD #150#</b> au 694 44 49 35 en mode secours.</li>
+    <li>Il suit sa commande avec son numéro <b>CMD-AAAA-XXXXXX</b> sur <b>/boutique/commande/…</b>.</li>
+  </ol>
+
+  <h3>Traitement côté atelier</h3>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ouvrir « Boutique en ligne »</h4><p>Réservé à l'admin, au magasinier et à la réception. Les commandes en attente de vérification apparaissent.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Vérifier le paiement</h4><p>Orange Money en ligne : le statut se met à jour automatiquement. Paiement USSD : vérifier la référence saisie par le client puis cliquer sur <b>Valider le paiement</b>.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Préparer et remettre la commande</h4><p>La validation décrémente le stock (mouvement SORTIE). Remettre les pièces au client avec le récapitulatif.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Annulation</h4><p>Une commande non payée peut être annulée. Une commande payée ne se supprime pas : la rembourser puis la traiter selon la procédure comptable.</p></div></div>
+
+  <div class="callout info">
+    <b class="t">Les demandes de devis</b>
+    Les formulaires du site (devis, contact) arrivent aussi dans la page <b>Boutique en ligne</b>. Rappeler le client rapidement et transformer la demande en commande ou en réparation.
+  </div>
+</section>
+
+<!-- ================= 10. RÔLES + CHECKLIST ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 10 · Rôles &amp; checklist</span></div>
+  <h2 class="chapter">10 · Rôles, bonnes pratiques et checklist</h2>
+
+  <h3>Qui peut faire quoi ?</h3>
+  <table>
+    <tr><th>Action</th><th class="center">Réception</th><th class="center">Contrôleur</th><th class="center">Magasinier</th><th class="center">Admin</th></tr>
+    <tr><td>Créer réception / OR</td><td class="center">✓</td><td class="center">✓</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Signature chauffeur / démarrer</td><td class="center">✓</td><td class="center">✓</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Créer une picklist</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Approuver la picklist (signature admin)</td><td class="center">—</td><td class="center">—</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Signer la picklist (contrôleur)</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Encaisser un paiement</td><td class="center">✓</td><td class="center">✓*</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Livrer les pièces</td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">✓</td></tr>
+    <tr><td>Clôturer / signer la fiche</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Voir / émettre les factures</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">✓</td></tr>
+    <tr><td>Gérer les utilisateurs</td><td class="center">—</td><td class="center">—</td><td class="center">—</td><td class="center">✓</td></tr>
+  </table>
+  <p class="muted"><small>* Le contrôleur encaisse depuis la page Picklists ; la page Factures est réservée à l'admin et au contrôleur.</small></p>
+
+  <h3>Checklist avant de clôturer un dossier</h3>
+  <table>
+    <tr><th class="center">✓</th><th>À vérifier</th></tr>
+    <tr><td class="center">☐</td><td>OR signé par le chauffeur et intervention démarrée</td></tr>
+    <tr><td class="center">☐</td><td>Toutes les pièces utilisées sont dans une picklist (quantités correctes)</td></tr>
+    <tr><td class="center">☐</td><td>Picklist approuvée, signée, payée et livrée</td></tr>
+    <tr><td class="center">☐</td><td>Encaissements saisis (acompte, picklist) et reçus remis</td></tr>
+    <tr><td class="center">☐</td><td>Pannes traitées et essai routier effectué</td></tr>
+    <tr><td class="center">☐</td><td>Fiche de clôture signée par le contrôleur puis par l'admin</td></tr>
+    <tr><td class="center">☐</td><td>Facture générée : montant, payé et reste vérifiés</td></tr>
+    <tr><td class="center">☐</td><td>PDF remis au client (OR, picklist, clôture, facture)</td></tr>
+    <tr><td class="center">☐</td><td>Stock et mouvements cohérents (page Mouvements)</td></tr>
+  </table>
+
+  <div class="callout tip">
+    <b class="t">Bonnes pratiques</b>
+    Saisir le jour même · vérifier le téléphone du client · toujours confirmer les montants au client avant d'encaisser · ne jamais fermer une signature sans confirmer · imprimer les documents avant de rendre le véhicule.
+  </div>
+</section>
+
+<!-- ================= 11. FAQ ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 11 · FAQ</span></div>
+  <h2 class="chapter">11 · Questions fréquentes et erreurs à éviter</h2>
+
+  <div class="faq-q">1. Le client a payé un acompte mais la rubrique Factures est vide.</div>
+  <div class="faq-a">C'est normal : l'acompte apparaît dans <b>Factures → Dossiers en cours — situation</b>. La facture définitive n'existe qu'à la clôture du dossier. On peut aussi cliquer sur <b>Émettre la facture</b> si le dossier a déjà des pièces/main-d'œuvre.</div>
+
+  <div class="faq-q">2. Le bouton « PDF OR » est grisé.</div>
+  <div class="faq-a">La signature du chauffeur manque. Cliquer sur <b>Signature du chauffeur</b>, signer puis confirmer.</div>
+
+  <div class="faq-q">3. Impossible de créer la picklist : « Chaque pièce doit être associée à une tâche ».</div>
+  <div class="faq-a">Chaque pièce doit être reliée à une tâche du catalogue. Rechercher la tâche, sélectionner-la, vérifier les heures, puis créer.</div>
+
+  <div class="faq-q">4. Le bouton « Livrer les pièces » n'apparaît pas.</div>
+  <div class="faq-a">La picklist doit être <b>signée</b> (admin + contrôleur) et <b>payée</b>. Vérifier les badges sur la carte de la picklist.</div>
+
+  <div class="faq-q">5. La facture n'est pas émise à la clôture.</div>
+  <div class="faq-a">Le dossier n'a probablement aucune picklist signée/livrée (montant 0). L'application refuse une facture vide. Enregistrer les pièces/main-d'œuvre puis émettre la facture depuis <b>Factures → Dossiers en cours</b>.</div>
+
+  <div class="faq-q">6. Le client ne voit pas ses réparations / factures.</div>
+  <div class="faq-a">Son compte n'est pas rattaché à sa fiche. Créer le compte via <b>/inscription</b> avec le même numéro de téléphone, ou vérifier la fiche dans l'application.</div>
+
+  <div class="faq-q">7. « Stock insuffisant » au moment de livrer.</div>
+  <div class="faq-a">Le stock réel est inférieur à la quantité demandée. Faire une <b>Entrée de stock</b> (validée) ou corriger la picklist avant de livrer.</div>
+
+  <div class="faq-q">8. J'ai oublié mon mot de passe.</div>
+  <div class="faq-a">Employé : l'admin réinitialise depuis <b>Utilisateurs</b>. Client : page <b>Mot de passe oublié</b> (e-mail + téléphone enregistrés, lien valable 20 minutes).</div>
+
+  <div class="faq-q">9. Une signature a été validée par erreur.</div>
+  <div class="faq-a">Signaler immédiatement à l'administrateur. Ne pas recommencer une opération soi-même : les signatures et validations sont horodatées et tracées.</div>
+
+  <div class="faq-q">10. Une commande boutique n'apparaît pas dans la gestion.</div>
+  <div class="faq-a">Vérifier que la commande a bien été validée (page de suivi de la commande). Une commande abandonnée avant validation n'est pas enregistrée.</div>
+</section>
+
+<!-- ================= 12. ANNEXES ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 12 · Annexes</span></div>
+  <h2 class="chapter">12 · Annexes : documents et contacts</h2>
+
+  <h3>Documents de démonstration (3 dossiers complets)</h3>
+  <p>Ces documents ont été produits par l'application lors de la simulation de trois dépannages. Ils servent d'exemples pour la formation :</p>
+  <table>
+    <tr><th>Dossier</th><th>OR</th><th>Picklist</th><th>Clôture</th><th>Facture</th></tr>
+    <tr><td>Dépannage 1 — freinage</td><td>OR-2026-002</td><td>PK-2026-001</td><td>FC-2026-001</td><td>FAC-2026-001 — 47 000 FCFA</td></tr>
+    <tr><td>Dépannage 2 — climatisation</td><td>OR-2026-003</td><td>PK-2026-002</td><td>FC-2026-002</td><td>FAC-2026-002 — 14 500 FCFA</td></tr>
+    <tr><td>Dépannage 3 — poids lourd</td><td>OR-2026-004</td><td>PK-2026-003</td><td>FC-2026-003</td><td>FAC-2026-003 — 63 000 FCFA</td></tr>
+  </table>
+  <p><b>Archive complète :</b> <span class="url">https://garage-cpsmaroua.vercel.app/demo/Dossiers-demonstration-CPS-Maroua.zip</span></p>
+  <p><b>Exemples directs :</b><br />
+  Facture : <span class="url">/demo/Dossier1-Facture-FAC-2026-001.pdf</span><br />
+  Picklist signée : <span class="url">/demo/Dossier1-Picklist-PK-2026-001.pdf</span><br />
+  Fiche de clôture : <span class="url">/demo/Dossier1-Cloture-FC-2026-001.pdf</span></p>
+
+  <h3>Adresses utiles</h3>
+  <table>
+    <tr><th>Élément</th><th>Valeur</th></tr>
+    <tr><td>Application (atelier)</td><td><span class="url">https://garage-cpsmaroua.vercel.app</span></td></tr>
+    <tr><td>Boutique en ligne</td><td><span class="url">https://garage-cpsmaroua.vercel.app/boutique</span></td></tr>
+    <tr><td>Téléphones atelier</td><td>+237 694 44 49 35 · +237 677 51 43 38</td></tr>
+    <tr><td>Rendez-vous / service</td><td>+237 655 00 93 13 (Nazifa Saidou)</td></tr>
+    <tr><td>E-mail</td><td>centrepolytechniquesahel@yahoo.com</td></tr>
+  </table>
+
+  <h3>À faire dès la mise en service</h3>
+  <ol>
+    <li>Changer les mots de passe initiaux de tous les comptes.</li>
+    <li>Vérifier la liste des utilisateurs et désactiver les comptes inutiles.</li>
+    <li>Confirmer le taux horaire (10 000 FCFA/h) et les frais de livraison (1 000 FCFA, offerts dès 50 000 FCFA).</li>
+    <li>Configurer les clés marchand Orange Money pour le paiement en ligne direct.</li>
+    <li>Former chaque employé sur son propre rôle à l'aide de ce guide.</li>
+  </ol>
+
+  <div class="callout info">
+    <b class="t">Support</b>
+    Pour toute question ou anomalie : noter l'écran, le dossier concerné (numéro OR / facture) et l'heure, puis contacter l'administrateur. Ne jamais tenter de « réparer » une facture ou un stock en modifiant la base directement.
+  </div>
+
+  <p style="margin-top: 16mm; text-align: center; color: #6b7280; font-size: 9pt;">
+    GARAGES CPS MAROUA — Centre Polytechnique du Sahel (Sarl)<br />
+    Guide de formation interne · Version 1.0 · 29 novembre 2026
+  </p>
+</section>
+
+</body>
+</html>

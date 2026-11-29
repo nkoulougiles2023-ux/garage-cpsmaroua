@@ -64,3 +64,10 @@ tmp-*.cjs
 tmp-*.js
 tmp-*.py
 
+
+# secrets locaux de provisionnement
+.supabase-info.tmp.json
+.supabase-dbpass.tmp
+.tokens.tmp.json
+
+docs/formation/apercus/
