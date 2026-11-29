@@ -46,6 +46,7 @@ export async function getFactures() {
     include: {
       ordreReparation: { select: { numeroOR: true } },
       client: true,
+      creance: { select: { id: true, statut: true, montantInitial: true } },
     },
     orderBy: { dateEmission: "desc" },
   });

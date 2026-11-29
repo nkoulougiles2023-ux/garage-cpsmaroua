@@ -119,6 +119,7 @@ model User {
   notifications        Notification[]
   chatMessages         ChatMessage[]
   bonsCommandeCrees    BonCommande[]     @relation("bonsCommandeCrees")
+  creancesAutorisees   Creance[]         @relation("creancesAutorisees")
 }
 
 model Client {
@@ -135,6 +136,7 @@ model Client {
   vehicles     Vehicle[]
   factures     Facture[]
   bonsCommande BonCommande[]
+  creances     Creance[]
 
   // Profil de facturation (modèles différents selon le type de client)
   typeClient               TypeClientFacturation @default(PARTICULIER)
@@ -199,6 +201,7 @@ model OrdreReparation {
   facture       Facture?
   paiements     Paiement[]
   bonsCommande  BonCommande[]
+  creance       Creance?
 }
 
 model Panne {
@@ -411,6 +414,49 @@ model FicheCloture {
   dateGeneration      DateTime        @default(now())
 }
 
+enum StatutCreance {
+  EN_COURS
+  SOLDEE
+  ANNULEE
+}
+
+model Creance {
+  id                String            @id @default(cuid())
+  factureId         String            @unique
+  facture           Facture           @relation(fields: [factureId], references: [id])
+  ordreReparationId String            @unique
+  ordreReparation   OrdreReparation   @relation(fields: [ordreReparationId], references: [id])
+  clientId          String
+  client            Client            @relation(fields: [clientId], references: [id])
+  montantInitial    Int
+  montantPayeSortie Int               @default(0)
+  motif             String?
+  autoriseParId     String
+  autorisePar       User              @relation("creancesAutorisees", fields: [autoriseParId], references: [id])
+  dateSortie        DateTime          @default(now())
+  dernierRelance    DateTime?
+  statut            StatutCreance     @default(EN_COURS)
+  notes             String?
+  echeances         EcheanceCreance[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([statut])
+  @@index([clientId])
+}
+
+model EcheanceCreance {
+  id           String   @id @default(cuid())
+  creanceId    String
+  creance      Creance  @relation(fields: [creanceId], references: [id], onDelete: Cascade)
+  dateEcheance DateTime
+  montant      Int
+  ordre        Int
+  createdAt    DateTime @default(now())
+
+  @@index([creanceId, ordre])
+}
+
 model Facture {
   id                String          @id @default(cuid())
   numeroFacture     String          @unique
@@ -427,6 +473,7 @@ model Facture {
   dateEmission      DateTime        @default(now())
 
   paiements Paiement[]
+  creance   Creance?
 }
 
 model Paiement {

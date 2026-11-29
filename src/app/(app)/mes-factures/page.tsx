@@ -57,6 +57,17 @@ export default async function MesFacturesPage() {
                       Total : {formatFCFA(f.montantTotal)} · Versé :{" "}
                       {formatFCFA(f.montantPaye)}
                     </p>
+                    {f.creance && (
+                      <div className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-900">
+                        <b>Solde échelonné :</b> {formatFCFA(f.creance.montantInitial)} —{" "}
+                        {f.creance.echeances
+                          .map(
+                            (e: any) =>
+                              `${new Date(e.dateEcheance).toLocaleDateString("fr-FR")} : ${formatFCFA(e.montant)}`
+                          )
+                          .join(" · ")}
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <span className="text-sm text-muted-foreground">

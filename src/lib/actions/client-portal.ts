@@ -30,6 +30,7 @@ export async function getMyFactures() {
     where: { clientId, statut: { not: "PROFORMA" } },
     include: {
       client: { select: { attestationServicesFaits: true } },
+      creance: { select: { id: true, montantInitial: true, echeances: { orderBy: { ordre: "asc" } } } },
       ordreReparation: {
         select: {
           numeroOR: true,

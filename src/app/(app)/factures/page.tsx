@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Banknote, FileText, Receipt } from "lucide-react";
 import { FacturePaymentButton } from "@/components/payments/facture-payment-button";
 import { EmettreFactureButton } from "@/components/factures/emettre-facture-button";
+import { AutoriserSortieDialog } from "@/components/creances/autoriser-sortie-dialog";
 
 function fcfa(montant: number) {
   return montant.toLocaleString("fr-FR") + " FCFA";
@@ -94,6 +95,32 @@ export default async function FacturesPage() {
                         />
                       )
                     )}
+                    {f.statut !== "PROFORMA" &&
+                      f.montantRestant > 0 &&
+                      (f.creance ? (
+                        <div className="flex flex-col items-end gap-1">
+                          <Badge className="border-amber-200 bg-amber-100 text-amber-800">
+                            Sortie autorisée
+                          </Badge>
+                          <Button
+                            nativeButton={false}
+                            variant="outline"
+                            size="sm"
+                            render={
+                              <Link href={`/api/pdf/bordereau/${f.creance.id}`} target="_blank" />
+                            }
+                          >
+                            <FileText className="mr-1 h-4 w-4" />
+                            Bordereau
+                          </Button>
+                        </div>
+                      ) : (
+                        <AutoriserSortieDialog
+                          factureId={f.id}
+                          numeroFacture={f.numeroFacture}
+                          montantRestant={f.montantRestant}
+                        />
+                      ))}
                     {f.client.attestationServicesFaits && (
                       <Button
                         nativeButton={false}

@@ -16,6 +16,7 @@ import {
   ShoppingCart,
   FileCheck2,
   ReceiptText,
+  HandCoins,
   UserCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Boutique en ligne", href: "/commandes-boutique", icon: ShoppingCart },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
     { label: "Modèles de facturation", href: "/facturation-modeles", icon: ReceiptText },
+    { label: "Recouvrement (créances)", href: "/creances", icon: HandCoins },
     { label: "Factures", href: "/factures", icon: FileText },
     { label: "Paiements", href: "/paiements", icon: CreditCard },
     { label: "Rapports", href: "/rapports", icon: BarChart3 },
@@ -47,6 +49,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Picklists", href: "/picklists", icon: FileText },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
     { label: "Modèles de facturation", href: "/facturation-modeles", icon: ReceiptText },
+    { label: "Recouvrement (créances)", href: "/creances", icon: HandCoins },
     { label: "Paiements", href: "/paiements", icon: CreditCard },
     { label: "Factures", href: "/factures", icon: FileText },
   ],
