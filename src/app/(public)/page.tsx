@@ -31,7 +31,7 @@ const DONNEES_STRUCTUREES = {
   "@type": "AutoRepair",
   name: "Garages CPS Maroua",
   legalName: "Centre Polytechnique du Sahel (Sarl)",
-  image: "/CPS1.png",
+  image: "/cps-logo-round.png",
   url: "/",
   telephone: GARAGE.telephonePrincipal,
   email: GARAGE.email,

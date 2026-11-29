@@ -25,6 +25,14 @@ export function AuthShell({
     <section className="auth-section">
       <div className="wrap auth-grid">
         <div className="auth-copy">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/cps-logo-round.webp"
+            alt="Centre Polytechnique du Sahel — Garages CPS Maroua"
+            className="auth-emblem"
+            width={80}
+            height={80}
+          />
           <h1 className="display auth-h1">{titre}</h1>
           <p>
             L&apos;espace personnel des Garages CPS Maroua : suivi des réparations,

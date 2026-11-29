@@ -61,6 +61,8 @@ export function OrPdf({ data }: { data: any }) {
       <Page size="A4" style={styles.page}>
         {/* Header Banner */}
         <Image src={CPS1_PATH} style={styles.headerImage} />
+        <Text style={styles.brandName}>GARAGES CPS MAROUA</Text>
+        <Text style={styles.brandLine}>Centre Polytechnique du Sahel (Sarl) - Maroua</Text>
         <View style={styles.header}>
           <Text style={styles.title}>Ordre de Réparation</Text>
           <Text style={styles.subtitle}>N° {or.numeroOR}</Text>

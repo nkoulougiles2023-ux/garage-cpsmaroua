@@ -86,13 +86,19 @@ export function Sidebar({
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
-      <div className="flex h-16 items-center px-3 border-b border-sidebar-border bg-white">
+      <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border bg-white px-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/CPS1.png"
-          alt="CPS Maroua"
-          className="w-full h-auto object-contain max-h-[48px]"
+          src="/cps-logo-round.webp"
+          alt="Logo Centre Polytechnique du Sahel — Garages CPS Maroua"
+          className="h-10 w-10 shrink-0 object-contain"
         />
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-sm font-bold text-green-900">GARAGES CPS</p>
+          <p className="truncate text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            Polytechnique du Sahel
+          </p>
+        </div>
       </div>
       <nav className="flex-1 px-3 py-4 space-y-1">
         {items.map((item) => {

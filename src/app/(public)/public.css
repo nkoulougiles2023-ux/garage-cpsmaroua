@@ -2984,3 +2984,27 @@ html:has(.public-root) {
     font-size: 1.4rem;
   }
 }
+
+/* ---------- Logo officiel CPS ---------- */
+.public-root .wordmark-logo {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(21, 22, 15, 0.18);
+}
+
+.public-root .site-footer .wordmark-logo {
+  width: 2.8rem;
+  height: 2.8rem;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 640px) {
+  .public-root .wordmark-logo {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+}

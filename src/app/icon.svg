@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="6" fill="#15160f"/>
-  <rect x="3" y="3" width="58" height="58" rx="4" fill="#ffc400" stroke="#15160f" stroke-width="3"/>
-  <text x="32" y="41" text-anchor="middle" font-family="Arial Narrow, Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.5" fill="#15160f">CPS</text>
-  <rect x="8" y="47" width="48" height="3" fill="#15160f"/>
-</svg>

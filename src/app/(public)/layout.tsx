@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title: "Garages CPS Maroua — On ne répare pas à l'aveugle",
     description:
       "Chaque véhicule repart avec son dossier : ordre de réparation signé, pièces tracées, facture détaillée. Pièces en stock, paiement Orange Money.",
-    images: [{ url: "/CPS1.png", width: 1147, height: 180, alt: "Garages CPS Maroua" }],
+    images: [{ url: "/og-cps.jpg", width: 1200, height: 630, alt: "Garages CPS Maroua — Centre Polytechnique du Sahel" }],
   },
   robots: { index: true, follow: true },
 };

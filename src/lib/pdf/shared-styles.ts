@@ -9,7 +9,7 @@ function loadImageAsDataUri(filename: string): string {
   return `data:image/png;base64,${base64}`;
 }
 
-export const CPS1_PATH = loadImageAsDataUri("CPS1.png");
+export const CPS1_PATH = loadImageAsDataUri("cps-logo-round.png");
 export const CPS2_PATH = loadImageAsDataUri("CPS2.png");
 
 export type DensityPreset = "normal" | "compact" | "dense";
@@ -73,6 +73,19 @@ export function getStyles(preset: DensityPreset = "normal") {
       marginTop: 2,
     },
     companyName: { fontSize: 14, fontWeight: "bold", marginBottom: 2 },
+    brandName: {
+      fontSize: preset === "dense" ? 11 : 13,
+      fontWeight: "bold",
+      color: "#14532d",
+      textAlign: "center",
+      marginBottom: 1,
+    },
+    brandLine: {
+      fontSize: preset === "dense" ? 7 : 8,
+      color: "#666",
+      textAlign: "center",
+      marginBottom: 4,
+    },
     section: { marginBottom: sectionMargin },
     sectionTitle: {
       fontSize: preset === "dense" ? 10 : preset === "compact" ? 11 : 12,

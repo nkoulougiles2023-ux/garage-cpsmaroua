@@ -8,7 +8,14 @@ export function SiteFooter() {
         <div className="footer-main">
           <div className="footer-brand">
             <Link href="/" className="wordmark" aria-label="Garages CPS Maroua — accueil">
-              <span className="wordmark-badge" aria-hidden="true">CPS</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/cps-logo-round.webp"
+                alt=""
+                className="wordmark-logo"
+                width={46}
+                height={46}
+              />
               <span className="wordmark-text">
                 <span className="wordmark-name">{GARAGE.nom}</span>
                 <span className="wordmark-sub">{GARAGE.raisonSociale}</span>

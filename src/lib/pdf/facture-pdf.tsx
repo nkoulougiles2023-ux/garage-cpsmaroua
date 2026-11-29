@@ -55,6 +55,8 @@ export function FacturePdf({ data }: { data: any }) {
       <Page size="A4" style={styles.page}>
         {/* Header Banner */}
         <Image src={CPS1_PATH} style={styles.headerImage} />
+        <Text style={styles.brandName}>GARAGES CPS MAROUA</Text>
+        <Text style={styles.brandLine}>Centre Polytechnique du Sahel (Sarl) - Maroua</Text>
         <View style={styles.header}>
           <Text style={styles.title}>Facture</Text>
           <Text style={styles.subtitle}>N° {facture.numeroFacture}</Text>

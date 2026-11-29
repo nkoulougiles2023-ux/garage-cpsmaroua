@@ -68,9 +68,14 @@ export function SiteHeader() {
       <header className="site-header">
         <div className="wrap">
           <Link href="/" className="wordmark" aria-label="Garages CPS Maroua — accueil">
-            <span className="wordmark-badge" aria-hidden="true">
-              CPS
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/cps-logo-round.webp"
+              alt=""
+              className="wordmark-logo"
+              width={44}
+              height={44}
+            />
             <span className="wordmark-text">
               <span className="wordmark-name">{GARAGE.nom}</span>
               <span className="wordmark-sub">{GARAGE.raisonSociale} — Maroua</span>
@@ -119,7 +124,14 @@ export function SiteHeader() {
         <div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="mobile-menu-head">
             <span className="wordmark">
-              <span className="wordmark-badge" aria-hidden="true">CPS</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/cps-logo-round.webp"
+                alt=""
+                className="wordmark-logo"
+                width={40}
+                height={40}
+              />
               <span className="wordmark-text">
                 <span className="wordmark-name">{GARAGE.nom}</span>
               </span>
