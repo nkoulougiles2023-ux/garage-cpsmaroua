@@ -100,7 +100,10 @@ export async function genererNumeroFacturePourClient(clientId: string): Promise<
     where: { id: clientId },
     select: { prefixeFacture: true, modeleNumero: true, compteurFacture: true },
   });
-  if (!client?.prefixeFacture || !client.modeleNumero) {
+  if (!client?.modeleNumero) {
+    return generateNumeroFacture();
+  }
+  if (client.modeleNumero.includes("{prefixe}") && !client.prefixeFacture) {
     return generateNumeroFacture();
   }
 
@@ -112,7 +115,7 @@ export async function genererNumeroFacturePourClient(clientId: string): Promise<
     .replace(/\{seq4\}/g, String(seq).padStart(4, "0"))
     .replace(/\{seq3\}/g, String(seq).padStart(3, "0"))
     .replace(/\{seq\}/g, String(seq))
-    .replace(/\{prefixe\}/g, client.prefixeFacture)
+    .replace(/\{prefixe\}/g, client.prefixeFacture ?? "")
     .replace(/\{yyyy\}/g, String(maintenant.getFullYear()))
     .replace(/\{yy\}/g, String(maintenant.getFullYear()).slice(-2));
 }

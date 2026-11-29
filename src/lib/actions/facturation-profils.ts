@@ -84,6 +84,9 @@ export async function enregistrerProfilFacturation(clientId: string, donnees: un
   if (prefixeFacture && !modeleNumero) {
     modeleNumero = "{seq3}/{prefixe}/CPS/{yy}";
   }
+  if (modeleNumero && modeleNumero.includes("{prefixe}") && !prefixeFacture) {
+    return { error: "Le modèle de numéro contient {prefixe} : renseignez le préfixe du client." };
+  }
 
   const client = await db.client.findUnique({ where: { id: clientId }, select: { id: true } });
   if (!client) return { error: "Client introuvable." };

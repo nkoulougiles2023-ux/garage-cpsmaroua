@@ -46,6 +46,171 @@ const NUMEROS_MODELES = [
   "FAC-{yyyy}-{seq3}",
 ];
 
+/**
+ * Modèles prédéfinis validés avec la direction (factures scannées).
+ * Ils remplissent le formulaire ; il reste à vérifier puis enregistrer.
+ */
+const PRESETS: { id: string; label: string; valeurs: Partial<FormState> }[] = [
+  {
+    id: "particulier",
+    label: "Particulier — facture standard (sans TVA)",
+    valeurs: {
+      typeClient: "PARTICULIER",
+      modeleFacture: "STANDARD",
+      prefixeFacture: "",
+      modeleNumero: "",
+      doitMentions: "",
+      tvaPourcent: "0",
+      retenue: "0",
+      afficherServices: false,
+      modePaiement: "",
+      delaiPaiement: "",
+      garantie: "",
+      attestationServicesFaits: false,
+      afficherDetail: true,
+    },
+  },
+  {
+    id: "olam",
+    label: "OLAM — AIR 5,5 % + mentions DOIT",
+    valeurs: {
+      typeClient: "ENTREPRISE",
+      modeleFacture: "STANDARD",
+      prefixeFacture: "OLAM",
+      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
+      doitMentions:
+        "DOIT : OLAM CAMEROUN SA\nRC.DLA/1995/B/014347\nCC.M059500001389L\nN° STATISTIQUE : 7844101S 1U\nCAPITAL : 200 000 000 FCFA",
+      tvaPourcent: "0",
+      retenue: "5.5|AIR",
+      afficherServices: false,
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+  {
+    id: "cfao",
+    label: "CFAO Mobility — IR 2,2 % + services rendus",
+    valeurs: {
+      typeClient: "ENTREPRISE",
+      modeleFacture: "STANDARD",
+      prefixeFacture: "CFAO",
+      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
+      doitMentions:
+        "DOIT À : CFAO MOBILITY CAMEROON\nBP : 211217 BONABERI\nNIU : M09710000634G\nRC : RC/DLA/1987/B/04060",
+      tvaPourcent: "0",
+      retenue: "2.2|IR",
+      afficherServices: true,
+      modePaiement: "Virement bancaire / Orange Money / Cash",
+      delaiPaiement: "1 mois",
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+  {
+    id: "fne",
+    label: "FNE — TVA 19,25 % + IR 5,5 %",
+    valeurs: {
+      typeClient: "ENTREPRISE",
+      modeleFacture: "STANDARD",
+      prefixeFacture: "FNE",
+      modeleNumero: "{seq4}/CPS/{prefixe}/{yy}",
+      doitMentions: "DOIT : FNE (Fonds National de l'Emploi)\nRC : à compléter\nNIU : à compléter",
+      tvaPourcent: "19.25",
+      retenue: "5.5|IR",
+      afficherServices: true,
+      modePaiement: "Virement bancaire",
+      delaiPaiement: "1 mois",
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+  {
+    id: "feicom",
+    label: "FEICOM — TVA 19,25 % + AIR 5,5 %",
+    valeurs: {
+      typeClient: "ADMINISTRATION",
+      modeleFacture: "STANDARD",
+      prefixeFacture: "FEICOM",
+      modeleNumero: "{seq4}/{prefixe}/CPS/{yy}",
+      doitMentions: "DOIT : FEICOM\nRC : à compléter\nNIU : à compléter",
+      tvaPourcent: "19.25",
+      retenue: "5.5|AIR",
+      afficherServices: true,
+      modePaiement: "Virement bancaire",
+      delaiPaiement: "1 mois",
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+  {
+    id: "ocha-pam",
+    label: "OCHA / PAM — proforma + AIR 2,2 % + services rendus",
+    valeurs: {
+      typeClient: "ONG",
+      modeleFacture: "PROFORMA",
+      prefixeFacture: "OCHA",
+      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
+      doitMentions: "",
+      tvaPourcent: "0",
+      retenue: "2.2|AIR",
+      afficherServices: true,
+      modePaiement: "Virement bancaire / Orange Money / Cash",
+      delaiPaiement: "1 mois",
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+  {
+    id: "ong-proforma",
+    label: "ONG / organisation — proforma (OIM, PNUD, ACMS, JHPIEGO…)",
+    valeurs: {
+      typeClient: "ONG",
+      modeleFacture: "PROFORMA",
+      prefixeFacture: "",
+      modeleNumero: "{seq3}/CPS/{yy}",
+      doitMentions: "",
+      tvaPourcent: "0",
+      retenue: "0",
+      afficherServices: false,
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+  {
+    id: "acf",
+    label: "ACF — proforma + attestation de services faits",
+    valeurs: {
+      typeClient: "ONG",
+      modeleFacture: "PROFORMA",
+      prefixeFacture: "ACF",
+      modeleNumero: "{seq3}/{prefixe}/CPS/{yy}",
+      doitMentions: "",
+      tvaPourcent: "0",
+      retenue: "0",
+      afficherServices: false,
+      garantie: "Garantie batterie : 6 mois",
+      afficherDetail: true,
+      attestationServicesFaits: true,
+    },
+  },
+  {
+    id: "cicr-cima",
+    label: "CICR / CIMA — facture standard sans TVA ni retenue",
+    valeurs: {
+      typeClient: "ENTREPRISE",
+      modeleFacture: "STANDARD",
+      prefixeFacture: "",
+      modeleNumero: "{seq3}/CPS/{yy}",
+      doitMentions: "",
+      tvaPourcent: "0",
+      retenue: "0",
+      afficherServices: false,
+      afficherDetail: true,
+      attestationServicesFaits: false,
+    },
+  },
+];
+
 type FormState = {
   typeClient: string;
   modeleFacture: string;
@@ -89,6 +254,7 @@ export function ProfilsFacturation({ clients }: { clients: ProfilFacturationClie
   const [recherche, setRecherche] = React.useState("");
   const [clientOuvert, setClientOuvert] = React.useState<ProfilFacturationClient | null>(null);
   const [form, setForm] = React.useState<FormState | null>(null);
+  const [presetChoisi, setPresetChoisi] = React.useState("");
   const [enCours, setEnCours] = React.useState(false);
   const [erreur, setErreur] = React.useState<string | null>(null);
 
@@ -99,7 +265,16 @@ export function ProfilsFacturation({ clients }: { clients: ProfilFacturationClie
   function ouvrir(client: ProfilFacturationClient) {
     setClientOuvert(client);
     setForm(etatDepuisClient(client));
+    setPresetChoisi("");
     setErreur(null);
+  }
+
+  function appliquerPreset(id: string) {
+    setPresetChoisi(id);
+    const preset = PRESETS.find((p) => p.id === id);
+    if (preset) {
+      setForm((f) => (f ? { ...f, ...preset.valeurs } : f));
+    }
   }
 
   function maj<K extends keyof FormState>(cle: K, valeur: FormState[K]) {
@@ -224,6 +399,25 @@ export function ProfilsFacturation({ clients }: { clients: ProfilFacturationClie
 
                       {form && (
                         <div className="flex flex-col gap-4">
+                          <div className="flex flex-col gap-2 rounded-md border border-blue-200 bg-blue-50 p-3">
+                            <Label className="text-blue-900">Modèle prédéfini (validé avec la direction)</Label>
+                            <div className="flex flex-wrap items-end gap-2">
+                              <select
+                                className="h-9 min-w-0 flex-1 rounded-md border border-input bg-white px-3 text-sm"
+                                value={presetChoisi}
+                                onChange={(e) => appliquerPreset(e.target.value)}
+                              >
+                                <option value="">Choisir un modèle…</option>
+                                {PRESETS.map((p) => (
+                                  <option key={p.id} value={p.id}>{p.label}</option>
+                                ))}
+                              </select>
+                              <span className="text-xs text-blue-800">
+                                Remplit les champs ; vérifier puis enregistrer.
+                              </span>
+                            </div>
+                          </div>
+
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="flex flex-col gap-1.5">
                               <Label>Type de client</Label>
