@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s · Garages CPS Maroua",
   },
   description:
-    "Garages CPS Maroua (Centre Polytechnique du Sahel) : tôlerie, soudure, électricité auto, poids lourds et légers, formation professionnelle. Pièces détachées en stock, paiement Orange Money, retrait à l'atelier ou livraison à Maroua.",
+    "Garages CPS Maroua (Centre Polytechnique du Sahel) : tôlerie, soudure, électricité auto, poids lourds et légers, formation professionnelle, auto-école et vente de véhicules d'occasion. Pièces détachées en stock, paiement Orange Money, retrait à l'atelier ou livraison à Maroua.",
   keywords: [
     "garage Maroua",
     "réparation automobile Maroua",

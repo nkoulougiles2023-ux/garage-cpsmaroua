@@ -80,7 +80,13 @@
       "Bash(tasklist //FI \"IMAGENAME eq node.exe\")",
       "mcp__plugin_vercel-plugin_vercel__list_deployments",
       "mcp__plugin_vercel-plugin_vercel__get_deployment_build_logs",
-      "Bash(python -c ':*)"
+      "Bash(python -c ':*)",
+      "Bash(cat)",
+      "Read(//tmp/**)",
+      "mcp__plugin_playwright_playwright__browser_press_key",
+      "mcp__plugin_playwright_playwright__browser_close",
+      "mcp__plugin_playwright_playwright__browser_evaluate",
+      "mcp__plugin_playwright_playwright__browser_resize"
     ]
   }
 }

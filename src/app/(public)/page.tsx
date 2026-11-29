@@ -147,7 +147,7 @@ export default async function Accueil() {
             <div className="section-head">
               <h2 className="h2">Ce qui entre à l&apos;atelier</h2>
               <p className="head-note">
-                Ateliers, magasin, formation professionnelle et auto-école. Devis
+                Ateliers, magasin, formation professionnelle, auto-école et véhicules d'occasion. Devis
                 avant intervention ; les pièces sont prélevées au magasin et
                 facturées au prix affiché.
               </p>
@@ -271,8 +271,9 @@ export default async function Accueil() {
               <h2 className="h2">Centre Polytechnique du Sahel</h2>
               <p style={{ marginTop: "1rem", maxWidth: "46ch", lineHeight: 1.6, color: "var(--ink-2)" }}>
                 Garages CPS Maroua est l&apos;atelier du <b>Centre Polytechnique du Sahel
-                (Sarl)</b>, face au Stade Municipal. Quatre activités sous la même
-                enseigne, dont un centre de formation professionnelle agréé.
+                (Sarl)</b>, face au Stade Municipal. Cinq activités sous la même
+                enseigne, dont un centre de formation professionnelle agréé et la vente de
+                véhicules d'occasion.
               </p>
               <div className="pillar-list">
                 {PILIERS_ENSEIGNE.map((pilier) => (

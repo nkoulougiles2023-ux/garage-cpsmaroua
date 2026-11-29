@@ -14,6 +14,7 @@ import {
   Gauge,
   BarChart3,
   ShoppingCart,
+  FileCheck2,
   UserCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Véhicules", href: "/vehicules", icon: Car },
     { label: "Magasin", href: "/magasin", icon: Package },
     { label: "Boutique en ligne", href: "/commandes-boutique", icon: ShoppingCart },
+    { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
     { label: "Factures", href: "/factures", icon: FileText },
     { label: "Paiements", href: "/paiements", icon: CreditCard },
     { label: "Rapports", href: "/rapports", icon: BarChart3 },
@@ -41,6 +43,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Panneau de commandes", href: "/controleur", icon: Gauge },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
+    { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
     { label: "Paiements", href: "/paiements", icon: CreditCard },
     { label: "Factures", href: "/factures", icon: FileText },
   ],
@@ -49,6 +52,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Nouvelle réception", href: "/reception/nouveau", icon: Car },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
+    { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
   ],
   MAGASINIER: [
     { label: "Tableau de bord", href: "/magasin/dashboard", icon: LayoutDashboard },

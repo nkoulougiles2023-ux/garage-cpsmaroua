@@ -12,7 +12,7 @@ export const GARAGE = {
   nom: "GARAGES CPS MAROUA",
   raisonSociale: "Centre Polytechnique du Sahel (Sarl)",
   baseline:
-    "Réparation automobile · Poids lourds · Formation professionnelle · Auto-école",
+    "Réparation automobile · Poids lourds · Formation professionnelle · Auto-école · Véhicules d'occasion",
 
   adresseLigne1: "Face Stade Municipal",
   adresseLigne2: "BP 313 — Maroua, Cameroun",
@@ -151,6 +151,14 @@ export const SERVICES_ATELIER = [
       "Formation à la conduite : cursus normal en 2 mois ou accéléré en 1 mois, théorie et pratique, plus sessions de recyclage pour toutes les catégories de permis.",
     tags: ["2 mois / 1 mois", "Théorie & pratique", "Recyclage"],
   },
+  {
+    code: "12",
+    slug: "vehicules-occasion",
+    nom: "Vente de véhicules d'occasion",
+    description:
+      "Véhicules d'occasion contrôlés et révisés dans notre atelier avant la vente : achat, reprise et accompagnement pour trouver le véhicule adapté.",
+    tags: ["Occasion", "Reprise", "Contrôle atelier"],
+  },
 ] as const;
 
 export const CIRCUIT_DOCUMENTAIRE = [
@@ -206,9 +214,10 @@ export const MARQUES_PRISES_EN_CHARGE = [
 
 export const PILIERS_ENSEIGNE = [
   "Prestation de services",
+  "Réparation automobile",
+  "Vente de véhicules d'occasion",
   "Commerce général",
   "Formation professionnelle",
-  "Réparation automobile",
 ] as const;
 
 export const LIVRAISON_LABELS: Record<string, string> = {
