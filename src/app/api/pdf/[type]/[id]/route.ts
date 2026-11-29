@@ -125,6 +125,9 @@ export async function GET(
                 vehicle: true,
                 interventions: true,
                 picklists: { include: { items: { include: { piece: true } } } },
+                ficheCloture: {
+                  select: { signatureAdmin: true, signatureControleur: true },
+                },
               },
             },
           },

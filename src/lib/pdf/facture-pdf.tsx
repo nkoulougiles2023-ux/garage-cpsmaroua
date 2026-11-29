@@ -31,6 +31,21 @@ const localStyles = StyleSheet.create({
   },
   remainingLabel: { fontSize: 12, fontWeight: "bold", color: "#dc2626" },
   remainingValue: { fontSize: 12, fontWeight: "bold", color: "#dc2626" },
+  // Colonnes élargies pour que les désignations longues ne chevauchent pas
+  // la quantité (règle : la désignation occupe près de la moitié du tableau).
+  colNum: { width: "7%" },
+  colDesign: { width: "43%" },
+  colQte: { width: "10%" },
+  colPU: { width: "20%" },
+  colTot: { width: "20%" },
+  statutRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 6,
+    paddingHorizontal: 4,
+  },
+  statutLabel: { fontSize: 11, color: "#666" },
+  statutValue: { fontSize: 11, fontWeight: "bold" },
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -125,23 +140,23 @@ export function FacturePdf({ data }: { data: any }) {
             <Text style={styles.sectionTitle}>Pièces</Text>
             <View style={styles.table}>
               <View style={styles.tableHeader}>
-                <Text style={styles.col1}>#</Text>
-                <Text style={styles.col2}>Désignation</Text>
-                <Text style={styles.col3}>Quantité</Text>
-                <Text style={styles.col4}>Prix unitaire</Text>
-                <Text style={styles.col5}>Total</Text>
+                <Text style={localStyles.colNum}>#</Text>
+                <Text style={localStyles.colDesign}>Désignation</Text>
+                <Text style={localStyles.colQte}>Quantité</Text>
+                <Text style={localStyles.colPU}>Prix unitaire</Text>
+                <Text style={localStyles.colTot}>Total</Text>
               </View>
               {allParts.map((item: any, index: number) => (
                 <View key={`part-${item.id}-${index}`} style={styles.tableRow}>
-                  <Text style={styles.col1}>{index + 1}</Text>
-                  <Text style={styles.col2}>
+                  <Text style={localStyles.colNum}>{index + 1}</Text>
+                  <Text style={localStyles.colDesign}>
                     {item.piece?.designation || "-"}
                   </Text>
-                  <Text style={styles.col3}>{item.quantite}</Text>
-                  <Text style={styles.col4}>
+                  <Text style={localStyles.colQte}>{item.quantite}</Text>
+                  <Text style={localStyles.colPU}>
                     {formatMontant(item.prixUnitaire)}
                   </Text>
-                  <Text style={styles.col5}>
+                  <Text style={localStyles.colTot}>
                     {formatMontant(item.quantite * item.prixUnitaire)}
                   </Text>
                 </View>
@@ -220,14 +235,26 @@ export function FacturePdf({ data }: { data: any }) {
               </Text>
             </View>
           )}
+          <View style={localStyles.statutRow}>
+            <Text style={localStyles.statutLabel}>Statut :</Text>
+            <Text style={localStyles.statutValue}>
+              {facture.statut === "PAYEE" ? "Payée" : "En attente de paiement"}
+            </Text>
+          </View>
         </View>
 
         {/* Signatures */}
         <View style={styles.signatureArea}>
           <View style={styles.signatureBox}>
+            {or?.signatureChauffeur && (
+              <Image src={or.signatureChauffeur} style={styles.signatureImage} />
+            )}
             <Text>Signature Client</Text>
           </View>
           <View style={styles.signatureBox}>
+            {or?.ficheCloture?.signatureAdmin && (
+              <Image src={or.ficheCloture.signatureAdmin} style={styles.signatureImage} />
+            )}
             <Text>Signature CPS MAROUA</Text>
           </View>
         </View>

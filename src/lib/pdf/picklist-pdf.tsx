@@ -96,7 +96,7 @@ export function PicklistPdf({ data }: { data: any }) {
                     <View style={styles.tableRow}>
                       <Text style={styles.col1}></Text>
                       <Text style={styles.col2}>
-                        ↳ {item.tache.description}
+                        - {item.tache.description}
                         {item.tache.categorie ? ` (${item.tache.categorie})` : ""}
                       </Text>
                       <Text style={styles.col3}>
