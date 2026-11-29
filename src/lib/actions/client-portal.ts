@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { getSituationsClient } from "@/lib/facturation";
 
 export async function getMyReparations() {
   const session = await auth();
@@ -39,4 +40,13 @@ export async function getMyFactures() {
     },
     orderBy: { dateEmission: "desc" },
   });
+}
+
+/** Situation des dossiers ouverts du client (acomptes, coûts avant facture). */
+export async function getMaSituation() {
+  const session = await auth();
+  if (!session?.user) return [];
+  const clientId = (session.user as any).clientId;
+  if (!clientId) return [];
+  return getSituationsClient(clientId);
 }

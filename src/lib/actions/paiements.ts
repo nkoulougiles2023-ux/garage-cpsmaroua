@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { CAISSE, PERSONNEL, exigerRole } from "./guard";
+import { synchroniserFacture } from "@/lib/facturation";
 
 const TYPES: TypePaiement[] = ["ACOMPTE", "PICKLIST", "SOLDE_FINAL"];
 const METHODES: MethodePaiement[] = ["ESPECES", "MOBILE_MONEY", "VIREMENT"];
@@ -90,36 +91,22 @@ export async function createPaiement(data: {
         });
       }
 
-      // La facture du dossier est recalculée à partir de la somme réelle des
-      // paiements (le paiement vient d'être créé : pas de double comptage).
-      const facture = await tx.facture.findUnique({
-        where: { ordreReparationId: data.ordreReparationId },
-        select: { id: true, montantTotal: true },
-      });
-
-      if (facture) {
-        const agregat = await tx.paiement.aggregate({
-          where: { ordreReparationId: data.ordreReparationId },
-          _sum: { montant: true },
-        });
-        const totalPaye = agregat._sum.montant ?? 0;
-        await tx.facture.update({
-          where: { id: facture.id },
-          data: {
-            montantPaye: totalPaye,
-            montantRestant: facture.montantTotal - totalPaye,
-            statut: totalPaye >= facture.montantTotal ? "PAYEE" : "EN_ATTENTE",
-          },
-        });
-      }
-
       return cree;
     });
+
+    // Si le dossier a déjà une facture, ses montants doivent suivre les
+    // paiements réels (règle unique définie dans lib/facturation).
+    try {
+      await synchroniserFacture(data.ordreReparationId);
+    } catch (erreur) {
+      console.error("Recalcul de la facture après paiement impossible:", erreur);
+    }
 
     revalidatePath(`/ordres/${data.ordreReparationId}`);
     revalidatePath("/paiements");
     revalidatePath("/picklists");
     revalidatePath("/factures");
+    revalidatePath("/mes-factures");
     return { data: paiement };
   } catch (erreur) {
     console.error("Enregistrement du paiement impossible:", erreur);

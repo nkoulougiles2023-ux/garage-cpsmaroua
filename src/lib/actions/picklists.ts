@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { generateNumeroPicklist } from "@/lib/utils/numbering";
 import { Prisma, StatutPicklist, StatutPaiementPicklist } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { synchroniserFacture } from "@/lib/facturation";
 import { createNotificationForAllStaff, createNotificationForRole } from "./notifications";
 import { PERSONNEL, exigerRole, signatureValide } from "./guard";
 
@@ -119,7 +120,16 @@ export async function createPicklist(data: {
   }
   if (!picklist) return { error: "Création impossible : numéro déjà utilisé, réessayez" };
 
+  // Une facture déjà émise sur ce dossier doit refléter la nouvelle picklist.
+  try {
+    await synchroniserFacture(data.ordreReparationId);
+  } catch (erreur) {
+    console.error("Recalcul de la facture après picklist impossible:", erreur);
+  }
+
   revalidatePath("/picklists");
+  revalidatePath("/factures");
+  revalidatePath("/mes-factures");
   revalidatePath(`/ordres/${data.ordreReparationId}`);
 
   await createNotificationForAllStaff(

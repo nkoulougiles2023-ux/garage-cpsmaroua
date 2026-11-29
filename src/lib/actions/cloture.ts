@@ -5,6 +5,7 @@ import { generateNumeroCloture } from "@/lib/utils/numbering";
 import { StatutOR } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { exigerRole, signatureValide } from "./guard";
+import { assurerFacture } from "@/lib/facturation";
 
 /**
  * Clôture du dossier par le contrôleur : fiche de clôture + passage de l'OR
@@ -47,10 +48,22 @@ export async function createFicheCloture(ordreReparationId: string, signatureCon
       return creee;
     });
 
+    // La facture est émise avec la clôture (idempotent si déjà émise).
+    const facture = await assurerFacture(ordreReparationId);
+
     revalidatePath(`/ordres/${ordreReparationId}`);
     revalidatePath("/ordres");
     revalidatePath("/dashboard");
-    return { data: fiche };
+    revalidatePath("/factures");
+    revalidatePath("/mes-factures");
+
+    if ("error" in facture) {
+      return {
+        data: fiche,
+        avertissement: `Dossier clôturé, mais facture non émise : ${facture.error}`,
+      };
+    }
+    return { data: fiche, facture: facture.data };
   } catch (erreur) {
     console.error("Clôture impossible:", erreur);
     return { error: "Clôture impossible (erreur base de données)" };
