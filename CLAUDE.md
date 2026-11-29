@@ -149,6 +149,7 @@ npx playwright test                          # E2E (si tests présents)
 - [x] Gestion boutique dans l'application interne (`/commandes-boutique`)
 - [x] Migration + seed appliqués sur Supabase (37 pièces, 5 comptes)
 - [x] Variables Vercel configurées + déploiement production + 7/7 tests production
-- [ ] Renseigner les clés marchand Orange Money (Webpay) quand disponibles
+- [x] Gardes d'autorisation sur toutes les server actions (rôle + isActive relus en base) et pages internes vérifiées par rôle en production
+- [x] Cycle complet vérifié en production : commande boutique → référence Orange Money USSD → annulation atelier → stock inchangé → données de test supprimées- [ ] Renseigner les clés marchand Orange Money (Webpay) quand disponibles
 - [ ] Photos réelles de l'atelier (remplacer les schémas)
 - [ ] Confirmer tarifs livraison / main-d'œuvre avec le gérant
