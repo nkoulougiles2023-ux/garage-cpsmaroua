@@ -128,3 +128,42 @@
     @apply font-sans;
   }
 }
+
+/* =============================================================
+   Finitions de l'application interne
+   ============================================================= */
+:root {
+  --app-grain: radial-gradient(1200px 600px at 100% -10%, oklch(0.94 0.03 150 / 0.55), transparent 60%);
+  --signal: oklch(0.82 0.17 85);
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums,
+[data-slot="card"] .text-2xl {
+  font-variant-numeric: tabular-nums;
+}
+
+main h1 {
+  letter-spacing: -0.025em;
+}
+
+main h1 + p {
+  max-width: 72ch;
+}
+
+[data-slot="card"] {
+  box-shadow: 0 1px 2px oklch(0.2 0.04 150 / 0.04);
+}
+
+[data-slot="button"]:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

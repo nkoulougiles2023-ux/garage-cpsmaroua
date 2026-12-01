@@ -3051,3 +3051,102 @@ html:has(.public-root) {
 .public-root .service-row:focus-visible .service-code {
   color: var(--signal);
 }
+
+/* =============================================================
+   Moment typographique et entrée de héros
+   ============================================================= */
+.public-root .statement-band {
+  background: var(--paper-deep);
+  border-block: 1px solid var(--rule);
+}
+
+.public-root .statement-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.public-root .statement-kicker {
+  margin-bottom: 0.9rem;
+  letter-spacing: 0.12em;
+}
+
+.public-root .statement-display {
+  font-size: clamp(2.5rem, 6.2vw, 5.6rem);
+  line-height: 0.94;
+  max-width: 19ch;
+  margin: 0;
+}
+
+.public-root .statement-display mark {
+  background: linear-gradient(100deg, var(--signal) 0%, var(--signal) 88%, transparent 88%);
+  color: inherit;
+  padding-inline: 0.06em 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.public-root .statement-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  max-width: 42ch;
+}
+
+.public-root .statement-copy p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+@media (max-width: 820px) {
+  .public-root .statement-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .public-root .hero-copy > * {
+    animation: hero-rise 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .public-root .hero-copy > *:nth-child(1) { animation-delay: 40ms; }
+  .public-root .hero-copy > *:nth-child(2) { animation-delay: 110ms; }
+  .public-root .hero-copy > *:nth-child(3) { animation-delay: 180ms; }
+  .public-root .hero-copy > *:nth-child(4) { animation-delay: 250ms; }
+  .public-root .hero-visual {
+    animation: hero-plate 820ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-plate {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Micro-interactions : press, lift et zoom d'illustration */
+.public-root .btn:active {
+  transform: translateY(1px);
+}
+
+.public-root .part-art > * {
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.public-root .part-card:hover .part-art > * {
+  transform: scale(1.035);
+}
+
+.public-root .pillar {
+  transition: transform 180ms ease;
+}
+
+.public-root .pillar:hover {
+  transform: translateX(2px);
+}

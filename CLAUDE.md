@@ -27,6 +27,7 @@ Identité réelle (bandeau `public/CPS1.png` et plaque `public/CPS2.png`) :
 - **Langue:** français uniquement. Devise **FCFA (XAF)**, entiers.
 - **Déploiement:** Vercel (projet `garage-cpsmaroua`), **production : https://garage-cpsmaroua.vercel.app** (déployé). Base : Supabase projet `mnuxkcyphguqimvqxffp`, region eu-west-1, pooler `aws-1-eu-west-1.pooler.supabase.com` (6543 runtime / 5432 migrations).
 - **Logo officiel:** `Image/CPS LOGO.png` (emblème rond livré le 29/11/2026). Variantes générées: `public/cps-logo-round.webp` (web), `public/cps-logo-round.png` (PDF, 400 px), `src/app/icon.png` (favicon), `src/app/apple-icon.png`, `public/og-cps.jpg` (Open Graph 1200x630). Utilisé dans l'en-tête/pied du site public, les pages d'accès, la sidebar et l'en-tête de l'application, les en-têtes PDF et le favicon.
+- **Skill design:** `design-taste-frontend` (taste-skill 2.5.1) installé dans `~/.dsh/skills/taste-skill` — principes appliqués : héros entré une fois, moment typographique, micro-interactions, suppression des apparitions au défilement, interface atelier densifiée (header unique, dashboard, sidebar).
 - **Tests:** Playwright (chromium) pour captures et E2E
 
 ## Structure clé

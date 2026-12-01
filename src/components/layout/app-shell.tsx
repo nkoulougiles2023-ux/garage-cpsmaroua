@@ -27,7 +27,7 @@ export function AppShell({
     <div className="flex h-screen overflow-hidden bg-background">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -46,7 +46,9 @@ export function AppShell({
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           notificationCount={notificationCount}
         />
-      <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1520px] p-4 md:p-6 lg:p-8">{children}</div>
+        </main>
       </div>
       {role !== "CLIENT" && <ChatPanel currentUserId={userId} />}
     </div>

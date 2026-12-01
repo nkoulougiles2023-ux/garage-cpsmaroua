@@ -140,6 +140,29 @@ export default async function Accueil() {
 
       <BrandsStrip />
 
+      {/* ============================ MOMENT TYPO ========================== */}
+      <section id="engagement" className="section-tight statement-band">
+        <div className="wrap statement-grid">
+          <div>
+            <p className="label-sm statement-kicker">La règle de la maison</p>
+            <p className="display statement-display">
+              Aucune pièce ne sort <mark>sans un bon signé.</mark>
+            </p>
+          </div>
+          <div className="statement-copy">
+            <p>
+              Chaque pièce prélevée au magasin est pointée sur une picklist, signée par le
+              contrôleur et l&apos;admin, puis rattachée au dossier et à la facture. Rien ne
+              circule de mémoire.
+            </p>
+            <Link href="#circuit" className="btn btn-outline">
+              Voir le circuit documentaire
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ============================ PRESTATIONS ========================== */}
       <section id="prestations" className="section">
         <div className="wrap">

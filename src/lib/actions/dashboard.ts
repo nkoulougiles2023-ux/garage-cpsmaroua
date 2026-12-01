@@ -10,7 +10,7 @@ export async function getDashboardStats() {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const [vehiculesAuGarage, ordresEnCours, piecesEnStock, revenusMois, ordresRecents] =
+  const [vehiculesAuGarage, ordresEnCours, piecesEnStock, revenusMois, revenusTotal, ordresRecents] =
     await Promise.all([
       db.ordreReparation.count({
         where: { statut: { not: StatutOR.CLOTURE } },
@@ -25,6 +25,7 @@ export async function getDashboardStats() {
         where: { date: { gte: startOfMonth } },
         _sum: { montant: true },
       }),
+      db.paiement.aggregate({ _sum: { montant: true } }),
       db.ordreReparation.findMany({
         take: 5,
         orderBy: { createdAt: "desc" },
@@ -37,6 +38,7 @@ export async function getDashboardStats() {
     ordresEnCours,
     piecesEnStock,
     revenusMois: revenusMois._sum.montant ?? 0,
+    revenusTotal: revenusTotal._sum.montant ?? 0,
     ordresRecents,
   };
 }
