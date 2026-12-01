@@ -1,3 +1,4 @@
+/* impeccable-disable codex-grid-background: grille de papier technique, motif du monde atelier */
 /* ============================================================
    CPS MAROUA — Monde public « papeterie d'atelier »
    Papier os du Sahel, encre, jaune atelier, tampon rouge, acier.
@@ -2186,21 +2187,20 @@
 
 .public-root .notice {
   border: 1px solid var(--rule-strong);
-  border-left: 4px solid var(--signal);
   background: var(--paper-deep);
   padding: 0.8rem 0.9rem;
+  border-radius: 0;
   font-size: 0.82rem;
   line-height: 1.5;
-  border-radius: 2px;
 }
 
 .public-root .notice.is-error {
-  border-left-color: var(--stamp);
+  border-color: var(--stamp);
   background: #f6e4dd;
 }
 
 .public-root .notice.is-ok {
-  border-left-color: var(--ok);
+  border-color: var(--ok);
   background: #e4efe4;
 }
 

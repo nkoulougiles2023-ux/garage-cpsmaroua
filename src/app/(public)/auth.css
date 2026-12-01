@@ -185,22 +185,21 @@
   display: flex;
   gap: 0.55rem;
   align-items: flex-start;
-  border-radius: 2px;
   padding: 0.7rem 0.8rem;
   font-size: 0.84rem;
   line-height: 1.45;
   border: 1px solid var(--rule-strong);
-  border-left: 4px solid var(--signal);
   background: var(--paper-deep);
+  border-radius: 0;
 }
 
 .public-root .auth-message.is-error {
-  border-left-color: var(--stamp);
+  border-color: var(--stamp);
   background: #f6e4dd;
 }
 
 .public-root .auth-message.is-ok {
-  border-left-color: var(--ok);
+  border-color: var(--ok);
   background: #e6efe4;
 }
 
