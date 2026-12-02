@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { enregistrerExpertise } from "@/lib/actions/processus";
+import { DossierEtapes } from "./dossier-etapes";
 
 const ETAPES = [
   { cle: "ENREGISTREMENT", label: "Enregistrement" },
@@ -256,31 +257,7 @@ export function DossierWorkspace({ dossier }: { dossier: any }) {
             </CardContent>
           </Card>
 
-          {/* Étapes suivantes */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">3 à 8. Suite du processus</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
-              {ETAPES.slice(2).map((etape, index) => {
-                const numero = index + 3;
-                const accessible = ETAPES.findIndex((e) => e.cle === dossier.etape) >= numero - 1;
-                return (
-                  <div key={etape.cle} className={`flex items-start gap-3 rounded-lg border p-3 ${accessible ? "bg-card" : "bg-muted/30"}`}>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs">
-                      {accessible ? <FileText className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5 text-muted-foreground" />}
-                    </span>
-                    <div>
-                      <p className="text-sm font-medium">{etape.label}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {accessible ? "Étape disponible dans cet espace." : "Se débloque après l'étape précédente."}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
+          <DossierEtapes dossier={dossier} />
         </div>
 
         {/* Colonne documents */}
@@ -298,11 +275,11 @@ export function DossierWorkspace({ dossier }: { dossier: any }) {
                 numero={expertise?.numero}
                 href={expertise ? `/api/pdf/processus/expertise/${expertise.id}` : undefined}
               />
-              <DocumentLigne label="Devis" numero={dossier.devis?.numero} />
-              <DocumentLigne label="Bon de commande" numero={dossier.bonsCommande?.[0]?.numero} />
-              <DocumentLigne label="Proforma" numero={dossier.facture?.statut === "PROFORMA" ? dossier.facture?.proformaNumero : undefined} />
-              <DocumentLigne label="Facture" numero={dossier.facture?.numeroFacture} />
-              <DocumentLigne label="Bordereau de livraison" numero={dossier.bordereauLivraison?.numero} />
+              <DocumentLigne label="Devis" numero={dossier.devis?.numero} href={dossier.devis ? `/api/pdf/processus/devis/${dossier.devis.id}` : undefined} />
+              <DocumentLigne label="Bon de commande" numero={dossier.bonsCommande?.[0]?.numero} href={dossier.bonsCommande?.[0] ? `/api/pdf/processus/bon-commande/${dossier.bonsCommande[0].id}` : undefined} />
+              <DocumentLigne label="Proforma" numero={dossier.facture?.proformaNumero} href={dossier.facture?.proformaNumero ? `/api/pdf/processus/proforma/${dossier.facture.id}` : undefined} />
+              <DocumentLigne label="Facture" numero={dossier.facture?.statut !== "PROFORMA" ? dossier.facture?.numeroFacture : undefined} href={dossier.facture && dossier.facture.statut !== "PROFORMA" ? `/api/pdf/processus/facture/${dossier.facture.id}` : undefined} />
+              <DocumentLigne label="Bordereau de livraison" numero={dossier.bordereauLivraison?.numero} href={dossier.bordereauLivraison ? `/api/pdf/processus/bordereau-livraison/${dossier.bordereauLivraison.id}` : undefined} />
             </CardContent>
           </Card>
 

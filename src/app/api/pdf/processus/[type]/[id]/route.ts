@@ -6,6 +6,9 @@ import { db } from "@/lib/db";
 import { FicheEnregistrementPdf } from "@/lib/pdf/cps/fiche-enregistrement";
 import { FicheExpertisePdf } from "@/lib/pdf/cps/fiche-expertise";
 import { BordereauLivraisonPdf } from "@/lib/pdf/cps/bordereau-livraison";
+import { DevisPdf } from "@/lib/pdf/cps/devis";
+import { FactureProcessusPdf } from "@/lib/pdf/cps/facture";
+import { BonCommandePdf } from "@/lib/pdf/cps/bon-commande";
 
 export const runtime = "nodejs";
 
@@ -71,6 +74,49 @@ export async function GET(
       }
       document = React.createElement(BordereauLivraisonPdf, { data: bordereau });
       filename = `Bordereau-livraison-${bordereau.numero}.pdf`;
+    } else if (type === "devis") {
+      const devis = await db.devis.findUnique({
+        where: { id },
+        include: {
+          ordreReparation: { include: { vehicle: { include: { client: true } } } },
+          lignes: { orderBy: { ordre: "asc" } },
+        },
+      });
+      if (!devis) return NextResponse.json({ error: "Devis introuvable" }, { status: 404 });
+      if (!personnel && !estMonDossier(devis.ordreReparation.vehicle.clientId)) {
+        return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+      }
+      document = React.createElement(DevisPdf, { data: devis });
+      filename = `Devis-${devis.numero}.pdf`;
+    } else if (type === "bon-commande") {
+      const bon = await db.bonCommande.findUnique({
+        where: { id },
+        include: { client: true, ordreReparation: { include: { vehicle: true } }, devis: true },
+      });
+      if (!bon) return NextResponse.json({ error: "Bon de commande introuvable" }, { status: 404 });
+      if (!personnel && !estMonDossier(bon.clientId)) {
+        return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+      }
+      document = React.createElement(BonCommandePdf, { data: bon });
+      filename = `Bon-commande-${bon.numero}.pdf`;
+    } else if (type === "facture" || type === "proforma") {
+      const facture = await db.facture.findUnique({
+        where: { id },
+        include: {
+          ordreReparation: {
+            include: {
+              vehicle: { include: { client: true } },
+              bonsCommande: { orderBy: { createdAt: "desc" }, take: 1 },
+            },
+          },
+        },
+      });
+      if (!facture) return NextResponse.json({ error: "Facture introuvable" }, { status: 404 });
+      if (!personnel && !estMonDossier(facture.clientId)) {
+        return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+      }
+      document = React.createElement(FactureProcessusPdf, { data: { ...facture, __proforma: type === "proforma" } });
+      filename = `${type === "proforma" ? "Proforma" : "Facture"}-${facture.proformaNumero ?? facture.numeroFacture}.pdf`;
     } else {
       return NextResponse.json({ error: "Type de document inconnu" }, { status: 400 });
     }

@@ -3,12 +3,16 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { exigerRole } from "./guard";
-import { EtapeProcessus, Prisma, Role, StatutPanne, TypeVehicule } from "@prisma/client";
 import {
+  generateNumeroBordereau,
+  generateNumeroDevis,
   generateNumeroExpertise,
   generateNumeroFicheEnregistrement,
   generateNumeroOR,
 } from "@/lib/utils/numbering";
+import { genererNumeroFacturePourClient } from "@/lib/facturation";
+import { calculerFacture } from "@/lib/utils/facture-calcul";
+import { EtapeProcessus, Prisma, Role, SourceBonCommande, StatutPanne, TypeLigneDevis, TypeVehicule } from "@prisma/client";
 
 const ROLES_RECEPTION: Role[] = [Role.ADMIN, Role.RECEPTIONNISTE];
 const ROLES_ATELIER: Role[] = [Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE];
@@ -304,4 +308,347 @@ export async function getDossiers() {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
+}
+
+// ============================================================
+// Devis → bon de commande → proforma → travaux → facture → BL
+// ============================================================
+
+type LigneEntree = {
+  type?: string;
+  designation?: string;
+  reference?: string | null;
+  quantite?: unknown;
+  prixUnitaire?: unknown;
+  remisePourcent?: unknown;
+  heures?: unknown;
+};
+
+function typeLigne(valeur: unknown): TypeLigneDevis {
+  const brut = String(valeur ?? "PIECE").toUpperCase();
+  if (brut in TypeLigneDevis) return brut as TypeLigneDevis;
+  return TypeLigneDevis.PIECE;
+}
+
+function nombre(valeur: unknown, defaut = 0): number {
+  const n = Number(valeur);
+  return Number.isFinite(n) ? n : defaut;
+}
+
+export async function enregistrerDevis(ordreId: string, data: unknown) {
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  if (!acces.ok) return { error: acces.error };
+  const d = (data ?? {}) as Record<string, unknown>;
+  const lignesBrutes = Array.isArray(d.lignes) ? (d.lignes as LigneEntree[]) : [];
+
+  const lignes = lignesBrutes
+    .filter((ligne) => texte(ligne.designation))
+    .map((ligne, index) => {
+      const quantite = Math.max(0, nombre(ligne.quantite, 1));
+      const prixUnitaire = Math.max(0, Math.round(nombre(ligne.prixUnitaire, 0)));
+      const remise = Math.min(100, Math.max(0, nombre(ligne.remisePourcent, 0)));
+      const montant = Math.round(quantite * prixUnitaire * (1 - remise / 100));
+      return {
+        ordre: index,
+        type: typeLigne(ligne.type),
+        designation: String(ligne.designation).trim(),
+        reference: texte(ligne.reference),
+        quantite,
+        prixUnitaire,
+        remisePourcent: remise || null,
+        heures: ligne.heures === undefined || ligne.heures === null || ligne.heures === "" ? null : nombre(ligne.heures),
+        montant,
+      };
+    });
+
+  if (lignes.length === 0) return { error: "Ajoutez au moins une ligne au devis." };
+
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreId },
+    include: { vehicle: { include: { client: true } }, devis: true },
+  });
+  if (!ordre) return { error: "Dossier introuvable." };
+  if (ordre.devis?.statut === "ACCEPTE") {
+    return { error: "Le devis est déjà accepté : créez une révision depuis l'espace dossier." };
+  }
+
+  const client = ordre.vehicle.client;
+  const totalLignes = lignes.reduce((somme, ligne) => somme + ligne.montant, 0);
+  const tvaPourcent = nombre(d.tvaPourcent ?? client.tvaPourcent ?? 0);
+  const retenuePourcent = nombre(d.retenuePourcent ?? client.retenuePourcent ?? 0);
+  const libelleRetenue = texte(d.libelleRetenue) ?? client.libelleRetenue ?? "IR";
+  const calcul = calculerFacture({
+    formule: client.formuleFacturation ?? "STANDARD",
+    montantTotal: totalLignes,
+    tvaPourcent,
+    retenuePourcent,
+    libelleRetenue,
+  });
+
+  const montantPieces = lignes
+    .filter((ligne) => ligne.type === TypeLigneDevis.PIECE || ligne.type === TypeLigneDevis.FOURNITURE)
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const montantMainOeuvre = lignes
+    .filter((ligne) => ligne.type === TypeLigneDevis.MAIN_OEUVRE || ligne.type === TypeLigneDevis.SERVICE)
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const validiteJours = Math.max(1, entier(d.validiteJours ?? 30, 30));
+  const dateValidite = dateOuNull(d.dateValidite) ?? new Date(Date.now() + validiteJours * 86400000);
+  const donnees = {
+    dateDevis: dateOuNull(d.dateDevis) ?? new Date(),
+    dateValidite,
+    validiteJours,
+    statut: "BROUILLON" as const,
+    objet: texte(d.objet),
+    notes: texte(d.notes),
+    conditions: texte(d.conditions),
+    tvaPourcent,
+    retenuePourcent,
+    libelleRetenue,
+    montantHT: calcul.montantHT,
+    montantTVA: calcul.tva,
+    montantRetenue: calcul.retenue,
+    montantTTC: calcul.montantTTC ?? calcul.netAPayer,
+    netAPayer: calcul.netAPayer,
+  };
+
+  const devis = ordre.devis
+    ? await db.devis.update({
+        where: { id: ordre.devis.id },
+        data: { ...donnees, lignes: { deleteMany: {}, create: lignes } },
+      })
+    : await db.devis.create({
+        data: {
+          ...donnees,
+          numero: await generateNumeroDevis(),
+          ordreReparationId: ordreId,
+          createdById: acces.userId,
+          lignes: { create: lignes },
+        },
+      });
+
+  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.DEVIS } });
+  revalidatePath(`/dossiers/${ordreId}`);
+  revalidatePath("/dossiers");
+  return { data: { devisId: devis.id, numero: devis.numero, montantPieces, montantMainOeuvre } };
+}
+
+export async function accepterDevis(ordreId: string) {
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE]);
+  if (!acces.ok) return { error: acces.error };
+  const devis = await db.devis.findUnique({ where: { ordreReparationId: ordreId } });
+  if (!devis) return { error: "Devis introuvable." };
+  await db.devis.update({ where: { id: devis.id }, data: { statut: "ACCEPTE", decisionAt: new Date() } });
+  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.BON_COMMANDE } });
+  revalidatePath(`/dossiers/${ordreId}`);
+  return { data: { statut: "ACCEPTE" } };
+}
+
+export async function enregistrerBonCommande(ordreId: string, data: unknown) {
+  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.CONTROLEUR]);
+  if (!acces.ok) return { error: acces.error };
+  const d = (data ?? {}) as Record<string, unknown>;
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreId },
+    include: { vehicle: { include: { client: true } }, devis: true, bonsCommande: true },
+  });
+  if (!ordre) return { error: "Dossier introuvable." };
+  if (!ordre.devis) return { error: "Le devis doit exister avant le bon de commande." };
+  if (ordre.devis.statut !== "ACCEPTE") return { error: "Le devis doit être accepté avant le bon de commande." };
+
+  const numero = texte(d.numero);
+  if (!numero) return { error: "Le numéro du bon de commande est obligatoire." };
+  const montant = Math.round(nombre(d.montant, ordre.devis.netAPayer));
+  const source = texte(d.source) === "EMAIL" ? SourceBonCommande.EMAIL : SourceBonCommande.PRESENTIEL;
+  const existant = ordre.bonsCommande[0];
+  const donnees = {
+    numero,
+    dateBon: dateOuNull(d.dateBon) ?? new Date(),
+    source,
+    objet: texte(d.objet) ?? ordre.devis.objet,
+    montant,
+    dateReception: new Date(),
+    notes: texte(d.notes),
+    statut: "RECU" as const,
+    fichierNom: texte(d.fichierNom),
+    fichierType: texte(d.fichierType),
+  };
+  const bon = existant
+    ? await db.bonCommande.update({ where: { id: existant.id }, data: donnees })
+    : await db.bonCommande.create({
+        data: {
+          ...donnees,
+          clientId: ordre.vehicle.client.id,
+          ordreReparationId: ordreId,
+          devisId: ordre.devis.id,
+          createdById: acces.userId,
+        },
+      });
+  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.PROFORMA } });
+  revalidatePath(`/dossiers/${ordreId}`);
+  return { data: { bonCommandeId: bon.id, numero: bon.numero } };
+}
+
+export async function genererProforma(ordreId: string) {
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  if (!acces.ok) return { error: acces.error };
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreId },
+    include: {
+      vehicle: { include: { client: true } },
+      devis: { include: { lignes: true } },
+      facture: true,
+    },
+  });
+  if (!ordre) return { error: "Dossier introuvable." };
+  if (!ordre.devis) return { error: "Devis introuvable." };
+  if (ordre.facture && ordre.facture.statut !== "PROFORMA") {
+    return { error: "Une facture définitive existe déjà pour ce dossier." };
+  }
+  if (ordre.facture?.statut === "PROFORMA") {
+    return { data: { factureId: ordre.facture.id, numero: ordre.facture.proformaNumero ?? ordre.facture.numeroFacture, dejaExistante: true } };
+  }
+
+  const numero = await genererNumeroFacturePourClient(ordre.vehicle.client.id);
+  const lignes = ordre.devis.lignes.map((ligne) => ({
+    type: ligne.type,
+    designation: ligne.designation,
+    reference: ligne.reference,
+    quantite: Number(ligne.quantite),
+    prixUnitaire: ligne.prixUnitaire,
+    remisePourcent: ligne.remisePourcent,
+    heures: ligne.heures ? Number(ligne.heures) : null,
+    montant: ligne.montant,
+  }));
+  const montantPieces = lignes
+    .filter((ligne) => ligne.type === TypeLigneDevis.PIECE || ligne.type === TypeLigneDevis.FOURNITURE)
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const montantMainOeuvre = lignes
+    .filter((ligne) => ligne.type === TypeLigneDevis.MAIN_OEUVRE || ligne.type === TypeLigneDevis.SERVICE)
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const montantTotal = ordre.devis.montantTTC || ordre.devis.netAPayer;
+
+  const facture = await db.facture.create({
+    data: {
+      numeroFacture: numero,
+      proformaNumero: numero,
+      dateProforma: new Date(),
+      ordreReparationId: ordreId,
+      clientId: ordre.vehicle.client.id,
+      montantPieces,
+      montantMainOeuvre,
+      montantTotal,
+      montantPaye: 0,
+      montantRestant: montantTotal,
+      statut: "PROFORMA",
+      lignes,
+      tvaPourcent: ordre.devis.tvaPourcent,
+      retenuePourcent: ordre.devis.retenuePourcent,
+      libelleRetenue: ordre.devis.libelleRetenue,
+      dateEcheance: ordre.devis.dateValidite,
+    },
+  });
+  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.PROFORMA } });
+  revalidatePath(`/dossiers/${ordreId}`);
+  revalidatePath("/factures");
+  return { data: { factureId: facture.id, numero } };
+}
+
+export async function validerProforma(ordreId: string) {
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  if (!acces.ok) return { error: acces.error };
+  const facture = await db.facture.findUnique({ where: { ordreReparationId: ordreId } });
+  if (!facture || facture.statut !== "PROFORMA") return { error: "Proforma introuvable ou déjà validée." };
+  await db.ordreReparation.update({
+    where: { id: ordreId },
+    data: { etape: EtapeProcessus.TRAVAUX, statut: "EN_COURS" },
+  });
+  revalidatePath(`/dossiers/${ordreId}`);
+  return { data: { etape: "TRAVAUX" } };
+}
+
+export async function facturerDossier(ordreId: string) {
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  if (!acces.ok) return { error: acces.error };
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreId },
+    include: { vehicle: { include: { client: true } }, facture: true },
+  });
+  if (!ordre) return { error: "Dossier introuvable." };
+  if (!ordre.facture) return { error: "Générez d'abord la proforma." };
+  if (ordre.etape !== EtapeProcessus.TRAVAUX && ordre.etape !== EtapeProcessus.PROFORMA) {
+    return { error: "Les travaux doivent être en cours ou terminés." };
+  }
+  const numero = await genererNumeroFacturePourClient(ordre.vehicle.client.id);
+  await db.facture.update({
+    where: { id: ordre.facture.id },
+    data: { numeroFacture: numero, statut: "EN_ATTENTE", dateEmission: new Date() },
+  });
+  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.FACTURE } });
+  revalidatePath(`/dossiers/${ordreId}`);
+  revalidatePath("/factures");
+  return { data: { numero } };
+}
+
+export async function enregistrerBordereau(ordreId: string, data: unknown) {
+  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.MAGASINIER]);
+  if (!acces.ok) return { error: acces.error };
+  const d = (data ?? {}) as Record<string, unknown>;
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreId },
+    include: {
+      vehicle: { include: { client: true } },
+      ficheEnregistrement: true,
+      devis: { include: { lignes: true } },
+      picklists: { include: { items: { include: { piece: true } } } },
+      bordereauLivraison: true,
+    },
+  });
+  if (!ordre) return { error: "Dossier introuvable." };
+
+  const pieces = new Map<string, { reference: string; designation: string; quantite: number }>();
+  for (const picklist of ordre.picklists) {
+    for (const item of picklist.items) {
+      const reference = item.piece?.codeBarre ?? "//";
+      const existante = pieces.get(reference);
+      if (existante) existante.quantite += item.quantite;
+      else pieces.set(reference, { reference, designation: item.piece?.designation ?? "Pièce", quantite: item.quantite });
+    }
+  }
+  if (pieces.size === 0 && ordre.devis) {
+    for (const ligne of ordre.devis.lignes) {
+      if (ligne.type !== TypeLigneDevis.PIECE && ligne.type !== TypeLigneDevis.FOURNITURE) continue;
+      pieces.set(ligne.reference ?? ligne.designation, {
+        reference: ligne.reference ?? "//",
+        designation: ligne.designation,
+        quantite: Number(ligne.quantite),
+      });
+    }
+  }
+  const lignes = Array.from(pieces.values());
+  const numero = ordre.bordereauLivraison?.numero ?? (await generateNumeroBordereau());
+  const donnees = {
+    numero,
+    dateLivraison: dateOuNull(d.dateLivraison) ?? new Date(),
+    service: texte(d.service) ?? ordre.serviceDorigine ?? ordre.ficheEnregistrement?.service,
+    lignes,
+    observation: texte(d.observation) ?? "Après réparation nous avons rien remarqué comme défaut.",
+    clientNom: texte(d.clientNom) ?? `${ordre.vehicle.client.prenom} ${ordre.vehicle.client.nom}`.trim(),
+    signatureClient: texte(d.signatureClient),
+    signatureVigile: texte(d.signatureVigile),
+    livrePar: texte(d.livrePar),
+    statut: (texte(d.signatureClient) || texte(d.signatureVigile) ? "SIGNE" : "BROUILLON") as "SIGNE" | "BROUILLON",
+  };
+  const bordereau = ordre.bordereauLivraison
+    ? await db.bordereauLivraison.update({ where: { id: ordre.bordereauLivraison.id }, data: donnees })
+    : await db.bordereauLivraison.create({
+        data: { ...donnees, ordreReparationId: ordreId, createdById: acces.userId },
+      });
+  await db.ordreReparation.update({
+    where: { id: ordreId },
+    data: { etape: EtapeProcessus.LIVRAISON, dateSortie: new Date(), statut: "CLOTURE" },
+  });
+  revalidatePath(`/dossiers/${ordreId}`);
+  revalidatePath(`/ordres/${ordreId}`);
+  revalidatePath("/dossiers");
+  return { data: { bordereauId: bordereau.id, numero: bordereau.numero } };
 }
