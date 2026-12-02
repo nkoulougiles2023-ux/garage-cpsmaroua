@@ -95,7 +95,7 @@ export function Sidebar({
       : allItems.filter((item) => permissions[item.href] !== false);
 
   return (
-    <aside className="hidden md:flex md:w-64 md:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
+    <aside className="app-sidebar hidden md:flex md:w-64 md:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
       <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border bg-white px-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

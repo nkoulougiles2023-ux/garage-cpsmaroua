@@ -3150,3 +3150,169 @@ html:has(.public-root) {
 .public-root .pillar:hover {
   transform: translateX(2px);
 }
+
+/* =============================================================
+   Liquid Glass — surfaces translucides, flou, reflets spéculaires
+   (styles repris de liquidglassdesign.com : flou 22–30px + saturation,
+   bord lumineux, ombre douce, rayon généreux)
+   ============================================================= */
+.public-root {
+  background:
+    radial-gradient(900px 620px at 6% -8%, rgba(255, 196, 0, 0.30), transparent 64%),
+    radial-gradient(760px 560px at 98% 6%, rgba(169, 50, 27, 0.16), transparent 62%),
+    radial-gradient(900px 720px at 52% 112%, rgba(22, 101, 52, 0.16), transparent 64%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+.public-root section[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+.public-root .site-header {
+  top: 0.65rem;
+  width: min(calc(100% - 2rem), 1320px);
+  margin-inline: auto;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 24px;
+  background: rgba(250, 248, 242, 0.55);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(21, 22, 15, 0.05),
+    0 24px 60px -38px rgba(21, 22, 15, 0.55);
+}
+
+@media (max-width: 640px) {
+  .public-root .site-header {
+    top: 0.4rem;
+    width: calc(100% - 1rem);
+    border-radius: 20px;
+  }
+  .public-root .site-header .wordmark-name {
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .public-root .site-header .wordmark-sub {
+    display: none;
+  }
+  .public-root .site-header .wordmark {
+    gap: 0.5rem;
+  }
+}
+
+.public-root .quote-mini,
+.public-root .part-card,
+.public-root .auth-card {
+  position: relative;
+  background: rgba(252, 250, 245, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 24px 50px -34px rgba(21, 22, 15, 0.5);
+}
+
+.public-root .quote-mini {
+  border-radius: 22px;
+  padding: 1rem;
+}
+
+.public-root .part-card {
+  border-radius: 20px;
+}
+
+.public-root .on-steel .part-card {
+  background: rgba(250, 248, 242, 0.86);
+  border-color: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
+}
+
+.public-root .on-steel .part-card .part-name,
+.public-root .on-steel .part-card .part-price,
+.public-root .on-steel .part-card .part-ref,
+.public-root .on-steel .part-card .label-sm,
+.public-root .on-steel .part-card .part-cat {
+  color: var(--ink);
+}
+
+.public-root .on-steel .part-card .part-ref,
+.public-root .on-steel .part-card .label-sm {
+  color: var(--ink-2);
+}
+
+.public-root .on-steel .part-card .part-figure {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.1)),
+    var(--paper-deep);
+}
+
+.public-root .part-card .part-figure {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)),
+    var(--paper-deep);
+}
+
+.public-root .quote-mini::after,
+.public-root .part-card::after,
+.public-root .auth-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.18) 22%,
+    transparent 42%,
+    transparent 70%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+
+.public-root .quote-mini > *,
+.public-root .part-card > *,
+.public-root .auth-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.public-root .btn {
+  border-radius: 999px;
+}
+
+.public-root .btn-outline {
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-color: rgba(21, 22, 15, 0.28);
+}
+
+.public-root .input,
+.public-root .select {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(21, 22, 15, 0.16);
+}
+
+.public-root .cart-btn,
+.public-root .nav-link {
+  border-radius: 999px;
+}
+
+.public-root .cart-btn {
+  background: rgba(255, 255, 255, 0.36);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+
+.public-root .steel-plate {
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 30px 60px -40px rgba(0, 0, 0, 0.8);
+}

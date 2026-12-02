@@ -75,7 +75,7 @@ export function Header({
   const peutReceptionner = role === "ADMIN" || role === "RECEPTIONNISTE";
 
   return (
-    <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <header className="app-topbar sticky top-0 z-30 border-b">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
         <Button variant="ghost" size="icon" className="md:hidden" onClick={onToggleSidebar}>
           <Menu className="h-5 w-5" />
