@@ -63,3 +63,35 @@ export async function generateNumeroFacture(): Promise<string> {
 
   return `${prefix}${String(nextNum).padStart(3, "0")}`;
 }
+
+// ============================================================
+// Numérotation du processus officiel CPS
+// ============================================================
+
+async function prochainNumero(modele: {
+  findFirst: (args: unknown) => Promise<{ numero?: string | null } | null>;
+}, prefix: string): Promise<string> {
+  const last = await modele.findFirst({
+    where: { numero: { startsWith: prefix } },
+    orderBy: { numero: "desc" },
+    select: { numero: true },
+  });
+  const next = last?.numero ? parseInt(last.numero.replace(prefix, ""), 10) + 1 : 1;
+  return `${prefix}${String(next).padStart(3, "0")}`;
+}
+
+export async function generateNumeroFicheEnregistrement(): Promise<string> {
+  return prochainNumero(db.ficheEnregistrement as never, `ENR-${new Date().getFullYear()}-`);
+}
+
+export async function generateNumeroExpertise(): Promise<string> {
+  return prochainNumero(db.ficheExpertise as never, `EXP-${new Date().getFullYear()}-`);
+}
+
+export async function generateNumeroDevis(): Promise<string> {
+  return prochainNumero(db.devis as never, `DEV-${new Date().getFullYear()}-`);
+}
+
+export async function generateNumeroBordereau(): Promise<string> {
+  return prochainNumero(db.bordereauLivraison as never, `BL-${new Date().getFullYear()}-`);
+}

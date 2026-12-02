@@ -11,6 +11,8 @@ import { NotificationBell } from "./notification-bell";
 const TITRES: [string, string][] = [
   ["/facturation-modeles", "Modèles de facturation"],
   ["/commandes-boutique", "Boutique en ligne"],
+  ["/dossiers/nouveau", "Nouveau dossier"],
+  ["/dossiers", "Dossiers processus"],
   ["/reception/nouveau", "Nouvelle réception"],
   ["/reception/dashboard", "Tableau de bord réception"],
   ["/magasin/dashboard", "Tableau de bord magasin"],

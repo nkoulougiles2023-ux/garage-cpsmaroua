@@ -35,6 +35,45 @@ enum StatutOR {
   CLOTURE
 }
 
+/// Étape du processus officiel CPS (de l'enregistrement à la livraison).
+enum EtapeProcessus {
+  ENREGISTREMENT
+  EXPERTISE
+  DEVIS
+  BON_COMMANDE
+  PROFORMA
+  TRAVAUX
+  FACTURE
+  LIVRAISON
+  CLOTURE
+}
+
+enum StatutDevis {
+  BROUILLON
+  ENVOYE
+  ACCEPTE
+  REFUSE
+  EXPIRE
+}
+
+enum TypeLigneDevis {
+  PIECE
+  MAIN_OEUVRE
+  FOURNITURE
+  SERVICE
+}
+
+enum SourceBonCommande {
+  EMAIL
+  PRESENTIEL
+}
+
+enum StatutBordereau {
+  BROUILLON
+  SIGNE
+  LIVRE
+}
+
 enum StatutPanne {
   SIGNALE
   EN_COURS
@@ -115,11 +154,15 @@ model User {
   client               Client?
   ordresCreated        OrdreReparation[]
   mouvementsStock      MouvementStock[]
-  validationsMouvement MouvementStock[]  @relation("validationsMouvement")
+  validationsMouvement MouvementStock[]      @relation("validationsMouvement")
   notifications        Notification[]
   chatMessages         ChatMessage[]
-  bonsCommandeCrees    BonCommande[]     @relation("bonsCommandeCrees")
-  creancesAutorisees   Creance[]         @relation("creancesAutorisees")
+  bonsCommandeCrees    BonCommande[]         @relation("bonsCommandeCrees")
+  creancesAutorisees   Creance[]             @relation("creancesAutorisees")
+  fichesEnregistrement FicheEnregistrement[] @relation("fichesEnregistrementCrees")
+  fichesExpertise      FicheExpertise[]      @relation("fichesExpertiseCrees")
+  devisCrees           Devis[]               @relation("devisCrees")
+  bordereauxLivraison  BordereauLivraison[]  @relation("bordereauxLivraisonCrees")
 }
 
 model Client {
@@ -172,10 +215,10 @@ model Vehicle {
 }
 
 model OrdreReparation {
-  id                  String    @id @default(cuid())
-  numeroOR            String    @unique
+  id                  String         @id @default(cuid())
+  numeroOR            String         @unique
   vehicleId           String
-  vehicle             Vehicle   @relation(fields: [vehicleId], references: [id])
+  vehicle             Vehicle        @relation(fields: [vehicleId], references: [id])
   chauffeurNom        String
   chauffeurTel        String
   serviceDorigine     String?
@@ -184,24 +227,29 @@ model OrdreReparation {
   niveauUsurePneus    String
   lotDeBord           String?
   prochaineVidange    String?
-  dateEntree          DateTime  @default(now())
+  dateEntree          DateTime       @default(now())
   dateSortie          DateTime?
-  statut              StatutOR  @default(EN_ATTENTE)
+  statut              StatutOR       @default(EN_ATTENTE)
+  etape               EtapeProcessus @default(ENREGISTREMENT)
   signatureChauffeur  String?
   signatureControleur String?
   createdById         String
-  createdBy           User      @relation(fields: [createdById], references: [id])
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  createdBy           User           @relation(fields: [createdById], references: [id])
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
 
-  pannes        Panne[]
-  interventions Intervention[]
-  picklists     Picklist[]
-  ficheCloture  FicheCloture?
-  facture       Facture?
-  paiements     Paiement[]
-  bonsCommande  BonCommande[]
-  creance       Creance?
+  pannes              Panne[]
+  interventions       Intervention[]
+  picklists           Picklist[]
+  ficheCloture        FicheCloture?
+  facture             Facture?
+  paiements           Paiement[]
+  bonsCommande        BonCommande[]
+  creance             Creance?
+  ficheEnregistrement FicheEnregistrement?
+  ficheExpertise      FicheExpertise?
+  devis               Devis?
+  bordereauLivraison  BordereauLivraison?
 }
 
 model Panne {
@@ -474,6 +522,14 @@ model Facture {
 
   paiements Paiement[]
   creance   Creance?
+
+  dateEcheance    DateTime?
+  proformaNumero  String?
+  dateProforma    DateTime?
+  tvaPourcent     Float?
+  retenuePourcent Float?
+  libelleRetenue  String?
+  lignes          Json?
 }
 
 model Paiement {
@@ -536,6 +592,11 @@ model BonCommande {
   montant           Int?
   montantRegle      Int               @default(0)
   dateReception     DateTime          @default(now())
+  dateBon           DateTime?
+  source            SourceBonCommande @default(PRESENTIEL)
+  objet             String?
+  devisId           String?           @unique
+  devis             Devis?            @relation(fields: [devisId], references: [id], onDelete: SetNull)
   dateEcheance      DateTime?
   dateReglement     DateTime?
   dernierRelance    DateTime?
@@ -553,4 +614,167 @@ model BonCommande {
   @@index([clientId])
   @@index([statut])
   @@index([dateEcheance])
+}
+
+// ============================================================
+// Processus officiel CPS : enregistrement → expertise → devis
+// → bon de commande → proforma → travaux → facture → livraison
+// ============================================================
+
+model FicheEnregistrement {
+  id                String          @id @default(cuid())
+  numero            String          @unique
+  ordreReparationId String          @unique
+  ordreReparation   OrdreReparation @relation(fields: [ordreReparationId], references: [id], onDelete: Cascade)
+  dateEntree        DateTime        @default(now())
+
+  // Identité client (instantané du dossier)
+  clientNom       String
+  clientTelephone String?
+  clientEmail     String?
+  clientAdresse   String?
+
+  // Paramètres du véhicule
+  vehiculeMarque              String
+  vehiculeModele              String?
+  immatriculation             String
+  numeroChassis               String?
+  datePremiereMiseCirculation DateTime?
+  carburant                   String?
+  typeVehicule                String?
+  kilometrage                 Int
+  service                     String?
+  numeroDS                    String?
+
+  // Déclarations et état
+  pannesDeclarees             String?
+  informationsComplementaires String?
+  commentaires                String?
+  objetsValeur                String?
+  etatPneus                   Json?
+  etatJantes                  Json?
+  documents                   Json?
+  interieur                   Json?
+  elementsAbimes              Json?
+  niveauCarburant             String?
+
+  // Signatures
+  receptionnisteNom       String?
+  chauffeurNom            String?
+  responsableGarageNom    String?
+  signatureReceptionniste String?
+  signatureChauffeur      String?
+  signatureResponsable    String?
+
+  createdById String
+  createdBy   User     @relation("fichesEnregistrementCrees", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FicheExpertise {
+  id                String          @id @default(cuid())
+  numero            String          @unique
+  ordreReparationId String          @unique
+  ordreReparation   OrdreReparation @relation(fields: [ordreReparationId], references: [id], onDelete: Cascade)
+  dateExpertise     DateTime        @default(now())
+
+  clientNom                   String
+  vehiculeMarque              String
+  vehiculeModele              String?
+  immatriculation             String
+  numeroChassis               String?
+  datePremiereMiseCirculation DateTime?
+  kilometrage                 Int?
+  carburant                   String?
+
+  mission            String
+  problemesConstates String?
+  analyse            String?
+  recommandations    String?
+  piecesAProposer    Json?
+  heuresEstimees     Decimal?
+  priorite           String?
+
+  mecanicienNom       String?
+  signatureMecanicien String?
+  signatureChefGarage String?
+
+  createdById String
+  createdBy   User     @relation("fichesExpertiseCrees", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Devis {
+  id                String          @id @default(cuid())
+  numero            String          @unique
+  ordreReparationId String          @unique
+  ordreReparation   OrdreReparation @relation(fields: [ordreReparationId], references: [id], onDelete: Cascade)
+  dateDevis         DateTime        @default(now())
+  dateValidite      DateTime?
+  validiteJours     Int             @default(30)
+  statut            StatutDevis     @default(BROUILLON)
+
+  objet           String?
+  notes           String?
+  conditions      String?
+  tvaPourcent     Float?
+  retenuePourcent Float?
+  libelleRetenue  String?
+
+  montantHT      Int @default(0)
+  montantTVA     Int @default(0)
+  montantRetenue Int @default(0)
+  montantTTC     Int @default(0)
+  netAPayer      Int @default(0)
+
+  decisionAt      DateTime?
+  signatureClient String?
+  bonCommande     BonCommande?
+
+  createdById String
+  createdBy   User         @relation("devisCrees", fields: [createdById], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  lignes      DevisLigne[]
+}
+
+model DevisLigne {
+  id             String         @id @default(cuid())
+  devisId        String
+  devis          Devis          @relation(fields: [devisId], references: [id], onDelete: Cascade)
+  ordre          Int            @default(0)
+  type           TypeLigneDevis @default(PIECE)
+  designation    String
+  reference      String?
+  quantite       Decimal        @default(1)
+  unite          String?
+  prixUnitaire   Int            @default(0)
+  remisePourcent Float?
+  heures         Decimal?
+  montant        Int            @default(0)
+
+  @@index([devisId, ordre])
+}
+
+model BordereauLivraison {
+  id                String          @id @default(cuid())
+  numero            String          @unique
+  ordreReparationId String          @unique
+  ordreReparation   OrdreReparation @relation(fields: [ordreReparationId], references: [id], onDelete: Cascade)
+  dateLivraison     DateTime        @default(now())
+  service           String?
+  lignes            Json?
+  observation       String?
+  clientNom         String?
+  signatureClient   String?
+  signatureVigile   String?
+  livrePar          String?
+  statut            StatutBordereau @default(BROUILLON)
+
+  createdById String
+  createdBy   User     @relation("bordereauxLivraisonCrees", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
