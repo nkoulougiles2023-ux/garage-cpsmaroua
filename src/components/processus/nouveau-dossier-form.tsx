@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { creerDossier } from "@/lib/actions/processus";
+import { SignaturePad } from "@/components/ordres/signature-pad";
 import { cn } from "@/lib/utils";
 
 const PNEUS = ["AVG", "AVD", "ARG", "ARD"] as const;
@@ -94,6 +95,9 @@ export function NouveauDossierForm() {
     kitSecours: false, doubleCles: true, roueSecours: true,
   });
   const [elements, setElements] = useState<string[]>([]);
+  const [signatureReceptionniste, setSignatureReceptionniste] = useState<string | null>(null);
+  const [signatureChauffeur, setSignatureChauffeur] = useState<string | null>(null);
+  const [signatureResponsable, setSignatureResponsable] = useState<string | null>(null);
 
   function maj(champ: keyof typeof form, valeur: string) {
     setForm((prev) => ({ ...prev, [champ]: valeur }));
@@ -306,6 +310,27 @@ export function NouveauDossierForm() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="pb-3"><CardTitle className="text-base">6. Signatures d'entrée</CardTitle></CardHeader>
+        <CardContent className="grid gap-5 sm:grid-cols-3">
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Réceptionniste</p>
+            <SignaturePad label={signatureReceptionniste ? "Signature capturée" : "Faire signer le réceptionniste"} onSign={setSignatureReceptionniste} />
+            {signatureReceptionniste ? <img src={signatureReceptionniste} alt="Signature réceptionniste" className="h-12 max-w-[160px] object-contain" /> : null}
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Chauffeur / client</p>
+            <SignaturePad label={signatureChauffeur ? "Signature capturée" : "Faire signer le chauffeur"} onSign={setSignatureChauffeur} />
+            {signatureChauffeur ? <img src={signatureChauffeur} alt="Signature chauffeur" className="h-12 max-w-[160px] object-contain" /> : null}
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Responsable garage</p>
+            <SignaturePad label={signatureResponsable ? "Signature capturée" : "Faire signer le responsable"} onSign={setSignatureResponsable} />
+            {signatureResponsable ? <img src={signatureResponsable} alt="Signature responsable" className="h-12 max-w-[160px] object-contain" /> : null}
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-4">
         <Button variant="outline" nativeButton={false} render={<a href="/dossiers" />}>Annuler</Button>

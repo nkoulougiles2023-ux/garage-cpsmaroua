@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { SignaturePad } from "@/components/ordres/signature-pad";
 import {
   accepterDevis,
   enregistrerBonCommande,
@@ -64,6 +65,11 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
   const bordereau = dossier.bordereauLivraison;
   const etape = String(dossier.etape);
   const devisAccepte = devis?.statut === "ACCEPTE";
+  const picklists = dossier.picklists ?? [];
+  const picklistsValides = picklists.filter((pk: any) => pk.statut === "SIGNE" || pk.statut === "DELIVRE");
+  const [signatureDevis, setSignatureDevis] = useState<string | null>(devis?.signatureClient ?? null);
+  const [signatureBlClient, setSignatureBlClient] = useState<string | null>(bordereau?.signatureClient ?? null);
+  const [signatureBlVigile, setSignatureBlVigile] = useState<string | null>(bordereau?.signatureVigile ?? null);
 
   const [editionDevis, setEditionDevis] = useState(!devis);
   const [lignes, setLignes] = useState<Ligne[]>(lignesInitiales(devis));
@@ -125,7 +131,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
 
   function accepter() {
     demarrer(async () => {
-      const resultat = await accepterDevis(dossier.id);
+      const resultat = await accepterDevis(dossier.id, signatureDevis);
       if ("error" in resultat && resultat.error) { toast.error(String(resultat.error)); return; }
       toast.success("Devis accepté — bon de commande attendu.");
       rafraichir();
@@ -170,7 +176,11 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
 
   function soumettreBl() {
     demarrer(async () => {
-      const resultat = await enregistrerBordereau(dossier.id, bl);
+      const resultat = await enregistrerBordereau(dossier.id, {
+        ...bl,
+        signatureClient: signatureBlClient,
+        signatureVigile: signatureBlVigile,
+      });
       if ("error" in resultat && resultat.error) { toast.error(String(resultat.error)); return; }
       toast.success("Bordereau de livraison enregistré.");
       rafraichir();
@@ -365,18 +375,48 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
         <CardHeader className="pb-3"><CardTitle className="text-base">6. Travaux et facture finale</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Les pièces et la main-d&apos;œuvre sont enregistrées dans la vue atelier (picklists). La facture finale reprend les lignes du devis/proforma.
+            Le picklist validé est la source de vérité des pièces réellement posées : il doit être approuvé par l&apos;admin, signé par le contrôleur puis livré. La facture finale reprend ensuite ses lignes et la main-d&apos;œuvre.
           </p>
+
+          <div className="space-y-2">
+            {picklists.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                Aucun picklist pour ce dossier. Créez-le depuis l&apos;atelier, puis faites-le approuver, signer et livrer.
+              </div>
+            ) : (
+              picklists.map((pk: any) => (
+                <div key={pk.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+                  <span className="font-medium">{pk.numeroPicklist} — {pk.mecanicienNom}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">{Number(pk.montantTotal).toLocaleString("fr-FR")} FCFA</span>
+                    <Badge variant="outline">
+                      {pk.statut === "EN_ATTENTE" ? "En attente" : pk.statut === "APPROUVE_ADMIN" ? "Approuvé admin" : pk.statut === "SIGNE" ? "Signé" : "Livré"}
+                    </Badge>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {picklistsValides.length === 0 && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              La facture finale reste verrouillée jusqu&apos;à validation d&apos;un picklist (statut Signé ou Livré).
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" nativeButton={false} render={<a href={`/ordres/${dossier.id}`} />}>
               <FileText className="mr-1 h-4 w-4" /> Ouvrir la vue atelier
+            </Button>
+            <Button variant="outline" nativeButton={false} render={<a href="/picklists/nouveau" />}>
+              <FileText className="mr-1 h-4 w-4" /> Créer / voir les picklists
             </Button>
             {facture && facture.statut !== "PROFORMA" && (
               <Button variant="outline" nativeButton={false} render={<a href={`/api/pdf/processus/facture/${facture.id}`} target="_blank" rel="noreferrer" />}>
                 <Download className="mr-1 h-4 w-4" /> Facture PDF
               </Button>
             )}
-            {facture && facture.statut === "PROFORMA" && etape === "TRAVAUX" && (
+            {facture && facture.statut === "PROFORMA" && etape === "TRAVAUX" && picklistsValides.length > 0 && (
               <Button onClick={facturer} disabled={enCours}>{enCours ? "Facturation…" : "Générer la facture finale"}</Button>
             )}
           </div>

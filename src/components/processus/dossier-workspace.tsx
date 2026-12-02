@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { enregistrerExpertise } from "@/lib/actions/processus";
 import { DossierEtapes } from "./dossier-etapes";
+import { SignaturePad } from "@/components/ordres/signature-pad";
 
 const ETAPES = [
   { cle: "ENREGISTREMENT", label: "Enregistrement" },
@@ -31,6 +32,8 @@ export function DossierWorkspace({ dossier }: { dossier: any }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [editionExpertise, setEditionExpertise] = useState(!dossier.ficheExpertise);
+  const [signatureMecanicien, setSignatureMecanicien] = useState<string | null>(dossier.ficheExpertise?.signatureMecanicien ?? null);
+  const [signatureChefGarage, setSignatureChefGarage] = useState<string | null>(dossier.ficheExpertise?.signatureChefGarage ?? null);
   const etapeIndex = Math.max(0, ETAPES.findIndex((e) => e.cle === dossier.etape));
   const fiche = dossier.ficheEnregistrement;
   const expertise = dossier.ficheExpertise;
@@ -63,7 +66,11 @@ export function DossierWorkspace({ dossier }: { dossier: any }) {
       return;
     }
     demarrer(async () => {
-      const resultat = await enregistrerExpertise(dossier.id, form);
+      const resultat = await enregistrerExpertise(dossier.id, {
+        ...form,
+        signatureMecanicien,
+        signatureChefGarage,
+      });
       if ("error" in resultat && resultat.error) {
         toast.error(String(resultat.error));
         return;
@@ -245,6 +252,18 @@ export function DossierWorkspace({ dossier }: { dossier: any }) {
                       </select>
                     </div>
                     <Champ label="Mécanicien" id="mecanicienNom" value={form.mecanicienNom} onChange={(v) => maj("mecanicienNom", v)} />
+                  </div>
+                  <div className="grid gap-4 rounded-lg border bg-muted/20 p-3 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium">Signature du mécanicien</p>
+                      <SignaturePad label={signatureMecanicien ? "Signature capturée" : "Faire signer le mécanicien"} onSign={setSignatureMecanicien} />
+                      {signatureMecanicien ? <img src={signatureMecanicien} alt="Signature mécanicien" className="h-12 max-w-[180px] object-contain" /> : null}
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium">Signature du chef de garage</p>
+                      <SignaturePad label={signatureChefGarage ? "Signature capturée" : "Faire signer le chef de garage"} onSign={setSignatureChefGarage} />
+                      {signatureChefGarage ? <img src={signatureChefGarage} alt="Signature chef de garage" className="h-12 max-w-[180px] object-contain" /> : null}
+                    </div>
                   </div>
                   <div className="flex justify-end gap-2">
                     {expertise && <Button variant="ghost" onClick={() => setEditionExpertise(false)}>Annuler</Button>}

@@ -132,7 +132,11 @@ export function DevisPdf({ data }: { data: any }) {
         )}
 
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 18 }}>
-          <BlocSignature titre="BON POUR ACCORD — LE CLIENT" nom="Nom, date et signature" />
+          <BlocSignature
+            titre="BON POUR ACCORD — LE CLIENT"
+            nom={`${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "Nom, date et signature"}
+            signature={devis.signatureClient}
+          />
           <BlocSignature titre="POUR GARAGES CPS MAROUA" nom="Le Directeur" />
         </View>
       </CpsPage>

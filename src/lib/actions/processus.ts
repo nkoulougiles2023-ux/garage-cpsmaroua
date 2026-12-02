@@ -432,12 +432,15 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
   return { data: { devisId: devis.id, numero: devis.numero, montantPieces, montantMainOeuvre } };
 }
 
-export async function accepterDevis(ordreId: string) {
+export async function accepterDevis(ordreId: string, signatureClient?: string | null) {
   const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE]);
   if (!acces.ok) return { error: acces.error };
   const devis = await db.devis.findUnique({ where: { ordreReparationId: ordreId } });
   if (!devis) return { error: "Devis introuvable." };
-  await db.devis.update({ where: { id: devis.id }, data: { statut: "ACCEPTE", decisionAt: new Date() } });
+  await db.devis.update({
+    where: { id: devis.id },
+    data: { statut: "ACCEPTE", decisionAt: new Date(), signatureClient: texte(signatureClient) },
+  });
   await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.BON_COMMANDE } });
   revalidatePath(`/dossiers/${ordreId}`);
   return { data: { statut: "ACCEPTE" } };
@@ -571,22 +574,95 @@ export async function facturerDossier(ordreId: string) {
   if (!acces.ok) return { error: acces.error };
   const ordre = await db.ordreReparation.findUnique({
     where: { id: ordreId },
-    include: { vehicle: { include: { client: true } }, facture: true },
+    include: {
+      vehicle: { include: { client: true } },
+      facture: true,
+      picklists: { include: { items: { include: { piece: true } } } },
+    },
   });
   if (!ordre) return { error: "Dossier introuvable." };
   if (!ordre.facture) return { error: "Générez d'abord la proforma." };
   if (ordre.etape !== EtapeProcessus.TRAVAUX && ordre.etape !== EtapeProcessus.PROFORMA) {
     return { error: "Les travaux doivent être en cours ou terminés." };
   }
+
+  // Le picklist validé est la source de vérité des pièces réellement posées.
+  const picklistsValides = ordre.picklists.filter((pk) => pk.statut === "SIGNE" || pk.statut === "DELIVRE");
+  if (picklistsValides.length === 0) {
+    return {
+      error: "Validez d'abord le picklist : il doit être approuvé par l'admin, signé par le contrôleur et livré avant la facture finale.",
+    };
+  }
+
+  const lignes: {
+    type: string;
+    designation: string;
+    reference: string | null;
+    quantite: number;
+    prixUnitaire: number;
+    montant: number;
+    heures: number | null;
+  }[] = [];
+  for (const picklist of picklistsValides) {
+    for (const item of picklist.items) {
+      lignes.push({
+        type: "PIECE",
+        designation: item.piece.designation,
+        reference: item.piece.codeBarre,
+        quantite: item.quantite,
+        prixUnitaire: item.prixUnitaire,
+        montant: item.quantite * item.prixUnitaire,
+        heures: null,
+      });
+    }
+    if (picklist.montantMainOeuvre > 0) {
+      lignes.push({
+        type: "MAIN_OEUVRE",
+        designation: `Main d'œuvre — ${picklist.mecanicienNom} (${picklist.numeroPicklist})`,
+        reference: picklist.numeroPicklist,
+        quantite: 1,
+        prixUnitaire: picklist.montantMainOeuvre,
+        montant: picklist.montantMainOeuvre,
+        heures: null,
+      });
+    }
+  }
+  if (lignes.length === 0) return { error: "Le picklist validé ne contient aucune ligne facturable." };
+
+  const montantPieces = lignes
+    .filter((ligne) => ligne.type === "PIECE")
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const montantMainOeuvre = lignes
+    .filter((ligne) => ligne.type === "MAIN_OEUVRE")
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const totalLignes = montantPieces + montantMainOeuvre;
+  const calcul = calculerFacture({
+    formule: ordre.vehicle.client.formuleFacturation,
+    montantTotal: totalLignes,
+    tvaPourcent: ordre.facture.tvaPourcent ?? ordre.vehicle.client.tvaPourcent ?? 0,
+    retenuePourcent: ordre.facture.retenuePourcent ?? ordre.vehicle.client.retenuePourcent ?? 0,
+    libelleRetenue: ordre.facture.libelleRetenue ?? ordre.vehicle.client.libelleRetenue ?? "IR",
+  });
+
   const numero = await genererNumeroFacturePourClient(ordre.vehicle.client.id);
+  const montantPaye = ordre.facture.montantPaye ?? 0;
   await db.facture.update({
     where: { id: ordre.facture.id },
-    data: { numeroFacture: numero, statut: "EN_ATTENTE", dateEmission: new Date() },
+    data: {
+      numeroFacture: numero,
+      statut: "EN_ATTENTE",
+      dateEmission: new Date(),
+      lignes,
+      montantPieces,
+      montantMainOeuvre,
+      montantTotal: calcul.netAPayer,
+      montantRestant: Math.max(0, calcul.netAPayer - montantPaye),
+    },
   });
   await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.FACTURE } });
   revalidatePath(`/dossiers/${ordreId}`);
   revalidatePath("/factures");
-  return { data: { numero } };
+  return { data: { numero, montant: calcul.netAPayer } };
 }
 
 export async function enregistrerBordereau(ordreId: string, data: unknown) {
