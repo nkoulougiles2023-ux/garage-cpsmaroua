@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { SiteHeader } from "@/components/public/site-header";
 import { SiteFooter } from "@/components/public/site-footer";
+import { GlassDock } from "@/components/public/glass-dock";
+import { GlassSheen } from "@/components/public/glass-sheen";
 import "./public.css";
 import "./auth.css";
 
@@ -58,9 +60,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <noscript>
         <style>{`.public-root .reveal[data-shown="false"]{opacity:1!important;transform:none!important}`}</style>
       </noscript>
+      <GlassSheen />
       <SiteHeader />
       <main id="contenu">{children}</main>
       <SiteFooter />
+      <GlassDock />
     </div>
   );
 }

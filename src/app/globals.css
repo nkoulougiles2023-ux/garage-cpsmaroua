@@ -226,3 +226,14 @@ main h1 + p {
     backdrop-filter: none;
   }
 }
+
+[data-slot="dialog-content"] {
+  background: color-mix(in oklab, var(--card) 74%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.45);
+  backdrop-filter: blur(30px) saturate(1.45);
+  border: 1px solid color-mix(in oklab, white 48%, transparent);
+  border-radius: 1.35rem;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 60%, transparent),
+    0 34px 90px -42px oklch(0.15 0.03 150 / 0.6);
+}
