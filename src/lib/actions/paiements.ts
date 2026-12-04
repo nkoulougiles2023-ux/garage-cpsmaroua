@@ -7,7 +7,7 @@ import {
   TypePaiement,
 } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { CAISSE, PERSONNEL, exigerRole } from "./guard";
+import { CAISSE, exigerPage, exigerRole } from "./guard";
 import { synchroniserFacture } from "@/lib/facturation";
 
 const TYPES: TypePaiement[] = ["ACOMPTE", "PICKLIST", "SOLDE_FINAL"];
@@ -29,7 +29,7 @@ export async function createPaiement(data: {
   factureId?: string;
   referencePaiement?: string;
 }) {
-  const acces = await exigerRole(CAISSE);
+  const acces = await exigerRole(CAISSE, "paiement.creer");
   if (!acces.ok) return { error: acces.error };
 
   const montant = Number(data.montant);
@@ -126,7 +126,7 @@ export async function createPaiement(data: {
 }
 
 export async function getPaiements(ordreReparationId?: string) {
-  const acces = await exigerRole(PERSONNEL);
+  const acces = await exigerPage("/paiements");
   if (!acces.ok) return [];
 
   return db.paiement.findMany({

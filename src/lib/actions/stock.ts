@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { exigerRole } from "./guard";
+import { exigerPage, exigerRole } from "./guard";
 
 /**
  * Entrée de stock : créée en attente de validation par le contrôleur.
@@ -13,7 +13,7 @@ export async function createStockEntry(data: {
   quantite: number;
   motif?: string;
 }) {
-  const acces = await exigerRole(["ADMIN", "MAGASINIER"]);
+  const acces = await exigerRole(["ADMIN", "MAGASINIER"], "stock.entree");
   if (!acces.ok) return { error: acces.error };
 
   const quantite = Number(data.quantite);
@@ -50,7 +50,7 @@ export async function createStockEntry(data: {
  * transaction. Deux validations simultanées ne peuvent pas créditer deux fois.
  */
 export async function validateStockEntry(mouvementId: string) {
-  const acces = await exigerRole(["CONTROLEUR", "ADMIN"]);
+  const acces = await exigerRole(["CONTROLEUR", "ADMIN"], "stock.valider");
   if (!acces.ok) return { error: acces.error };
 
   try {
@@ -91,7 +91,7 @@ export async function validateStockEntry(mouvementId: string) {
 }
 
 export async function rejectStockEntry(mouvementId: string) {
-  const acces = await exigerRole(["CONTROLEUR", "ADMIN"]);
+  const acces = await exigerRole(["CONTROLEUR", "ADMIN"], "stock.valider");
   if (!acces.ok) return { error: acces.error };
 
   const verrou = await db.mouvementStock.updateMany({
@@ -111,7 +111,7 @@ export async function rejectStockEntry(mouvementId: string) {
 }
 
 export async function getMouvementsStock(type?: "ENTREE" | "SORTIE") {
-  const acces = await exigerRole(["ADMIN", "MAGASINIER", "CONTROLEUR"]);
+  const acces = await exigerPage("/magasin/mouvements");
   if (!acces.ok) return [];
 
   return db.mouvementStock.findMany({

@@ -2,11 +2,11 @@
 
 import { db } from "@/lib/db";
 import { StatutOR, StatutPicklist } from "@prisma/client";
-import { exigerRole } from "./guard";
+import { exigerPage } from "./guard";
 
 export async function getReportStats() {
   // Données financières : réservées à l'administration et au chef d'atelier.
-  const acces = await exigerRole(["ADMIN", "CONTROLEUR"]);
+  const acces = await exigerPage("/rapports");
   if (!acces.ok) {
     return {
       totalVehicules: 0,

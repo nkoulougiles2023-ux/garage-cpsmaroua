@@ -1,9 +1,6 @@
 import { requireRole } from "@/lib/auth-utils";
 import { getUsers } from "@/lib/actions/users";
-import {
-  getPermissionDefinitions,
-  getUserPermissions,
-} from "@/lib/actions/permissions";
+import { getUserPermissions } from "@/lib/actions/permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Users } from "lucide-react";
@@ -40,11 +37,10 @@ export default async function UtilisateursPage() {
   const usersWithPerms = await Promise.all(
     users.map(async (user) => {
       if (!rolesWithPermissions.includes(user.role)) {
-        return { ...user, permissionDefs: {}, currentPermissions: {} };
+        return { ...user, currentPermissions: { pages: {}, actions: {} } };
       }
-      const permissionDefs = await getPermissionDefinitions(user.role);
       const currentPermissions = await getUserPermissions(user.id, user.role);
-      return { ...user, permissionDefs, currentPermissions };
+      return { ...user, currentPermissions };
     })
   );
 
@@ -88,7 +84,6 @@ export default async function UtilisateursPage() {
                       userId={user.id}
                       userName={`${user.prenom} ${user.nom}`}
                       role={user.role}
-                      permissionDefs={user.permissionDefs}
                       currentPermissions={user.currentPermissions}
                     />
                   )}

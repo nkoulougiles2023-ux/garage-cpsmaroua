@@ -28,7 +28,8 @@ const ETAPES = [
 
 const selectClass = "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 
-export function DossierWorkspace({ dossier }: { dossier: any }) {
+export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?: Record<string, boolean> }) {
+  const peut = (cle: string) => actions?.[cle] !== false;
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [editionExpertise, setEditionExpertise] = useState(!dossier.ficheExpertise);
@@ -267,16 +268,19 @@ export function DossierWorkspace({ dossier }: { dossier: any }) {
                   </div>
                   <div className="flex justify-end gap-2">
                     {expertise && <Button variant="ghost" onClick={() => setEditionExpertise(false)}>Annuler</Button>}
-                    <Button onClick={soumettreExpertise} disabled={enCours}>
-                      {enCours ? "Enregistrement…" : "Valider l'expertise et passer au devis"}
-                    </Button>
-                  </div>
+                    {peut("dossier.expertise") ? (
+                      <Button onClick={soumettreExpertise} disabled={enCours}>
+                        {enCours ? "Enregistrement…" : "Valider l'expertise et passer au devis"}
+                      </Button>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Action non autorisée pour votre compte.</p>
+                    )}                  </div>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <DossierEtapes dossier={dossier} />
+          <DossierEtapes dossier={dossier} actions={actions} />
         </div>
 
         {/* Colonne documents */}

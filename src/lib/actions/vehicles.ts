@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { vehicleSchema } from "@/lib/validators/vehicle";
 import { revalidatePath } from "next/cache";
-import { PERSONNEL, exigerRole } from "./guard";
+import { exigerPage, exigerRole } from "./guard";
 
 export async function createVehicle(data: unknown) {
   const acces = await exigerRole(["ADMIN", "RECEPTIONNISTE", "CONTROLEUR"]);
@@ -30,7 +30,7 @@ export async function createVehicle(data: unknown) {
 }
 
 export async function getVehicles(search?: string) {
-  const acces = await exigerRole(PERSONNEL);
+  const acces = await exigerPage("/vehicules");
   if (!acces.ok) return [];
 
   return db.vehicle.findMany({
@@ -48,7 +48,7 @@ export async function getVehicles(search?: string) {
 }
 
 export async function getVehiclesByClient(clientId: string) {
-  const acces = await exigerRole(PERSONNEL);
+  const acces = await exigerPage("/vehicules");
   if (!acces.ok) return [];
 
   return db.vehicle.findMany({

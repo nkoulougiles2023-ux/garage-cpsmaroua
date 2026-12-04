@@ -56,7 +56,8 @@ function lignesInitiales(devis: any): Ligne[] {
   return [ligneVide()];
 }
 
-export function DossierEtapes({ dossier }: { dossier: any }) {
+export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Record<string, boolean> }) {
+  const peut = (cle: string) => actions?.[cle] !== false;
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const devis = dossier.devis;
@@ -317,7 +318,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
                 </Button>
                 <div className="flex items-center gap-5 text-sm">
                   <span>Total HT : <strong>{totalHT.toLocaleString("fr-FR")} FCFA</strong></span>
-                  <Button onClick={soumettreDevis} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le devis"}</Button>
+                  {peut("dossier.devis") && <Button onClick={soumettreDevis} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le devis"}</Button>}
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -330,7 +331,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
           )}
           {devis && !devisAccepte && !editionDevis && (
             <div className="mt-4 flex justify-end">
-              <Button onClick={accepter} disabled={enCours}>Marquer le devis comme accepté</Button>
+              {peut("dossier.devis.accepter") && <Button onClick={accepter} disabled={enCours}>Marquer le devis comme accepté</Button>}
             </div>
           )}
         </CardContent>
@@ -388,7 +389,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
               <Info label="Fournisseur / magasin" valeur={[bon.codeFournisseur, bon.codeMagasin].filter(Boolean).join(" · ") || "—"} />
               <div className="flex flex-wrap items-center gap-3">
                 <Badge variant="outline" className="w-fit border-emerald-300 text-emerald-700">Reçu</Badge>
-                <Button variant="outline" size="sm" onClick={() => setEditionBon(true)}>Modifier le BC</Button>
+                {peut("dossier.bc") && <Button variant="outline" size="sm" onClick={() => setEditionBon(true)}>Modifier le BC</Button>}
                 {bon.fichierNom ? (
                   <a className="text-xs font-medium text-primary underline-offset-2 hover:underline" href={`/api/bons-commande/${bon.id}/fichier`} target="_blank" rel="noreferrer">
                     Scan joint : {bon.fichierNom}
@@ -449,7 +450,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
               </div>
 
               <div className="flex justify-end">
-                <Button onClick={soumettreBon} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le bon de commande"}</Button>
+                {peut("dossier.bc") && <Button onClick={soumettreBon} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le bon de commande"}</Button>}
               </div>
             </div>
           )}
@@ -475,13 +476,13 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
                 <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/api/pdf/processus/proforma/${facture.id}`} target="_blank" rel="noreferrer" />}>
                   <Download className="mr-1 h-4 w-4" /> Proforma PDF
                 </Button>
-                {facture.statut === "PROFORMA" && <Button size="sm" onClick={valider} disabled={enCours}>Valider la proforma et démarrer les travaux</Button>}
+                {peut("dossier.proforma.valider") && facture.statut === "PROFORMA" && <Button size="sm" onClick={valider} disabled={enCours}>Valider la proforma et démarrer les travaux</Button>}
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">Générez la proforma officielle depuis le devis accepté et le bon de commande.</p>
-              <Button onClick={generer} disabled={enCours}>{enCours ? "Génération…" : "Générer la proforma"}</Button>
+              {peut("dossier.proforma.generer") && <Button onClick={generer} disabled={enCours}>{enCours ? "Génération…" : "Générer la proforma"}</Button>}
             </div>
           )}
         </CardContent>
@@ -533,7 +534,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
                 <Download className="mr-1 h-4 w-4" /> Facture PDF
               </Button>
             )}
-            {facture && facture.statut === "PROFORMA" && etape === "TRAVAUX" && picklistsValides.length > 0 && (
+            {facture && facture.statut === "PROFORMA" && etape === "TRAVAUX" && picklistsValides.length > 0 && peut("dossier.facture") && (
               <Button onClick={facturer} disabled={enCours}>{enCours ? "Facturation…" : "Générer la facture finale"}</Button>
             )}
           </div>
@@ -573,7 +574,7 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
                 <Textarea id="blObservation" rows={2} value={bl.observation} onChange={(e) => setBl((p) => ({ ...p, observation: e.target.value }))} />
               </div>
               <div className="flex justify-end">
-                <Button onClick={soumettreBl} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer et marquer livré"}</Button>
+                {peut("dossier.bordereau") && <Button onClick={soumettreBl} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer et marquer livré"}</Button>}
               </div>
             </div>
           )}

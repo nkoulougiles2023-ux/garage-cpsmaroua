@@ -20,6 +20,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { PermissionsEffectives } from "@/lib/permissions";
 
 type NavItem = {
   label: string;
@@ -27,12 +28,35 @@ type NavItem = {
   icon: React.ElementType;
 };
 
+const extraNav: NavItem[] = [
+  { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
+  { label: "Picklists", href: "/picklists", icon: FileText },
+  { label: "Véhicules", href: "/vehicules", icon: Car },
+  { label: "Factures", href: "/factures", icon: FileText },
+  { label: "Paiements", href: "/paiements", icon: CreditCard },
+  { label: "Recouvrement", href: "/creances", icon: HandCoins },
+  { label: "Modèles de facturation", href: "/facturation-modeles", icon: ReceiptText },
+  { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
+  { label: "Rapports", href: "/rapports", icon: BarChart3 },
+  { label: "Panneau de contrôle", href: "/controleur", icon: Gauge },
+  { label: "Tableau de bord réception", href: "/reception/dashboard", icon: LayoutDashboard },
+  { label: "Nouvelle réception", href: "/reception/nouveau", icon: Car },
+  { label: "Tableau de bord magasin", href: "/magasin/dashboard", icon: LayoutDashboard },
+  { label: "Inventaire", href: "/magasin", icon: Package },
+  { label: "Entrée de stock", href: "/magasin/entree", icon: Package },
+  { label: "Mouvements de stock", href: "/magasin/mouvements", icon: BarChart3 },
+  { label: "Alertes stock", href: "/magasin/alertes", icon: Package },
+  { label: "Commandes boutique", href: "/commandes-boutique", icon: ShoppingCart },
+];
+
 const navByRole: Record<string, NavItem[]> = {
   ADMIN: [
     { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Véhicules", href: "/vehicules", icon: Car },
     { label: "Magasin", href: "/magasin", icon: Package },
+    { label: "Picklists", href: "/picklists", icon: FileText },
     { label: "Boutique en ligne", href: "/commandes-boutique", icon: ShoppingCart },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
     { label: "Modèles de facturation", href: "/facturation-modeles", icon: ReceiptText },
@@ -45,6 +69,7 @@ const navByRole: Record<string, NavItem[]> = {
   ],
   CONTROLEUR: [
     { label: "Panneau de commandes", href: "/controleur", icon: Gauge },
+    { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
@@ -56,12 +81,14 @@ const navByRole: Record<string, NavItem[]> = {
   RECEPTIONNISTE: [
     { label: "Tableau de bord", href: "/reception/dashboard", icon: LayoutDashboard },
     { label: "Nouvelle réception", href: "/reception/nouveau", icon: Car },
+    { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
   ],
   MAGASINIER: [
     { label: "Tableau de bord", href: "/magasin/dashboard", icon: LayoutDashboard },
+    { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Inventaire", href: "/magasin", icon: Package },
     { label: "Entrée de stock", href: "/magasin/entree", icon: Package },
     { label: "Picklists à livrer", href: "/picklists", icon: FileText },
@@ -80,19 +107,30 @@ export function Sidebar({
   permissions,
 }: {
   role: string;
-  permissions?: Record<string, boolean>;
+  permissions?: PermissionsEffectives;
 }) {
   const pathname = usePathname();
-  const allItems = [
-    ...(navByRole[role] ?? []),
+  const base = navByRole[role] ?? [];
+  const baseAutorisee = permissions
+    ? base.filter((item) => permissions.pages[item.href] !== false)
+    : base;
+
+  // Un administrateur garde sa navigation de référence ; les employés voient
+  // en plus les pages que l’administrateur leur a explicitement accordées.
+  const extras =
+    permissions && role !== "ADMIN" && role !== "CLIENT"
+      ? extraNav.filter(
+          (item) =>
+            permissions.pages[item.href] === true &&
+            !baseAutorisee.some((baseItem) => baseItem.href === item.href)
+        )
+      : [];
+
+  const items = [
+    ...baseAutorisee,
+    ...extras,
     { label: "Mon compte", href: "/mon-compte", icon: UserCircle },
   ];
-
-  // Admin and Client always see all their items. Other roles are filtered by permissions.
-  const items =
-    role === "ADMIN" || role === "CLIENT" || !permissions
-      ? allItems
-      : allItems.filter((item) => permissions[item.href] !== false);
 
   return (
     <aside className="app-sidebar hidden md:flex md:w-64 md:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">

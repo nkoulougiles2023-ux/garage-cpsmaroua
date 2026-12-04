@@ -6,7 +6,7 @@ import { Prisma, StatutPicklist, StatutPaiementPicklist } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { synchroniserFacture } from "@/lib/facturation";
 import { createNotificationForAllStaff, createNotificationForRole } from "./notifications";
-import { PERSONNEL, exigerRole, signatureValide } from "./guard";
+import { PERSONNEL, exigerPage, exigerRole, signatureValide } from "./guard";
 
 /**
  * Création d'une picklist : les prix unitaires sont relus au magasin (le client
@@ -25,7 +25,7 @@ export async function createPicklist(data: {
     heuresMainOeuvre?: number;
   }[];
 }) {
-  const acces = await exigerRole(["CONTROLEUR", "ADMIN"]);
+  const acces = await exigerRole(["CONTROLEUR", "ADMIN"], "picklist.creer");
   if (!acces.ok) return { error: acces.error };
 
   const tauxHoraire = Number(data.tauxHoraire);
@@ -154,7 +154,7 @@ export async function createPicklist(data: {
 }
 
 export async function approvePicklist(picklistId: string, signature: string) {
-  const acces = await exigerRole(["ADMIN"]);
+  const acces = await exigerRole(["ADMIN"], "picklist.approuver");
   if (!acces.ok) return { error: acces.error };
   if (!signatureValide(signature)) return { error: "Signature de l'admin requise" };
 
@@ -183,7 +183,7 @@ export async function approvePicklist(picklistId: string, signature: string) {
 }
 
 export async function signPicklist(picklistId: string, signature: string) {
-  const acces = await exigerRole(["CONTROLEUR", "ADMIN"]);
+  const acces = await exigerRole(["CONTROLEUR", "ADMIN"], "picklist.signer");
   if (!acces.ok) return { error: acces.error };
   if (!signatureValide(signature)) return { error: "Signature du contrôleur requise" };
 
@@ -216,7 +216,7 @@ export async function signPicklist(picklistId: string, signature: string) {
  * stock est contrôlée pièce par pièce (stock suffisant) et tout est transactionnel.
  */
 export async function deliverPicklist(picklistId: string) {
-  const acces = await exigerRole(["ADMIN", "MAGASINIER"]);
+  const acces = await exigerRole(["ADMIN", "MAGASINIER"], "picklist.livrer");
   if (!acces.ok) return { error: acces.error };
 
   const picklist = await db.picklist.findUnique({
@@ -280,7 +280,7 @@ export async function deliverPicklist(picklistId: string) {
 }
 
 export async function getPicklists(statut?: StatutPicklist) {
-  const acces = await exigerRole(PERSONNEL);
+  const acces = await exigerPage("/picklists");
   if (!acces.ok) return [];
 
   return db.picklist.findMany({

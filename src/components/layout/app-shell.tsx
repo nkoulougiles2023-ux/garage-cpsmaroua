@@ -5,6 +5,7 @@ import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { ChatPanel } from "./chat-panel";
 import { cn } from "@/lib/utils";
+import type { PermissionsEffectives } from "@/lib/permissions";
 
 export function AppShell({
   children,
@@ -17,7 +18,7 @@ export function AppShell({
   children: React.ReactNode;
   userName: string;
   role: string;
-  permissions?: Record<string, boolean>;
+  permissions?: PermissionsEffectives;
   notificationCount: number;
   userId: string;
 }) {

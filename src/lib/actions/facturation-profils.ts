@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { ModeleFacture, Role, TypeClientFacturation } from "@prisma/client";
-import { exigerRole } from "./guard";
+import { exigerPage, exigerRole } from "./guard";
 
 const GESTION: Role[] = [Role.ADMIN, Role.CONTROLEUR];
 const TYPES_CLIENT: TypeClientFacturation[] = ["PARTICULIER", "ENTREPRISE", "ONG", "ADMINISTRATION"];
@@ -13,7 +13,7 @@ const RETENUES_POSSIBLES = [0, 2.2, 5.5];
 const FORMULES = ["STANDARD", "IR_NET", "TTC_AIR", "TVA_IR", "TVA_AIR_NET", "HT_SERVICES"];
 
 export async function getClientsFacturation() {
-  const acces = await exigerRole(GESTION);
+  const acces = await exigerPage("/facturation-modeles");
   if (!acces.ok) return [];
 
   return db.client.findMany({

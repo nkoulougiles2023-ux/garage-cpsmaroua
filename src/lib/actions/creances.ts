@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { Role, StatutCreance } from "@prisma/client";
-import { exigerRole } from "./guard";
+import { exigerPage, exigerRole } from "./guard";
 
 const RECOUVREMENT: Role[] = [Role.ADMIN, Role.CONTROLEUR];
 const MAX_ECHEANCES = 6;
@@ -30,7 +30,7 @@ export async function autoriserSortieAvecSolde(
     echeances: { dateEcheance: string; montant: number }[];
   }
 ) {
-  const acces = await exigerRole(RECOUVREMENT);
+  const acces = await exigerRole(RECOUVREMENT, "recouvrement.gerer");
   if (!acces.ok) return { error: acces.error };
 
   const facture = await db.facture.findUnique({
@@ -106,7 +106,7 @@ export type CreanceAvecDetail = Awaited<ReturnType<typeof getCreances>>[number];
 
 /** Situation complète des créances (recouvrement) avec échéancier et relances. */
 export async function getCreances() {
-  const acces = await exigerRole(RECOUVREMENT);
+  const acces = await exigerPage("/creances");
   if (!acces.ok) return [];
 
   const creances = await db.creance.findMany({
@@ -192,7 +192,7 @@ export async function getCreancesClient(clientId: string) {
 
 /** Enregistre une relance de recouvrement (téléphone, courrier…). */
 export async function relancerCreance(creanceId: string) {
-  const acces = await exigerRole(RECOUVREMENT);
+  const acces = await exigerRole(RECOUVREMENT, "recouvrement.gerer");
   if (!acces.ok) return { error: acces.error };
 
   const creance = await db.creance.findUnique({
@@ -214,7 +214,7 @@ export async function relancerCreance(creanceId: string) {
 
 /** Petite aide pour la page Factures : la créance éventuelle d'une facture. */
 export async function getCreanceDeFacture(factureId: string) {
-  const acces = await exigerRole(RECOUVREMENT);
+  const acces = await exigerRole(RECOUVREMENT, "recouvrement.gerer");
   if (!acces.ok) return null;
   return db.creance.findUnique({
     where: { factureId },

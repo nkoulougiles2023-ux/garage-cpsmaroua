@@ -7,6 +7,12 @@ const { auth } = NextAuth(authConfig);
 export default auth((req) => {
   const { pathname } = req.nextUrl;
 
+  const requeteAvecChemin = () => {
+    const headers = new Headers(req.headers);
+    headers.set("x-pathname", pathname);
+    return NextResponse.next({ request: { headers } });
+  };
+
   // Site public : accueil, boutique, commandes en ligne, connexion, webhooks.
   const routesPubliquesExactes = ["/"];
   const prefixesPublics = [
@@ -24,14 +30,14 @@ export default auth((req) => {
     prefixesPublics.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   if (estPublic) {
-    return NextResponse.next();
+    return requeteAvecChemin();
   }
 
   if (!req.auth) {
     return NextResponse.redirect(new URL("/connexion", req.url));
   }
 
-  return NextResponse.next();
+  return requeteAvecChemin();
 });
 
 export const config = {

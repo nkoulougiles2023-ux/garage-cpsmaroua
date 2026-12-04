@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { CAISSE, PERSONNEL, exigerRole } from "./guard";
+import { CAISSE, exigerPage, exigerRole } from "./guard";
 import { assurerFacture, creerFactureProforma } from "@/lib/facturation";
 
 /**
@@ -39,7 +39,7 @@ export async function createFacture(ordreReparationId: string) {
 }
 
 export async function getFactures() {
-  const acces = await exigerRole(PERSONNEL);
+  const acces = await exigerPage("/factures");
   if (!acces.ok) return [];
 
   return db.facture.findMany({

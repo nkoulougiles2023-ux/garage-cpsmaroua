@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { exigerRole } from "./guard";
+import { exigerPage, exigerRole } from "./guard";
 import {
   generateNumeroBordereau,
   generateNumeroDevis,
@@ -43,7 +43,7 @@ function typeVehiculeDepuis(valeur: unknown): TypeVehicule {
 
 /** Crée le dossier complet : client, véhicule, OR et fiche d'enregistrement. */
 export async function creerDossier(data: unknown) {
-  const acces = await exigerRole(ROLES_RECEPTION);
+  const acces = await exigerRole(ROLES_RECEPTION, "dossier.creer");
   if (!acces.ok) return { error: acces.error };
 
   const d = (data ?? {}) as Record<string, unknown>;
@@ -182,7 +182,7 @@ export async function creerDossier(data: unknown) {
 
 /** Enregistre / met à jour le rapport d'expertise et avance le dossier au devis. */
 export async function enregistrerExpertise(ordreId: string, data: unknown) {
-  const acces = await exigerRole(ROLES_ATELIER);
+  const acces = await exigerRole(ROLES_ATELIER, "dossier.expertise");
   if (!acces.ok) return { error: acces.error };
 
   const d = (data ?? {}) as Record<string, unknown>;
@@ -243,7 +243,7 @@ export async function enregistrerExpertise(ordreId: string, data: unknown) {
 
 /** Charge un dossier complet pour l'espace de travail. */
 export async function getDossierById(ordreId: string) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE, Role.MAGASINIER]);
+  const acces = await exigerPage("/dossiers");
   if (!acces.ok) return null;
 
   const ordre = await db.ordreReparation.findUnique({
@@ -293,7 +293,7 @@ export async function getDossierById(ordreId: string) {
 
 /** Liste des dossiers avec leur avancement. */
 export async function getDossiers() {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE, Role.MAGASINIER]);
+  const acces = await exigerPage("/dossiers");
   if (!acces.ok) return [];
 
   return db.ordreReparation.findMany({
@@ -336,7 +336,7 @@ function nombre(valeur: unknown, defaut = 0): number {
 }
 
 export async function enregistrerDevis(ordreId: string, data: unknown) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.devis");
   if (!acces.ok) return { error: acces.error };
   const d = (data ?? {}) as Record<string, unknown>;
   const lignesBrutes = Array.isArray(d.lignes) ? (d.lignes as LigneEntree[]) : [];
@@ -436,7 +436,7 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
 }
 
 export async function accepterDevis(ordreId: string, signatureClient?: string | null) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE]);
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE], "dossier.devis.accepter");
   if (!acces.ok) return { error: acces.error };
   const devis = await db.devis.findUnique({ where: { ordreReparationId: ordreId } });
   if (!devis) return { error: "Devis introuvable." };
@@ -450,7 +450,7 @@ export async function accepterDevis(ordreId: string, signatureClient?: string | 
 }
 
 export async function enregistrerBonCommande(ordreId: string, data: unknown) {
-  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.CONTROLEUR]);
+  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.CONTROLEUR], "dossier.bc");
   if (!acces.ok) return { error: acces.error };
   const d = (data ?? {}) as Record<string, unknown>;
   const ordre = await db.ordreReparation.findUnique({
@@ -532,7 +532,7 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
 }
 
 export async function genererProforma(ordreId: string) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.proforma.generer");
   if (!acces.ok) return { error: acces.error };
   const ordre = await db.ordreReparation.findUnique({
     where: { id: ordreId },
@@ -597,7 +597,7 @@ export async function genererProforma(ordreId: string) {
 }
 
 export async function validerProforma(ordreId: string) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.proforma.valider");
   if (!acces.ok) return { error: acces.error };
   const facture = await db.facture.findUnique({ where: { ordreReparationId: ordreId } });
   if (!facture || facture.statut !== "PROFORMA") return { error: "Proforma introuvable ou déjà validée." };
@@ -610,7 +610,7 @@ export async function validerProforma(ordreId: string) {
 }
 
 export async function facturerDossier(ordreId: string) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR]);
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.facture");
   if (!acces.ok) return { error: acces.error };
   const ordre = await db.ordreReparation.findUnique({
     where: { id: ordreId },
@@ -706,7 +706,7 @@ export async function facturerDossier(ordreId: string) {
 }
 
 export async function enregistrerBordereau(ordreId: string, data: unknown) {
-  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.MAGASINIER]);
+  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.MAGASINIER], "dossier.bordereau");
   if (!acces.ok) return { error: acces.error };
   const d = (data ?? {}) as Record<string, unknown>;
   const ordre = await db.ordreReparation.findUnique({

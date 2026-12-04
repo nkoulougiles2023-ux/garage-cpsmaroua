@@ -1,10 +1,12 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { AppShell } from "@/components/layout/app-shell";
 import { Toaster } from "@/components/ui/sonner";
-import { getUserPermissions } from "@/lib/actions/permissions";
 import { getUnreadCount } from "@/lib/actions/notifications";
+import { chargerPermissionsUtilisateur } from "@/lib/permissions-server";
+import { pageAutorisee, permissionsEffectives } from "@/lib/permissions";
 
 export default async function AppLayout({
   children,
@@ -28,13 +30,23 @@ export default async function AppLayout({
     redirect("/connexion?compte=indisponible");
   }
   const roleCourant = compte.role as string;
+  const pathname = (await headers()).get("x-pathname") ?? "";
 
-  const [permissions, notificationCount] = await Promise.all([
-    roleCourant !== "ADMIN" && roleCourant !== "CLIENT"
-      ? getUserPermissions(userId, roleCourant)
-      : Promise.resolve(undefined),
-    getUnreadCount(),
-  ]);
+  const permissions =
+    roleCourant === "ADMIN"
+      ? permissionsEffectives("ADMIN", {})
+      : (await chargerPermissionsUtilisateur(userId, roleCourant))?.permissions;
+
+  if (!permissions) {
+    redirect("/connexion?compte=indisponible");
+  }
+
+  // Garde centrale : une URL non autorisée est bloquée même si elle est saisie à la main.
+  if (pathname && !pageAutorisee(roleCourant, permissions, pathname)) {
+    redirect("/non-autorise");
+  }
+
+  const notificationCount = await getUnreadCount();
 
   return (
     <>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth-utils";
 import { getDossiers } from "@/lib/actions/processus";
+import { chargerPermissionsUtilisateur } from "@/lib/permissions-server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,11 @@ const ETAPES: { cle: EtapeProcessus; label: string }[] = [
 ];
 
 export default async function DossiersPage() {
-  await requireRole(["ADMIN", "CONTROLEUR", "RECEPTIONNISTE", "MAGASINIER"]);
+  const session = await requireRole(["ADMIN", "CONTROLEUR", "RECEPTIONNISTE", "MAGASINIER"]);
+  const userId = (session.user as any).id as string;
+  const role = (session.user as any).role as string;
+  const acces = await chargerPermissionsUtilisateur(userId, role);
+  const peutCreer = acces?.permissions.actions["dossier.creer"] === true;
   const dossiers = await getDossiers();
 
   return (
@@ -33,10 +38,12 @@ export default async function DossiersPage() {
             Enregistrement → expertise → devis → bon de commande → proforma → travaux → facture → livraison.
           </p>
         </div>
-        <Button nativeButton={false} render={<Link href="/dossiers/nouveau" />}>
-          <Plus className="mr-1 h-4 w-4" />
-          Nouveau dossier
-        </Button>
+        {peutCreer && (
+          <Button nativeButton={false} render={<Link href="/dossiers/nouveau" />}>
+            <Plus className="mr-1 h-4 w-4" />
+            Nouveau dossier
+          </Button>
+        )}
       </div>
 
       {dossiers.length === 0 ? (
@@ -47,9 +54,11 @@ export default async function DossiersPage() {
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               Créez le premier dossier : la fiche d&apos;enregistrement est générée automatiquement.
             </p>
-            <Button className="mt-5" nativeButton={false} render={<Link href="/dossiers/nouveau" />}>
-              Nouveau dossier
-            </Button>
+            {peutCreer && (
+              <Button className="mt-5" nativeButton={false} render={<Link href="/dossiers/nouveau" />}>
+                Nouveau dossier
+              </Button>
+            )}
           </CardContent>
         </Card>
       ) : (

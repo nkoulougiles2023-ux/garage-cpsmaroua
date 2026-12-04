@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { Role, StatutBonCommande } from "@prisma/client";
-import { exigerRole } from "./guard";
+import { exigerPage, exigerRole } from "./guard";
 
 const GESTION: Role[] = [Role.ADMIN, Role.RECEPTIONNISTE, Role.CONTROLEUR];
 const TAILLE_MAX = 6 * 1024 * 1024; // 6 Mo
@@ -12,7 +12,7 @@ const TYPES_ACCEPTES = ["application/pdf", "image/jpeg", "image/png", "image/web
 export type BonCommandeAvecRelations = Awaited<ReturnType<typeof getBonsCommande>>[number];
 
 export async function getBonsCommande() {
-  const acces = await exigerRole(GESTION);
+  const acces = await exigerPage("/bons-commande");
   if (!acces.ok) return [];
 
   return db.bonCommande.findMany({
@@ -26,7 +26,7 @@ export async function getBonsCommande() {
 }
 
 export async function getOrdresPourBonClient(clientId: string) {
-  const acces = await exigerRole(GESTION);
+  const acces = await exigerPage("/bons-commande");
   if (!acces.ok) return [];
   if (!clientId) return [];
 
@@ -43,7 +43,7 @@ export async function getOrdresPourBonClient(clientId: string) {
  * Le fichier (PDF ou photo) est stocké en base et servi par une route protégée.
  */
 export async function createBonCommande(donnees: FormData) {
-  const acces = await exigerRole(GESTION);
+  const acces = await exigerRole(GESTION, "boncommande.creer");
   if (!acces.ok) return { error: acces.error };
 
   const numero = String(donnees.get("numero") ?? "").trim();
