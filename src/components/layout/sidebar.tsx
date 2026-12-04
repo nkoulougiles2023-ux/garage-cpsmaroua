@@ -133,6 +133,9 @@ export function Sidebar({
     ...extras,
     { label: "Mon compte", href: "/mon-compte", icon: UserCircle },
   ];
+  const activeHref = items
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <aside className="app-sidebar hidden md:flex md:w-64 md:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
@@ -152,7 +155,7 @@ export function Sidebar({
       </div>
       <nav className="flex-1 px-3 py-4 space-y-1">
         {items.map((item) => {
-          const isActive = pathname.startsWith(item.href);
+          const isActive = item.href === activeHref;
           return (
             <Link
               key={item.href}
