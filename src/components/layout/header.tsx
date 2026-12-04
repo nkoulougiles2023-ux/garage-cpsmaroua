@@ -11,7 +11,7 @@ import { NotificationBell } from "./notification-bell";
 const TITRES: [string, string][] = [
   ["/facturation-modeles", "Modèles de facturation"],
   ["/commandes-boutique", "Boutique en ligne"],
-  ["/dossiers/nouveau", "Nouveau dossier"],
+  ["/dossiers/nouveau", "Fiche de renseignement"],
   ["/dossiers", "Dossiers processus"],
   ["/reception/nouveau", "Nouvelle réception"],
   ["/reception/dashboard", "Tableau de bord réception"],
@@ -106,7 +106,7 @@ export function Header({
               nativeButton={false}
               size="sm"
               className="mr-1 hidden sm:inline-flex"
-              render={<Link href="/reception/nouveau" />}
+              render={<Link href="/dossiers/nouveau" />}
             >
               <Plus className="mr-1 h-4 w-4" />
               Réception

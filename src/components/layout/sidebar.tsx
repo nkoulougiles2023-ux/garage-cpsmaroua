@@ -40,7 +40,8 @@ const extraNav: NavItem[] = [
   { label: "Rapports", href: "/rapports", icon: BarChart3 },
   { label: "Panneau de contrôle", href: "/controleur", icon: Gauge },
   { label: "Tableau de bord réception", href: "/reception/dashboard", icon: LayoutDashboard },
-  { label: "Nouvelle réception", href: "/reception/nouveau", icon: Car },
+  { label: "Fiche de renseignement", href: "/dossiers/nouveau", icon: Car },
+  { label: "Tableau de bord réception", href: "/reception/dashboard", icon: LayoutDashboard },
   { label: "Tableau de bord magasin", href: "/magasin/dashboard", icon: LayoutDashboard },
   { label: "Inventaire", href: "/magasin", icon: Package },
   { label: "Entrée de stock", href: "/magasin/entree", icon: Package },
@@ -52,6 +53,7 @@ const extraNav: NavItem[] = [
 const navByRole: Record<string, NavItem[]> = {
   ADMIN: [
     { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Fiche de renseignement", href: "/dossiers/nouveau", icon: Car },
     { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Véhicules", href: "/vehicules", icon: Car },
@@ -80,7 +82,7 @@ const navByRole: Record<string, NavItem[]> = {
   ],
   RECEPTIONNISTE: [
     { label: "Tableau de bord", href: "/reception/dashboard", icon: LayoutDashboard },
-    { label: "Nouvelle réception", href: "/reception/nouveau", icon: Car },
+    { label: "Fiche de renseignement", href: "/dossiers/nouveau", icon: Car },
     { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
