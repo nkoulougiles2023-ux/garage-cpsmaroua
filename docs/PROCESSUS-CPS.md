@@ -152,9 +152,9 @@ Titre : **RAPPORT D'EXPERTISE TECHNIQUE DU VÉHICULE**
 - Mécanicien (nom + signature), Chef de garage (signature/cachet)
 - Champs ajoutés : diagnostic par section (tôlerie, soudure, électricité, poids lourds, poids légers), pièces à remplacer proposées, main-d'œuvre estimée (heures), priorité, date de validation.
 
-### 4.3 Devis (nouveau, d'après structure facture)
+### 4.3 Devis (modèle commercial unique, d'après structure facture)
 
-Titre : **DEVIS N° DEV-AAAA-NNN**
+Titre : **DEVIS N° DEV-AAAA-NNN** — même modèle PDF que la facture (voir [`docs/MODELE-DEVIS-FACTURE.md`](MODELE-DEVIS-FACTURE.md)).
 - Date, validité (ex. 30 jours), client, téléphone, email
 - Véhicule : marque, immatriculation, châssis, kilométrage
 - Objet / motif
@@ -183,7 +183,7 @@ L'application reprend désormais leur structure :
 Le BC client reste le document source (scan joint). L'accusé CPS est généré pour tracer la réception et le rapprochement avec le devis.
 
 
-### 4.5 Proforma (d'après CPS01)
+### 4.5 Proforma (même modèle que devis/facture)
 
 Titre : **FACTURE PROFORMA N° …**
 - Même structure que la facture : client, DOIT, véhicule, lignes, totaux, montant en lettres, signature.
@@ -193,7 +193,7 @@ Titre : **FACTURE PROFORMA N° …**
   - **Avec informations services rendus** : Net à payer, mode de paiement, date limite, date d'entrée, date de sortie, total heures (PAM, OCHA, CFAO)
 - Les totaux dépendent de la formule client : STANDARD, IR_NET, TTC_AIR, TVA_IR, TVA_AIR_NET, HT_SERVICES.
 
-### 4.6 Facture (d'après CPS01)
+### 4.6 Facture (même modèle que devis/proforma)
 
 Titre : **FACTURE N° …**
 - Client / DOIT (pour les sociétés : raison sociale, RC, NIU, etc.)
