@@ -309,3 +309,14 @@ BordereauLivraison (1:1 OR)
 | 4 | Server actions + règles de transition + gardes de rôle |
 | 5 | Espace « Dossiers » : stepper 7 étapes, formulaires, aperçu et impression |
 | 6 | Reprise des dossiers existants, tests Playwright, recette avec le client, déploiement |
+
+### Interface du dossier : onglets par document
+
+L’espace dossier est organisé en onglets reprenant le flow officiel :
+
+`Fiche de renseignement → Diagnostic / expertise → Devis → Bon de commande → Proforma → Travaux / facture → Livraison`.
+
+- Chaque onglet affiche uniquement le formulaire ou le document de l’étape.
+- La fiche de renseignement peut être complétée ou corrigée via **Modifier la fiche** ; les informations alimentent l’expertise et les documents suivants.
+- Les tâches autorisées contrôlent l’affichage des boutons d’action dans chaque onglet.
+- Le stepper supérieur reste visible pour situer le dossier dans le processus.

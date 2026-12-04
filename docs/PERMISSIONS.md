@@ -43,7 +43,7 @@ Pilotage, réception, dossiers processus, ordres de réparation, véhicules, pic
 
 ### Tâches
 
-- Processus client : créer un dossier, expertise, devis, acceptation client, BC, proforma (génération/validation), facture finale, bordereau.
+- Processus client : compléter/modifier la fiche d’enregistrement, créer un dossier, expertise, devis, acceptation client, BC, proforma (génération/validation), facture finale, bordereau.
 - Atelier et stock : créer/approuver/signer/livrer une picklist, entrée de stock, validation d’entrée.
 - Facturation : paiement, bon de commande fournisseur, proforma directe, facture directe, recouvrement.
 - Administration : non attribuable (réservée à l’admin).

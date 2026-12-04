@@ -54,6 +54,12 @@ export const PAGE_DEFINITIONS: PermissionDefinition[] = [
 
 export const ACTION_DEFINITIONS: PermissionDefinition[] = [
   {
+    key: "dossier.fiche",
+    label: "Compléter / modifier la fiche d’enregistrement",
+    group: "Processus client",
+    defaultRoles: ["ADMIN", "RECEPTIONNISTE"],
+  },
+  {
     key: "dossier.creer",
     label: "Créer un dossier / une fiche d’enregistrement",
     group: "Processus client",

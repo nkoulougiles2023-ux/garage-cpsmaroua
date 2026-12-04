@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { creerDossier } from "@/lib/actions/processus";
+import { creerDossier, modifierFicheEnregistrement } from "@/lib/actions/processus";
 import { SignaturePad } from "@/components/ordres/signature-pad";
 import { cn } from "@/lib/utils";
 
@@ -52,52 +52,57 @@ const selectClass = "h-9 w-full rounded-lg border border-input bg-transparent px
 
 type Etat = Record<string, string>;
 
-export function NouveauDossierForm() {
+export function NouveauDossierForm({ dossier }: { dossier?: any }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
+  const edition = Boolean(dossier?.id);
+  const fiche = dossier?.ficheEnregistrement;
+  const clientExistant = dossier?.vehicle?.client;
+  const vehiculeExistant = dossier?.vehicle;
+  const dateCourte = (valeur: any) => (valeur ? String(valeur).slice(0, 10) : "");
 
   const [form, setForm] = useState({
-    clientNom: "",
-    clientPrenom: "",
-    clientTelephone: "",
-    clientEmail: "",
-    clientAdresse: "",
-    vehiculeMarque: "",
-    vehiculeModele: "",
-    immatriculation: "",
-    numeroChassis: "",
-    typeVehicule: "VOITURE",
-    carburant: "Diesel",
-    datePremiereMiseCirculation: "",
-    kilometrage: "",
-    service: "Mécanique générale",
-    numeroDS: "",
-    dateEntree: new Date().toISOString().slice(0, 10),
-    pannesDeclarees: "",
-    informationsComplementaires: "",
-    commentaires: "",
-    objetsValeur: "",
-    niveauCarburant: "1/2",
-    chauffeurNom: "",
-    chauffeurTel: "",
-    receptionnisteNom: "",
-    responsableGarageNom: "",
+    clientNom: fiche?.clientNom ?? clientExistant?.nom ?? "",
+    clientPrenom: clientExistant?.prenom ?? "",
+    clientTelephone: fiche?.clientTelephone ?? clientExistant?.telephone ?? "",
+    clientEmail: fiche?.clientEmail ?? clientExistant?.email ?? "",
+    clientAdresse: fiche?.clientAdresse ?? clientExistant?.adresse ?? "",
+    vehiculeMarque: fiche?.vehiculeMarque ?? vehiculeExistant?.marque ?? "",
+    vehiculeModele: fiche?.vehiculeModele ?? vehiculeExistant?.modele ?? "",
+    immatriculation: fiche?.immatriculation ?? vehiculeExistant?.matricule ?? "",
+    numeroChassis: fiche?.numeroChassis ?? vehiculeExistant?.numeroChassis ?? "",
+    typeVehicule: fiche?.typeVehicule ?? vehiculeExistant?.typeVehicule ?? "VOITURE",
+    carburant: fiche?.carburant ?? "Diesel",
+    datePremiereMiseCirculation: dateCourte(fiche?.datePremiereMiseCirculation),
+    kilometrage: String(fiche?.kilometrage ?? dossier?.kilometrage ?? ""),
+    service: fiche?.service ?? dossier?.serviceDorigine ?? "Mécanique générale",
+    numeroDS: fiche?.numeroDS ?? "",
+    dateEntree: dateCourte(fiche?.dateEntree) || new Date().toISOString().slice(0, 10),
+    pannesDeclarees: fiche?.pannesDeclarees ?? "",
+    informationsComplementaires: fiche?.informationsComplementaires ?? "",
+    commentaires: fiche?.commentaires ?? "",
+    objetsValeur: fiche?.objetsValeur ?? "",
+    niveauCarburant: fiche?.niveauCarburant ?? dossier?.niveauCarburant ?? "1/2",
+    chauffeurNom: fiche?.chauffeurNom ?? dossier?.chauffeurNom ?? "",
+    chauffeurTel: dossier?.chauffeurTel ?? "",
+    receptionnisteNom: fiche?.receptionnisteNom ?? "",
+    responsableGarageNom: fiche?.responsableGarageNom ?? "",
   });
-  const [pneus, setPneus] = useState<Etat>({ AVG: "Moyen", AVD: "Moyen", ARG: "Moyen", ARD: "Moyen" });
-  const [jantes, setJantes] = useState<Etat>({ AVG: "OK", AVD: "OK", ARG: "OK", ARD: "OK" });
+  const [pneus, setPneus] = useState<Etat>({ AVG: "Moyen", AVD: "Moyen", ARG: "Moyen", ARD: "Moyen", ...(fiche?.etatPneus ?? {}) });
+  const [jantes, setJantes] = useState<Etat>({ AVG: "OK", AVD: "OK", ARG: "OK", ARD: "OK", ...(fiche?.etatJantes ?? {}) });
   const [interieur, setInterieur] = useState<Etat>({
     siegeAvg: "Propre", siegeAvd: "Propre", siegeArg: "Propre", siegeArd: "Propre",
-    banquette: "Propre", moquette: "Propre", cielToit: "Propre",
+    banquette: "Propre", moquette: "Propre", cielToit: "Propre", ...(fiche?.interieur ?? {}),
   });
   const [documents, setDocuments] = useState<Record<string, boolean>>({
     carteGrise: true, assurance: true, carnetEntretien: false, livreBord: false,
-    kitSecours: false, doubleCles: true, roueSecours: true,
+    kitSecours: false, doubleCles: true, roueSecours: true, ...(fiche?.documents ?? {}),
   });
-  const [elements, setElements] = useState<string[]>([]);
-  const [signatureReceptionniste, setSignatureReceptionniste] = useState<string | null>(null);
-  const [signatureChauffeur, setSignatureChauffeur] = useState<string | null>(null);
-  const [signatureResponsable, setSignatureResponsable] = useState<string | null>(null);
+  const [elements, setElements] = useState<string[]>(Array.isArray(fiche?.elementsAbimes) ? fiche.elementsAbimes : []);
+  const [signatureReceptionniste, setSignatureReceptionniste] = useState<string | null>(fiche?.signatureReceptionniste ?? null);
+  const [signatureChauffeur, setSignatureChauffeur] = useState<string | null>(fiche?.signatureChauffeur ?? null);
+  const [signatureResponsable, setSignatureResponsable] = useState<string | null>(fiche?.signatureResponsable ?? null);
 
   function maj(champ: keyof typeof form, valeur: string) {
     setForm((prev) => ({ ...prev, [champ]: valeur }));
@@ -118,7 +123,7 @@ export function NouveauDossierForm() {
       return;
     }
     demarrer(async () => {
-      const resultat = await creerDossier({
+      const donnees = {
         ...form,
         kilometrage: Number(form.kilometrage),
         datePremiereMiseCirculation: form.datePremiereMiseCirculation || null,
@@ -127,7 +132,25 @@ export function NouveauDossierForm() {
         documents,
         interieur,
         elementsAbimes: elements,
-      });
+        signatureReceptionniste,
+        signatureChauffeur,
+        signatureResponsable,
+      };
+
+      if (edition) {
+        const resultat = await modifierFicheEnregistrement(dossier.id, donnees);
+        if ("error" in resultat && resultat.error) {
+          setErreur(String(resultat.error));
+          toast.error("Fiche non enregistrée");
+          return;
+        }
+        toast.success("Fiche d'enregistrement mise à jour.");
+        router.push(`/dossiers/${dossier.id}`);
+        router.refresh();
+        return;
+      }
+
+      const resultat = await creerDossier(donnees);
       if ("error" in resultat && resultat.error) {
         setErreur(String(resultat.error));
         toast.error("Dossier non créé");
@@ -333,9 +356,15 @@ export function NouveauDossierForm() {
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-4">
-        <Button variant="outline" nativeButton={false} render={<a href="/dossiers" />}>Annuler</Button>
+        <Button variant="outline" nativeButton={false} render={<a href={edition ? `/dossiers/${dossier.id}` : "/dossiers"} />}>Annuler</Button>
         <Button onClick={soumettre} disabled={enCours}>
-          {enCours ? "Création…" : "Créer le dossier et la fiche d'enregistrement"}
+          {enCours
+            ? edition
+              ? "Enregistrement…"
+              : "Création…"
+            : edition
+              ? "Enregistrer les modifications de la fiche"
+              : "Créer le dossier et la fiche d'enregistrement"}
         </Button>
       </div>
     </div>

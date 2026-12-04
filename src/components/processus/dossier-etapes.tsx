@@ -56,8 +56,9 @@ function lignesInitiales(devis: any): Ligne[] {
   return [ligneVide()];
 }
 
-export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Record<string, boolean> }) {
+export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any; actions?: Record<string, boolean>; ongletActif?: string }) {
   const peut = (cle: string) => actions?.[cle] !== false;
+  const afficher = (onglet: string) => !ongletActif || ongletActif === onglet;
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const devis = dossier.devis;
@@ -236,7 +237,7 @@ export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Re
   return (
     <div className="space-y-6">
       {/* 3. Devis */}
-      <Card>
+      <Card className={afficher("devis") ? "" : "hidden"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
             <CardTitle className="text-base">3. Devis client</CardTitle>
@@ -338,7 +339,7 @@ export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Re
       </Card>
 
       {/* 4. Bon de commande */}
-      <Card>
+      <Card className={afficher("bc") ? "" : "hidden"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
             <CardTitle className="text-base">4. Bon de commande client</CardTitle>
@@ -458,7 +459,7 @@ export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Re
       </Card>
 
       {/* 5. Proforma */}
-      <Card>
+      <Card className={afficher("proforma") ? "" : "hidden"}>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">5. Facture proforma</CardTitle>
         </CardHeader>
@@ -489,7 +490,7 @@ export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Re
       </Card>
 
       {/* 6-7. Travaux / facture */}
-      <Card>
+      <Card className={afficher("travaux") ? "" : "hidden"}>
         <CardHeader className="pb-3"><CardTitle className="text-base">6. Travaux et facture finale</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
@@ -542,7 +543,7 @@ export function DossierEtapes({ dossier, actions }: { dossier: any; actions?: Re
       </Card>
 
       {/* 8. Bordereau de livraison */}
-      <Card>
+      <Card className={afficher("livraison") ? "" : "hidden"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
             <CardTitle className="text-base">8. Bordereau de livraison</CardTitle>

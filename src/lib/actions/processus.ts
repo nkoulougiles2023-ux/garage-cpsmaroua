@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { exigerPage, exigerRole } from "./guard";
+import { exigerPage, exigerRole, signatureValide } from "./guard";
 import {
   generateNumeroBordereau,
   generateNumeroDevis,
@@ -166,6 +166,9 @@ export async function creerDossier(data: unknown) {
         receptionnisteNom: texte(d.receptionnisteNom),
         chauffeurNom: texte(d.chauffeurNom),
         responsableGarageNom: texte(d.responsableGarageNom),
+        signatureReceptionniste: signatureValide(d.signatureReceptionniste) ? d.signatureReceptionniste : undefined,
+        signatureChauffeur: signatureValide(d.signatureChauffeur) ? d.signatureChauffeur : undefined,
+        signatureResponsable: signatureValide(d.signatureResponsable) ? d.signatureResponsable : undefined,
         createdById: acces.userId,
       },
       select: { id: true, numero: true },
@@ -177,6 +180,127 @@ export async function creerDossier(data: unknown) {
   } catch (erreur) {
     console.error("Création du dossier CPS:", erreur);
     return { error: "Création du dossier impossible (base de données)." };
+  }
+}
+
+/**
+ * Complète ou corrige la fiche d'enregistrement d'un dossier existant.
+ * Les champs restent saisis par le réceptionniste ; le reste du flow (expertise,
+ * devis, proforma, facture) réutilise ensuite ces informations.
+ */
+export async function modifierFicheEnregistrement(ordreId: string, data: unknown) {
+  const acces = await exigerRole(ROLES_RECEPTION, "dossier.fiche");
+  if (!acces.ok) return { error: acces.error };
+
+  const d = (data ?? {}) as Record<string, unknown>;
+  const ordre = await db.ordreReparation.findUnique({
+    where: { id: ordreId },
+    include: {
+      vehicle: { include: { client: true } },
+      ficheEnregistrement: true,
+    },
+  });
+  if (!ordre) return { error: "Dossier introuvable." };
+  if (!ordre.ficheEnregistrement) return { error: "Fiche d'enregistrement introuvable." };
+
+  const nom = texte(d.clientNom);
+  const telephone = texte(d.clientTelephone);
+  const marque = texte(d.vehiculeMarque);
+  const immatriculation = texte(d.immatriculation);
+  const kilometrage = entier(d.kilometrage, -1);
+
+  if (!nom) return { error: "Le nom du client est obligatoire." };
+  if (!telephone) return { error: "Le téléphone du client est obligatoire." };
+  if (!marque) return { error: "La marque du véhicule est obligatoire." };
+  if (!immatriculation) return { error: "L'immatriculation est obligatoire." };
+  if (kilometrage < 0) return { error: "Le kilométrage est obligatoire." };
+
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.client.update({
+        where: { id: ordre.vehicle.clientId },
+        data: {
+          nom,
+          prenom: texte(d.clientPrenom) ?? "",
+          telephone,
+          email: texte(d.clientEmail),
+          adresse: texte(d.clientAdresse),
+        },
+      });
+
+      await tx.vehicle.update({
+        where: { id: ordre.vehicleId },
+        data: {
+          matricule: immatriculation,
+          marque,
+          modele: texte(d.vehiculeModele) ?? "",
+          numeroChassis: texte(d.numeroChassis),
+          typeVehicule: typeVehiculeDepuis(d.typeVehicule),
+        },
+      });
+
+      await tx.ordreReparation.update({
+        where: { id: ordreId },
+        data: {
+          kilometrage,
+          serviceDorigine: texte(d.service),
+          chauffeurNom: texte(d.chauffeurNom) ?? nom,
+          chauffeurTel: texte(d.chauffeurTel) ?? telephone,
+          niveauCarburant: texte(d.niveauCarburant) ?? ordre.niveauCarburant,
+        },
+      });
+
+      const ficheData: Prisma.FicheEnregistrementUpdateInput = {
+        dateEntree: dateOuNull(d.dateEntree) ?? ordre.ficheEnregistrement!.dateEntree,
+        clientNom: nom,
+        clientTelephone: telephone,
+        clientEmail: texte(d.clientEmail),
+        clientAdresse: texte(d.clientAdresse),
+        vehiculeMarque: marque,
+        vehiculeModele: texte(d.vehiculeModele),
+        immatriculation,
+        numeroChassis: texte(d.numeroChassis),
+        datePremiereMiseCirculation: dateOuNull(d.datePremiereMiseCirculation),
+        carburant: texte(d.carburant),
+        typeVehicule: texte(d.typeVehicule),
+        kilometrage,
+        service: texte(d.service),
+        numeroDS: texte(d.numeroDS),
+        pannesDeclarees: texte(d.pannesDeclarees),
+        informationsComplementaires: texte(d.informationsComplementaires),
+        commentaires: texte(d.commentaires),
+        objetsValeur: texte(d.objetsValeur),
+        niveauCarburant: texte(d.niveauCarburant),
+        receptionnisteNom: texte(d.receptionnisteNom),
+        chauffeurNom: texte(d.chauffeurNom),
+        responsableGarageNom: texte(d.responsableGarageNom),
+      };
+
+      if (d.etatPneus && typeof d.etatPneus === "object") ficheData.etatPneus = d.etatPneus as Prisma.InputJsonValue;
+      if (d.etatJantes && typeof d.etatJantes === "object") ficheData.etatJantes = d.etatJantes as Prisma.InputJsonValue;
+      if (d.documents && typeof d.documents === "object") ficheData.documents = d.documents as Prisma.InputJsonValue;
+      if (d.interieur && typeof d.interieur === "object") ficheData.interieur = d.interieur as Prisma.InputJsonValue;
+      if (Array.isArray(d.elementsAbimes)) ficheData.elementsAbimes = d.elementsAbimes as Prisma.InputJsonValue;
+      if (signatureValide(d.signatureReceptionniste)) ficheData.signatureReceptionniste = d.signatureReceptionniste;
+      if (signatureValide(d.signatureChauffeur)) ficheData.signatureChauffeur = d.signatureChauffeur;
+      if (signatureValide(d.signatureResponsable)) ficheData.signatureResponsable = d.signatureResponsable;
+
+      await tx.ficheEnregistrement.update({
+        where: { id: ordre.ficheEnregistrement!.id },
+        data: ficheData,
+      });
+    });
+
+    revalidatePath(`/dossiers/${ordreId}`);
+    revalidatePath("/dossiers");
+    revalidatePath("/dashboard");
+    return { data: { success: true } };
+  } catch (erreur) {
+    if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2002") {
+      return { error: "Ce téléphone ou cette immatriculation est déjà utilisé par un autre dossier." };
+    }
+    console.error("Modification de la fiche d'enregistrement impossible:", erreur);
+    return { error: "Modification impossible (base de données)." };
   }
 }
 

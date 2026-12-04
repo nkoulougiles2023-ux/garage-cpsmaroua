@@ -28,10 +28,35 @@ const ETAPES = [
 
 const selectClass = "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 
+const ONGLETS = [
+  { cle: "fiche", label: "Fiche de renseignement", numero: 1 },
+  { cle: "expertise", label: "Diagnostic / expertise", numero: 2 },
+  { cle: "devis", label: "Devis", numero: 3 },
+  { cle: "bc", label: "Bon de commande", numero: 4 },
+  { cle: "proforma", label: "Proforma", numero: 5 },
+  { cle: "travaux", label: "Travaux / facture", numero: 6 },
+  { cle: "livraison", label: "Livraison", numero: 8 },
+] as const;
+
 export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?: Record<string, boolean> }) {
   const peut = (cle: string) => actions?.[cle] !== false;
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
+  const ongletInitial =
+    dossier.etape === "EXPERTISE"
+      ? "expertise"
+      : dossier.etape === "DEVIS"
+        ? "devis"
+        : dossier.etape === "BON_COMMANDE"
+          ? "bc"
+          : dossier.etape === "PROFORMA"
+            ? "proforma"
+            : dossier.etape === "TRAVAUX" || dossier.etape === "FACTURE"
+              ? "travaux"
+              : dossier.etape === "LIVRAISON" || dossier.etape === "CLOTURE"
+                ? "livraison"
+                : "fiche";
+  const [ongletActif, setOngletActif] = useState<string>(ongletInitial);
   const [editionExpertise, setEditionExpertise] = useState(!dossier.ficheExpertise);
   const [signatureMecanicien, setSignatureMecanicien] = useState<string | null>(dossier.ficheExpertise?.signatureMecanicien ?? null);
   const [signatureChefGarage, setSignatureChefGarage] = useState<string | null>(dossier.ficheExpertise?.signatureChefGarage ?? null);
@@ -144,21 +169,73 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
         </div>
       </div>
 
+      {/* Onglets des documents du processus — même logique que le dossier papier */}
+      <div className="overflow-x-auto rounded-xl border bg-card p-1.5">
+        <div className="flex min-w-[820px] gap-1">
+          {ONGLETS.map((onglet) => {
+            const actif = onglet.cle === ongletActif;
+            const etapeOnglet = ETAPES.findIndex((e) => {
+              if (onglet.cle === "fiche") return e.cle === "ENREGISTREMENT";
+              if (onglet.cle === "expertise") return e.cle === "EXPERTISE";
+              if (onglet.cle === "devis") return e.cle === "DEVIS";
+              if (onglet.cle === "bc") return e.cle === "BON_COMMANDE";
+              if (onglet.cle === "proforma") return e.cle === "PROFORMA";
+              if (onglet.cle === "travaux") return e.cle === "TRAVAUX" || e.cle === "FACTURE";
+              return e.cle === "LIVRAISON";
+            });
+            const terminee = etapeOnglet >= 0 && etapeOnglet < etapeIndex;
+            return (
+              <button
+                key={onglet.cle}
+                type="button"
+                onClick={() => setOngletActif(onglet.cle)}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                  actif
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                    actif
+                      ? "bg-primary-foreground/20"
+                      : terminee
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {terminee && !actif ? <Check className="h-3 w-3" /> : onglet.numero}
+                </span>
+                <span className="whitespace-nowrap">{onglet.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)]">
         <div className="space-y-6">
           {/* Étape 1 — Enregistrement */}
+          {ongletActif === "fiche" && (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
               <div>
                 <CardTitle className="text-base">1. Fiche d&apos;enregistrement</CardTitle>
                 <p className="mt-1 text-xs text-muted-foreground">Créée le {new Date(fiche?.dateEntree ?? dossier.dateEntree).toLocaleDateString("fr-FR")}</p>
               </div>
-              {fiche && (
-                <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/api/pdf/processus/fiche-enregistrement/${fiche.id}`} target="_blank" rel="noreferrer" />}>
-                  <Download className="mr-1 h-4 w-4" />
-                  Fiche PDF
-                </Button>
-              )}
+              <div className="flex gap-2">
+                {fiche && peut("dossier.fiche") && (
+                  <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/dossiers/${dossier.id}/fiche`} />}>
+                    Modifier la fiche
+                  </Button>
+                )}
+                {fiche && (
+                  <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/api/pdf/processus/fiche-enregistrement/${fiche.id}`} target="_blank" rel="noreferrer" />}>
+                    <Download className="mr-1 h-4 w-4" />
+                    Fiche PDF
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {!fiche ? (
@@ -179,8 +256,10 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
               )}
             </CardContent>
           </Card>
+          )}
 
           {/* Étape 2 — Expertise */}
+          {ongletActif === "expertise" && (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
               <div>
@@ -279,8 +358,9 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
               )}
             </CardContent>
           </Card>
+          )}
 
-          <DossierEtapes dossier={dossier} actions={actions} />
+          <DossierEtapes dossier={dossier} actions={actions} ongletActif={ongletActif as any} />
         </div>
 
         {/* Colonne documents */}
