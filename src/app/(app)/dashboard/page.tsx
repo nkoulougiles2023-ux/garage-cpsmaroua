@@ -3,6 +3,8 @@ import { getDashboardStats } from "@/lib/actions/dashboard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RevenueOverviewCard, type StatAccent } from "@/components/admin-dashboard-cards";
+import { DashboardStatCard } from "@/components/dashboard/dashboard-stat-card";
 import {
   ArrowRight,
   Car,
@@ -90,28 +92,32 @@ export default async function DashboardPage() {
       label: "Véhicules au garage",
       valeur: stats.vehiculesAuGarage,
       note: "Dossiers non clôturés",
-      icon: Car,
+      icon: "vehicules" as const,
+      accent: "primary" as StatAccent,
       href: "/ordres",
     },
     {
       label: "OR en cours",
       valeur: stats.ordresEnCours,
       note: "Réparations actives",
-      icon: ClipboardList,
+      icon: "ordres" as const,
+      accent: "chart-2" as StatAccent,
       href: "/ordres",
     },
     {
       label: "Pièces en stock",
       valeur: stats.piecesEnStock,
       note: "Références disponibles",
-      icon: Package,
+      icon: "pieces" as const,
+      accent: "chart-3" as StatAccent,
       href: "/magasin",
     },
     {
       label: "Encaissé ce mois",
       valeur: `${stats.revenusMois.toLocaleString("fr-FR")} FCFA`,
       note: "Paiements enregistrés",
-      icon: CreditCard,
+      icon: "caisse" as const,
+      accent: "amber" as StatAccent,
       href: "/paiements",
     },
   ];
@@ -144,28 +150,30 @@ export default async function DashboardPage() {
       {/* Indicateurs */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {indicateurs.map((item) => (
-          <Link key={item.label} href={item.href} className="group">
-            <Card className="h-full transition-colors group-hover:border-primary/40">
-              <CardContent className="p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      {item.label}
-                    </p>
-                    <p className="mt-2 truncate text-2xl font-semibold tabular-nums tracking-tight">
-                      {item.valeur}
-                    </p>
-                  </div>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <item.icon className="h-5 w-5" />
-                  </span>
-                </div>
-                <p className="mt-3 text-xs text-muted-foreground">{item.note}</p>
-              </CardContent>
-            </Card>
+          <Link key={item.label} href={item.href} className="block h-full">
+            <DashboardStatCard
+              label={item.label}
+              value={item.valeur}
+              hint={item.note}
+              icon={item.icon}
+              accent={item.accent}
+            />
           </Link>
         ))}
       </div>
+
+      {/* Encaissements — composant 21st.dev */}
+      <RevenueOverviewCard
+        title="Encaissements de l’atelier"
+        description="7 derniers mois — paiements enregistrés"
+        data={stats.revenusParMois}
+        currency="XAF"
+        action={
+          <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/rapports" />}>
+            Rapports
+          </Button>
+        }
+      />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {/* Dossiers récents */}

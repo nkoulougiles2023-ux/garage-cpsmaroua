@@ -9,8 +9,9 @@ export async function getDashboardStats() {
 
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const debutSerie = new Date(now.getFullYear(), now.getMonth() - 6, 1);
 
-  const [vehiculesAuGarage, ordresEnCours, piecesEnStock, revenusMois, revenusTotal, ordresRecents] =
+  const [vehiculesAuGarage, ordresEnCours, piecesEnStock, revenusMois, revenusTotal, ordresRecents, paiementsSerie] =
     await Promise.all([
       db.ordreReparation.count({
         where: { statut: { not: StatutOR.CLOTURE } },
@@ -31,7 +32,21 @@ export async function getDashboardStats() {
         orderBy: { createdAt: "desc" },
         include: { vehicle: { include: { client: true } } },
       }),
+      db.paiement.findMany({
+        where: { date: { gte: debutSerie } },
+        select: { date: true, montant: true },
+      }),
     ]);
+
+  const revenusParMois = Array.from({ length: 7 }, (_, index) => {
+    const mois = new Date(now.getFullYear(), now.getMonth() - (6 - index), 1);
+    const suivant = new Date(mois.getFullYear(), mois.getMonth() + 1, 1);
+    const label = mois.toLocaleDateString("fr-FR", { month: "short" });
+    const value = paiementsSerie
+      .filter((paiement) => paiement.date >= mois && paiement.date < suivant)
+      .reduce((somme, paiement) => somme + paiement.montant, 0);
+    return { label, value };
+  });
 
   return {
     vehiculesAuGarage,
@@ -39,6 +54,7 @@ export async function getDashboardStats() {
     piecesEnStock,
     revenusMois: revenusMois._sum.montant ?? 0,
     revenusTotal: revenusTotal._sum.montant ?? 0,
+    revenusParMois,
     ordresRecents,
   };
 }

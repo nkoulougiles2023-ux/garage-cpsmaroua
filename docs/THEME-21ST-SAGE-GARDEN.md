@@ -67,3 +67,23 @@
 - Tokens installés dans `src/app/globals.css` (`:root` et `.dark`).
 - Aucun impact sur le site public, qui possède son propre monde visuel (`public.css` / `auth.css`).
 - Vérification à faire : capture du tableau de bord et de l'espace dossier en clair et sombre ; détecteur Impeccable ; build Next.js.
+
+## Composants installés
+
+En complément du thème, le composant **Admin Dashboard Cards** de **WRAPCODERS** a été installé depuis 21st.dev :
+
+- Page : https://21st.dev/@wrapcoders/components/admin-dashboard-cards
+- Commande : `npx shadcn@latest add "https://21st.dev/r/wrapcoders/admin-dashboard-cards?api_key=…" --yes`
+- Fichier : `src/components/admin-dashboard-cards.tsx` (autonome, lucide-react uniquement)
+- Intégration CPS :
+  - les 4 KPI utilisent `StatCard` via le wrapper client `src/components/dashboard/dashboard-stat-card.tsx` ;
+  - le graphique `RevenueOverviewCard` affiche les encaissements réels des 7 derniers mois (`getDashboardStats`) ;
+  - libellés traduits en français, devise FCFA.
+- Crédit auteur : WRAPCODERS (21st.dev).
+- Clé API 21st stockée localement dans `.tokens.tmp.json` (ignoré par Git), jamais versionnée.
+
+## Vérifications finales
+
+- Thème clair et sombre appliqués, contrastes vérifiés.
+- Graphique et cartes KPI rendus sans erreur console côté client.
+- Build Next.js et déploiement production validés.
