@@ -96,7 +96,7 @@ export function Sidebar({
 
   return (
     <aside className="app-sidebar hidden md:flex md:w-64 md:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
-      <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border bg-white px-3">
+      <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border bg-white px-3 dark:bg-sidebar">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/cps-logo-round.webp"
@@ -104,7 +104,7 @@ export function Sidebar({
           className="h-10 w-10 shrink-0 object-contain"
         />
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-bold text-green-900">GARAGES CPS</p>
+          <p className="truncate text-sm font-bold text-green-900 dark:text-sidebar-foreground">GARAGES CPS</p>
           <p className="truncate text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
             Polytechnique du Sahel
           </p>
