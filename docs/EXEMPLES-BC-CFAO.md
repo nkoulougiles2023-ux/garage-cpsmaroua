@@ -86,3 +86,20 @@ Ces champs ont été ajoutés à `BonCommande` et au formulaire du dossier CPS. 
 - Les numéros de commande sont partiellement illisibles à cause de l’agrafe ; les originaux ou les e-mails CFAO permettraient de les saisir exactement.
 - Le BC page 1 mentionne « TRAVAUX UNHCR KOUSSERI » : confirmer le client final et l’adresse de facturation.
 - Le BC page 3 porte la signature du chef d’atelier CFAO ; conserver le scan original comme preuve.
+
+## Import dans l’application — 04/12/2026
+
+Les trois BC ont été importés comme **dossiers historiques** :
+
+| BC client | Dossier CPS créé | Véhicule | Étape |
+|---|---|---|---|
+| WO0057656 (IT25523) | OR-2026-009 | TOYOTA — modèle à confirmer, VIN JTEEB71JX0F007157 | Bon de commande |
+| WO0058341 (CH340191) | OR-2026-007 | TOYOTA — modèle à confirmer, VIN JTEBR9FJ60K340191 | Bon de commande |
+| WO0061260 (CH059377) | OR-2026-008 | TOYOTA — modèle à confirmer, VIN JTELB71J008059377 | Bon de commande |
+
+- **Client créé** : CFAO MOBILITY CAMEROON, Z.I. Bonabéri B.P. 1217 Douala, `mobilitycm@cfao.com`, téléphone `233 50 64 00`.
+- **Véhicules créés** avec leur immatriculation et VIN exacts ; le **modèle n’est pas indiqué sur les BC**, il est donc marqué « À CONFIRMER (import BC CFAO) » jusqu’à validation.
+- **Bons de commande liés** aux dossiers, avec N° OR client, VIN, immatriculation, fournisseur, magasin, utilisateur, ligne, HT/TVA/TTC et date de signature.
+- Les numéros de commande CFAO partiellement masqués par l’agrafe ont été saisis avec une référence interne provisoire (`202610070744`, `202610130950`, `2026102811682`) et signalés dans les notes ; ils restent **modifiables** dans le dossier.
+- Les étapes antérieures (fiche d’enregistrement, expertise, devis) **ne sont pas fournies** : l’espace dossier affiche un avertissement « Dossier historique importé ».
+- Les montants des BC incluent la **TVA 19,25 %** ; le profil de facturation CFAO existant applique l’**IR 2,2 %**. Les BC historiques conservent leurs montants réels ; la règle de facturation CFAO devra être confirmée avant d’émettre une proforma/facture depuis ces dossiers.

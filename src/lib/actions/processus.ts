@@ -426,7 +426,10 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
         },
       });
 
-  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.DEVIS } });
+  const etapesAvantDevis: EtapeProcessus[] = [EtapeProcessus.ENREGISTREMENT, EtapeProcessus.EXPERTISE];
+  if (etapesAvantDevis.includes(ordre.etape)) {
+    await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.DEVIS } });
+  }
   revalidatePath(`/dossiers/${ordreId}`);
   revalidatePath("/dossiers");
   return { data: { devisId: devis.id, numero: devis.numero, montantPieces, montantMainOeuvre } };

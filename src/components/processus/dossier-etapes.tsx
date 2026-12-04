@@ -350,7 +350,30 @@ export function DossierEtapes({ dossier }: { dossier: any }) {
           )}
         </CardHeader>
         <CardContent>
-          {!devisAccepte ? (
+          {bon && !devisAccepte ? (
+            <div className="space-y-3">
+              <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                Dossier historique importé depuis un bon de commande CFAO. Les étapes d&apos;enregistrement,
+                d&apos;expertise et de devis antérieures ne sont pas encore renseignées.
+              </div>
+              <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <Info label="N° bon de commande" valeur={bon.numero} />
+                <Info label="Date commande" valeur={new Date(bon.dateCommande ?? bon.dateBon ?? bon.createdAt).toLocaleDateString("fr-FR")} />
+                <Info label="Reçu par" valeur={bon.source === "EMAIL" ? "E-mail" : "Présentiel"} />
+                <Info label="N° OR client" valeur={bon.numeroORClient || "—"} />
+                <Info label="VIN" valeur={bon.vin || "—"} />
+                <Info label="Immatriculation" valeur={bon.immatriculation || "—"} />
+                <Info label="Désignation" valeur={bon.designation || bon.objet || "—"} className="sm:col-span-2" />
+                <Info label="Montant TTC" valeur={`${Number(bon.montantTTC ?? bon.montant ?? 0).toLocaleString("fr-FR")} FCFA`} />
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge variant="outline" className="border-emerald-300 text-emerald-700">Reçu — historique</Badge>
+                <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/api/pdf/processus/bon-commande/${bon.id}`} target="_blank" rel="noreferrer" />}>
+                  <Download className="mr-1 h-4 w-4" /> Accusé PDF
+                </Button>
+              </div>
+            </div>
+          ) : !devisAccepte ? (
             <p className="text-sm text-muted-foreground">Le devis doit être accepté avant d&apos;enregistrer le bon de commande.</p>
           ) : bon && !editionBon ? (
             <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
