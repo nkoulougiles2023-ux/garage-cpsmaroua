@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Guide de formation — Garages CPS Maroua</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1f2937;
+    font-size: 9.35pt;
+    line-height: 1.45;
+    background: #fff;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  .brandbar {
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 2px solid #173d2b;
+    padding-bottom: 6px; margin-bottom: 11px;
+  }
+  .brandbar img { width: 27px; height: 27px; border-radius: 50%; background: #fff; }
+  .brandbar .name { font-size: 8.8pt; font-weight: 700; color: #173d2b; letter-spacing: .05em; }
+  .brandbar .doc { margin-left: auto; font-size: 8pt; color: #6b7280; }
+
+  h1, h2, h3, h4 { color: #173d2b; margin: 0 0 6px 0; }
+  h2.chapter {
+    font-size: 15pt; line-height: 1.2;
+    border-left: 5px solid #c9a227;
+    padding-left: 9px; margin-bottom: 7px;
+  }
+  h3 { font-size: 11.2pt; margin-top: 8px; margin-bottom: 4px; }
+  h4 { font-size: 9.8pt; color: #1d5b3a; margin-top: 7px; margin-bottom: 3px; }
+  p { margin: 0 0 5px 0; }
+  ul, ol { margin: 4px 0 8px 0; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  small { color: #6b7280; }
+  .muted { color: #6b7280; }
+  .strong { font-weight: 700; }
+  .lead { font-size: 10.6pt; color: #374151; line-height: 1.45; }
+
+  .cover {
+    min-height: 242mm;
+    border-radius: 8px;
+    background: linear-gradient(150deg, #0e2f1c 0%, #173d2b 55%, #1d5b3a 100%);
+    color: #fff;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 18mm 16mm;
+  }
+  .cover img.logo { width: 42mm; height: 42mm; border-radius: 50%; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+  .cover .kicker { letter-spacing: .35em; font-size: 9pt; margin-top: 12mm; color: #d9e7d6; }
+  .cover h1 { color: #fff; font-size: 29pt; margin: 4mm 0 3mm; line-height: 1.1; }
+  .cover h1 span { color: #f5d97a; }
+  .cover .sub { font-size: 11.5pt; color: #e6efe4; max-width: 150mm; }
+  .cover .flowline { margin-top: 11mm; font-size: 8.8pt; color: #f5d97a; line-height: 1.7; }
+  .cover .meta { margin-top: 13mm; font-size: 8.5pt; color: #cfe0cb; line-height: 1.7; }
+  .cover .meta b { color: #fff; }
+
+  .callout { border-radius: 5px; padding: 6px 10px; margin: 6px 0; border-left: 4px solid; font-size: 8.9pt; }
+  .tip { background: #f0f7f1; border-color: #166534; }
+  .warn { background: #fdf6e7; border-color: #b45309; }
+  .danger { background: #fdeeee; border-color: #b91c1c; }
+  .info { background: #eef3fb; border-color: #1d4ed8; }
+  .callout b.t { display: block; font-size: 8.6pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+
+  .step { display: flex; gap: 9px; margin: 5px 0; }
+  .step .num {
+    flex: none; width: 8mm; height: 8mm; border-radius: 50%;
+    background: #173d2b; color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: 9pt;
+  }
+  .step .body { flex: 1; }
+  .step .body h4 { margin-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 8.6pt; }
+  th { background: #173d2b; color: #fff; text-align: left; padding: 3.5px 7px; font-weight: 600; }
+  td { border-bottom: 1px solid #e5e7eb; padding: 3.3px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8faf7; }
+  td.center, th.center { text-align: center; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 3px; }
+  .flow .box {
+    flex: 1 1 23%;
+    background: #f2f7f2; border: 1.3px solid #b9cdb8;
+    border-radius: 6px; padding: 6px 8px; min-height: 14mm;
+  }
+  .flow .box b { display: block; color: #173d2b; font-size: 9.2pt; }
+  .flow .box span { font-size: 8.2pt; color: #4b5563; }
+
+  figure { margin: 5px 0 7px; text-align: center; }
+  figure img {
+    max-width: 100%; max-height: 78mm; width: auto; height: auto;
+    border: 1px solid #cbd5d1; border-radius: 4px; display: inline-block;
+  }
+  figure.small img { max-height: 62mm; }
+  figure.large img { max-height: 96mm; }
+  figure.doc img { max-height: 128mm; }
+  figcaption { font-size: 8.2pt; color: #6b7280; margin-top: 3px; line-height: 1.35; }
+  .imgrow { display: flex; gap: 8px; align-items: flex-start; }
+  .imgrow figure { flex: 1; margin: 0; }
+  .imgrow figure img { width: 100%; max-height: 96mm; object-fit: contain; }
+
+  .toc { margin-top: 7px; }
+  .toc .row { display: flex; border-bottom: 1px dotted #cbd5d1; padding: 4.5px 0; font-size: 9.8pt; }
+  .toc .row .n { width: 10mm; color: #a07d1c; font-weight: 800; }
+  .toc .row .t { flex: 1; }
+  .toc .row .r { color: #6b7280; font-size: 8.8pt; min-width: 16mm; text-align: right; }
+
+  .two-col { display: flex; gap: 12px; }
+  .two-col > div { flex: 1; }
+  .card { border: 1px solid #d7e0d6; background: #fbfdfa; border-radius: 6px; padding: 8px 10px; }
+  .card h4 { margin-top: 0; }
+  .kv { display: flex; border-bottom: 1px solid #e3e9e2; padding: 2.5px 0; font-size: 9pt; }
+  .kv .k { width: 40%; color: #6b7280; }
+  .kv .v { flex: 1; font-weight: 600; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 7.8pt; font-weight: 600; }
+  .b-green { background: #dcfce7; color: #166534; }
+  .b-amber { background: #fef3c7; color: #92400e; }
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .b-red { background: #fee2e2; color: #991b1b; }
+  .b-gray { background: #eef0ee; color: #4b5563; }
+
+  .note { font-size: 8.4pt; color: #6b7280; }
+  .page-intro { color: #4b5563; margin-bottom: 7px; }
+  .footer-note { margin-top: 8px; border-top: 1px solid #d7e0d6; padding-top: 4px; font-size: 7.8pt; color: #6b7280; }
+  .checklist { columns: 2; column-gap: 18px; }
+  .checklist div { margin-bottom: 3px; }
+  .faq-q { font-weight: 700; color: #173d2b; margin-top: 5px; }
+  .faq-a { margin: 1px 0 5px 0; font-size: 8.8pt; }
+  .signature-line { border-top: 1px solid #9ca3af; width: 58mm; margin-top: 15mm; padding-top: 2px; font-size: 8pt; color: #6b7280; }
+  .cover-footer { margin-top: 8mm; font-size: 8pt; color: #cfe0cb; }
+</style>
+</head>
+<body>
+
+<!-- ================= COUVERTURE ================= -->
+<section class="page">
+  <div class="cover">
+    <img class="logo" src="images-guide/logo-cps.png" alt="Logo CPS Maroua" />
+    <div class="kicker">FORMATION INTERNE · APPLICATION DE GESTION</div>
+    <h1>Guide de formation<br /><span>Garages CPS Maroua</span></h1>
+    <p class="sub">De la réception du véhicule à la facture et à la livraison : le processus client officiel, pas à pas.</p>
+    <div class="flowline">ENREGISTREMENT → EXPERTISE → DEVIS → BON DE COMMANDE → PROFORMA → TRAVAUX → FACTURE → LIVRAISON</div>
+    <div class="meta">
+      <b>Édition décembre 2026</b><br />
+      Document de formation interne — Équipe réception, atelier, magasin et administration<br />
+      Application : https://garage-cpsmaroua.vercel.app
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOMMAIRE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Sommaire &amp; mode d’emploi</span></div>
+  <h2 class="chapter">Sommaire &amp; mode d’emploi</h2>
+  <p class="lead">Ce guide suit le parcours réel d’un dossier client. Les écrans ont été capturés sur l’application de production ; les boutons et libellés correspondent à l’interface en français.</p>
+  <div class="toc">
+    <div class="row"><span class="n">1</span><span class="t">L’application en un coup d’œil</span><span class="r" data-toc="1">p. 3</span></div>
+    <div class="row"><span class="n">2</span><span class="t">Se connecter et sécuriser son accès</span><span class="r" data-toc="2">p. 4</span></div>
+    <div class="row"><span class="n">3</span><span class="t">Le tableau de bord</span><span class="r" data-toc="3">p. 5</span></div>
+    <div class="row"><span class="n">4</span><span class="t">Le processus client officiel en 8 étapes</span><span class="r" data-toc="4">p. 6</span></div>
+    <div class="row"><span class="n">5</span><span class="t">Créer un dossier et signer l’entrée</span><span class="r" data-toc="5">p. 7</span></div>
+    <div class="row"><span class="n">6</span><span class="t">Établir la fiche d’expertise</span><span class="r" data-toc="6">p. 8</span></div>
+    <div class="row"><span class="n">7</span><span class="t">Créer le devis et le faire accepter</span><span class="r" data-toc="7">p. 9</span></div>
+    <div class="row"><span class="n">8</span><span class="t">Enregistrer le bon de commande client</span><span class="r" data-toc="8">p. 11</span></div>
+    <div class="row"><span class="n">9</span><span class="t">Générer et valider la proforma</span><span class="r" data-toc="9">p. 13</span></div>
+    <div class="row"><span class="n">10</span><span class="t">Travaux, picklist et facture finale</span><span class="r" data-toc="10">p. 15</span></div>
+    <div class="row"><span class="n">11</span><span class="t">Bordereau de livraison</span><span class="r" data-toc="11">p. 17</span></div>
+    <div class="row"><span class="n">12</span><span class="t">Magasin, stock et alerts</span><span class="r" data-toc="12">p. 18</span></div>
+    <div class="row"><span class="n">13</span><span class="t">Factures, paiements et recouvrement</span><span class="r" data-toc="13">p. 19</span></div>
+    <div class="row"><span class="n">14</span><span class="t">Modèles de facturation et documents PDF</span><span class="r" data-toc="14">p. 20</span></div>
+    <div class="row"><span class="n">15</span><span class="t">Bons de commande CFAO et dossiers historiques</span><span class="r" data-toc="15">p. 21</span></div>
+    <div class="row"><span class="n">16</span><span class="t">Boutique en ligne et commandes</span><span class="r" data-toc="16">p. 22</span></div>
+    <div class="row"><span class="n">17</span><span class="t">Administration, rôles et paramètres</span><span class="r" data-toc="17">p. 23</span></div>
+    <div class="row"><span class="n">18</span><span class="t">Checklist quotidienne et FAQ</span><span class="r" data-toc="18">p. 24</span></div>
+    <div class="row"><span class="n">A</span><span class="t">Annexe : comptes, contacts et documents</span><span class="r" data-toc="19">p. 25</span></div>
+  </div>
+  <div class="callout tip" style="margin-top:10px;"><b class="t">Comment utiliser ce guide</b>
+    Suivez les chapitres dans l’ordre pour la formation initiale. Pour une remise à niveau, utilisez directement la checklist finale (chapitre 18) et la FAQ. Les encadrés <b>Astuce</b>, <b>Attention</b> et <b>À éviter</b> signalent les points qui font perdre du temps ou créent des écarts.</div>
+  <div class="footer-note">Version décembre 2026 · Application CPS — processus client, signature hybride, BC CFAO, devis/facture unifiés.</div>
+</section>
+
+<!-- ================= 1. VUE D'ENSEMBLE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 1 · Vue d’ensemble</span></div>
+  <h2 class="chapter">1 · L’application en un coup d’œil</h2>
+  <p class="lead">Deux espaces dans une même application : l’<b>application interne</b> pour l’atelier et la facturation, et le <b>site public</b> pour la vitrine et la boutique.</p>
+  <div class="two-col">
+    <div class="card">
+      <h4>Application interne</h4>
+      <p>Réception, dossiers processus, ordres de réparation, véhicules, magasin, picklists, factures, paiements, recouvrement, rapports, utilisateurs et paramètres.</p>
+      <p><b>Accès :</b> après connexion, avec un rôle.</p>
+    </div>
+    <div class="card">
+      <h4>Site public</h4>
+      <p>Présentation du garage, boutique de pièces, panier, commande et suivi du paiement Orange Money / retrait atelier.</p>
+      <p><b>Accès :</b> sans connexion, à l’adresse principale.</p>
+    </div>
+  </div>
+  <h3>Les rôles et leurs responsabilités</h3>
+  <table>
+    <tr><th>Rôle</th><th>Ce qu’il fait</th><th>Écrans principaux</th></tr>
+    <tr><td><b>ADMIN</b></td><td>Pilote l’application, les utilisateurs, les paramètres et les modèles de facturation. Peut intervenir sur tout le processus.</td><td>Tableau de bord, dossiers, utilisateurs, paramètres, rapports</td></tr>
+    <tr><td><b>RÉCEPTIONNISTE</b></td><td>Accueille le client, crée la fiche d’enregistrement, collecte les signatures et les documents du véhicule.</td><td>Nouveau dossier, dossiers, véhicules</td></tr>
+    <tr><td><b>CONTRÔLEUR</b></td><td>Valide l’expertise, établit le devis, contrôle les montants, valide la proforma et la facture.</td><td>Dossiers, devis, factures, paiements</td></tr>
+    <tr><td><b>MAGASINIER</b></td><td>Gère le stock, les entrées/sorties, les alertes et la livraison des pièces des picklists.</td><td>Magasin, picklists, mouvements</td></tr>
+    <tr><td><b>CLIENT</b></td><td>Consulte ses réparations, factures et informations depuis son espace.</td><td>Mon compte, mes réparations, mes factures</td></tr>
+  </table>
+  <div class="callout warn"><b class="t">Chaque action est tracée</b> Les signatures, validations et changements d’étape sont enregistrés. Un dossier ne doit pas être recréé pour corriger une saisie : utilisez les boutons <b>Modifier</b> prévus à cet effet.</div>
+  <h3>Navigation</h3>
+  <p>La barre latérale gauche regroupe les modules. Le bandeau supérieur indique la page courante, l’utilisateur connecté et le bouton <b>+ Réception</b>. Le bouton <b>Changer de thème</b> bascule entre clair et sombre ; il ne modifie pas les données.</p>
+</section>
+
+<!-- ================= 2. CONNEXION ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 2 · Connexion</span></div>
+  <h2 class="chapter">2 · Se connecter et sécuriser son accès</h2>
+  <figure class="small"><img src="images-guide/01-connexion.png" alt="Page de connexion" /><figcaption>Page de connexion : adresse e-mail professionnelle et mot de passe personnel.</figcaption></figure>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ouvrir l’adresse de l’application</h4><p>Utilisez l’adresse fournie par l’administrateur. En production : <b>https://garage-cpsmaroua.vercel.app</b>, puis <b>Connexion</b>.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Saisir ses identifiants</h4><p>Adresse e-mail et mot de passe personnels. Ne partagez jamais votre mot de passe : chaque action est nominative.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Choisir le bon rôle</h4><p>Le rôle est attaché au compte. Si un bouton attendu est absent, vous n’avez probablement pas le rôle requis ; contactez l’administrateur.</p></div></div>
+  <div class="callout tip"><b class="t">Astuce</b> En cas d’oubli, utilisez <b>Mot de passe oublié</b> ou demandez à l’administrateur de réinitialiser votre mot de passe depuis <b>Utilisateurs → Mot de passe</b>.</div>
+  <div class="callout danger"><b class="t">À éviter</b> Ne restez pas connecté sur un poste partagé. Déconnectez-vous avec le bouton en haut à droite. Ne créez pas de compte avec l’e-mail d’un collègue.</div>
+  <h3>Comptes de démonstration</h3>
+  <table>
+    <tr><th>Compte</th><th>Usage</th></tr>
+    <tr><td>admin@cpsmaroua.cm</td><td>Administration et formation</td></tr>
+    <tr><td>reception@cpsmaroua.cm</td><td>Réception / dossiers</td></tr>
+    <tr><td>controleur@cpsmaroua.cm</td><td>Expertise, devis, facturation</td></tr>
+    <tr><td>magasin@cpsmaroua.cm</td><td>Stock et livraison</td></tr>
+  </table>
+  <p class="note">Les mots de passe ne figurent pas dans ce guide : ils sont remis individuellement par l’administrateur. En production, utilisez les comptes réels fournis par la direction ; les comptes de démonstration ne doivent pas servir à des données clients réelles.</p>
+</section>
+
+<!-- ================= 3. TABLEAU DE BORD ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 3 · Tableau de bord</span></div>
+  <h2 class="chapter">3 · Lire le tableau de bord</h2>
+  <figure class="large"><img src="images-guide/02-tableau-de-bord.png" alt="Tableau de bord" /><figcaption>Tableau de bord après connexion : indicateurs, encaissements sur 7 mois, dossiers récents et actions rapides.</figcaption></figure>
+  <div class="two-col">
+    <div>
+      <h4>Les indicateurs</h4>
+      <ul>
+        <li><b>Véhicules au garage</b> : dossiers non clôturés.</li>
+        <li><b>OR en cours</b> : réparations actives.</li>
+        <li><b>Pièces en stock</b> : références disponibles.</li>
+        <li><b>Encaissé ce mois</b> : paiements enregistrés.</li>
+      </ul>
+      <p>Le graphique affiche les <b>encaissements réels des 7 derniers mois</b>. Un mois sans paiement apparaît à zéro : ce n’est pas une erreur.</p>
+    </div>
+    <div>
+      <h4>Actions rapides</h4>
+      <ul>
+        <li><b>Nouvelle réception</b> : démarrer un dossier.</li>
+        <li><b>Bons de commande</b> : scanner et suivre un BC.</li>
+        <li><b>Recouvrement</b> : soldes impayés et relances.</li>
+        <li><b>Modèles de facturation</b> : configurer la facturation d’un client.</li>
+      </ul>
+      <p>La colonne <b>Repères atelier</b> rappelle le taux main-d’œuvre et les revenus cumulés.</p>
+    </div>
+  </div>
+  <div class="callout warn"><b class="t">Lecture des montants</b> Tous les montants sont en <b>FCFA</b>, sans décimales. Un montant affiché « 0 FCFA » dans un indicateur peut simplement signifier qu’aucun paiement n’a été saisi sur la période.</div>
+  <h3>Bon réflexe chaque matin</h3>
+  <p>Contrôler les <b>OR en cours</b>, ouvrir les <b>dossiers récents</b> et vérifier les <b>alertes stock</b> avant de commencer les réceptions.</p>
+</section>
+
+<!-- ================= 4. PROCESSUS ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 4 · Processus client</span></div>
+  <h2 class="chapter">4 · Le processus client officiel en 8 étapes</h2>
+  <p class="lead">Chaque dossier suit le même circuit. Une étape validée débloque la suivante ; l’application contrôle l’ordre pour éviter les documents incohérents.</p>
+  <div class="flow">
+    <div class="box"><b>1. Enregistrement</b><span>Client, véhicule, pannes, état et signatures d’entrée.</span></div>
+    <div class="box"><b>2. Expertise</b><span>Diagnostic, problèmes constatés, analyse et recommandations.</span></div>
+    <div class="box"><b>3. Devis</b><span>Lignes pièces/main-d’œuvre, conditions, accord client.</span></div>
+    <div class="box"><b>4. Bon de commande</b><span>BC client reçu, numéro, montants et scan joint.</span></div>
+    <div class="box"><b>5. Proforma</b><span>Document généré depuis le devis et le BC.</span></div>
+    <div class="box"><b>6. Travaux</b><span>Picklist, sortie des pièces et validation atelier.</span></div>
+    <div class="box"><b>7. Facture</b><span>Facture finale après picklist signé/livré.</span></div>
+    <div class="box"><b>8. Livraison</b><span>Bordereau de livraison signé et remise du véhicule.</span></div>
+  </div>
+  <h3>Ce que voit le réceptionniste</h3>
+  <p>Dans <b>Dossiers</b>, la liste affiche pour chaque dossier le véhicule, le client, la date et la <b>pastille d’étape</b> : Enregistrement, Expertise, Devis, Bon de commande, Proforma, Travaux, Facture, Livraison. Les dossiers historiques CFAO peuvent afficher directement l’étape <b>Bon de commande</b>.</p>
+  <figure class="small"><img src="images-guide/03-dossiers.png" alt="Liste des dossiers" /><figcaption>Liste des dossiers : le badge indique l’étape en cours, la frise montre la progression.</figcaption></figure>
+  <div class="callout info"><b class="t">Principe de sécurité</b> Aucun document ne doit être imprimé avant validation de l’étape correspondante. Une facture finale ne peut pas être établie si le picklist n’est pas signé et livré.</div>
+</section>
+
+<!-- ================= 5. CRÉER DOSSIER ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 5 · Enregistrement</span></div>
+  <h2 class="chapter">5 · Créer un dossier et signer l’entrée</h2>
+  <p class="lead">L’enregistrement crée automatiquement la fiche d’enregistrement, l’ordre de réparation et le véhicule s’il est nouveau.</p>
+  <figure class="small"><img src="images-guide/04-nouveau-dossier.png" alt="Formulaire nouveau dossier" /><figcaption>Nouveau dossier : client, réception, véhicule, pannes et état d’entrée.</figcaption></figure>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Identifier le client</h4><p>Nom et téléphone sont obligatoires. Pour un nouveau client, l’application le crée ; pour un client existant, vérifiez le numéro avant de saisir.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Renseigner le véhicule</h4><p>Immatriculation, marque, modèle, châssis, type, carburant, kilométrage et service. Le numéro de châssis et l’immatriculation servent à rapprocher les documents.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Décrire les pannes et l’état</h4><p>Pannes une par ligne. Contrôlez les pneus, jantes, documents présents, éléments abîmés et niveaux. Un état précis protège le garage lors de la restitution.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Faire signer les 3 acteurs</h4><p><b>Réceptionniste</b>, <b>chauffeur/client</b> et <b>responsable garage</b> : dessin tactile ou téléversement d’un scan PNG/JPG/WEBP. Les signatures sont enregistrées dans le dossier.</p></div></div>
+  <figure class="small"><img src="images-guide/25-signatures.png" alt="Signatures d’entrée" /><figcaption>Bloc « Signatures d’entrée » : trois boutons pour capturer ou téléverser chaque signature.</figcaption></figure>
+  <div class="callout tip"><b class="t">Astuce</b> Si le client a signé sur papier, prenez une photo nette puis utilisez <b>Téléverser un scan</b>. Vérifiez que la signature est bien dans le cadre avant d’enregistrer.</div>
+</section>
+
+<!-- ================= 6. EXPERTISE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 6 · Expertise</span></div>
+  <h2 class="chapter">6 · Établir la fiche d’expertise</h2>
+  <p class="lead">L’expertise transforme les déclarations du client en diagnostic technique validé par le responsable.</p>
+  <div class="two-col">
+    <div class="card">
+      <h4>À compléter</h4>
+      <ul>
+        <li><b>Mission</b> : objet de l’intervention.</li>
+        <li><b>Problèmes constatés</b> : symptômes observés.</li>
+        <li><b>Analyse</b> : causes identifiées.</li>
+        <li><b>Recommandations</b> : réparations et pièces.</li>
+        <li><b>Priorité</b> et <b>durée estimée</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Après validation</h4>
+      <ul>
+        <li>L’étape passe à <b>Devis</b>.</li>
+        <li>Le PDF d’expertise est disponible.</li>
+        <li>Les recommandations servent de base aux lignes du devis.</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="small"><img src="images-guide/05-dossier-haut.png" alt="Dossier et expertise" /><figcaption>Dossier ouvert : la frise d’étapes, la fiche et le rapport d’expertise. Le bouton PDF télécharge le rapport.</figcaption></figure>
+  <h3>Bonnes pratiques</h3>
+  <ul>
+    <li>Décrire des faits observés, pas des suppositions.</li>
+    <li>Indiquer la priorité : normale, urgente ou immobilisante.</li>
+    <li>Ne pas valider l’expertise sans avoir vérifié le kilométrage et le véhicule.</li>
+    <li>Le devis doit reprendre les opérations recommandées ; sinon, justifier dans les conditions.</li>
+  </ul>
+  <div class="callout warn"><b class="t">Attention</b> Une expertise validée ne doit pas être modifiée après l’émission du devis sans accord du contrôleur. En cas d’erreur, contactez l’administrateur plutôt que de recréer un dossier.</div>
+</section>
+
+<!-- ================= 7. DEVIS ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 7 · Devis</span></div>
+  <h2 class="chapter">7 · Créer le devis et le faire accepter</h2>
+  <p class="lead">Le devis est le document commercial de référence. La facture et la proforma utiliseront ensuite le même modèle, avec le même contenu.</p>
+  <figure class="large"><img src="images-guide/06-devis-bc.png" alt="Devis dans le dossier" /><figcaption>Étape 3 : lignes du devis, conditions, totaux et bouton PDF. Le devis doit être accepté avant le bon de commande.</figcaption></figure>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ajouter les lignes</h4><p>Choisissez <b>Pièce</b> ou <b>Main-d’œuvre</b>, la désignation, la référence, la quantité et le prix unitaire. Le total se calcule automatiquement.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Renseigner les conditions</h4><p>Validité, garantie, délai et conditions de règlement. Les conditions apparaissent sur le PDF et protègent les deux parties.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Enregistrer puis faire accepter</h4><p>Le devis est d’abord enregistré. Ensuite, utilisez <b>Accepter le devis</b> avec la signature du client. Une fois accepté, il débloque le bon de commande.</p></div></div>
+  <h3>À vérifier avant l’envoi</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Le fond</h4>
+      <ul>
+        <li>Nom du client et téléphone exacts.</li>
+        <li>Véhicule, immatriculation et kilométrage cohérents.</li>
+        <li>Chaque ligne correspond à une opération réelle.</li>
+        <li>Prix unitaires et remises vérifiés.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>La forme</h4>
+      <ul>
+        <li>Conditions de validité et de garantie renseignées.</li>
+        <li>Totaux HT, TVA, retenue et net à payer relus.</li>
+        <li>PDF ouvert et vérifié avant envoi.</li>
+        <li>Accord client obtenu avant le BC.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout tip"><b class="t">Astuce</b> Le devis et la facture partagent le même modèle. Pour vérifier le rendu final, cliquez sur <b>PDF</b> après l’enregistrement : le fichier est généré avec les données réelles du dossier.</div>
+</section>
+
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 7 · Le document devis</span></div>
+  <h2 class="chapter">7 bis · Le document devis généré</h2>
+  <p class="lead">Le PDF de devis est le document remis au client. Il contient exactement les informations qui seront reprises dans la proforma et la facture, avec le même modèle.</p>
+  <figure class="doc"><img src="images-guide/devis-document.png" alt="Modèle de devis CPS" style="max-height:150mm" /><figcaption>Modèle de devis CPS : en-tête officiel, client, véhicule, lignes, totaux, conditions, règlement et signatures.</figcaption></figure>
+  <div class="two-col">
+    <div><h4>Informations reprises dans la facture</h4><ul><li>Client, véhicule et dossier.</li><li>Lignes, quantités et prix.</li><li>TVA/retenue selon le profil.</li><li>Conditions et signatures.</li></ul></div>
+    <div><h4>À contrôler sur le PDF</h4><ul><li>Aucun champ vide ou « — » anormal.</li><li>Montant en lettres correct.</li><li>Date de validité cohérente.</li><li>Signature du client présente après accord.</li></ul></div>
+  </div>
+  <div class="callout info"><b class="t">Un seul modèle</b> Le devis, la proforma et la facture sont générés par le même composant. Seuls le titre et les dates propres au document changent.</div>
+</section>
+
+<!-- ================= 8. BC ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 8 · Bon de commande</span></div>
+  <h2 class="chapter">8 · Enregistrer le bon de commande client</h2>
+  <p class="lead">Le BC client est la preuve de commande. Il est obligatoire avant la proforma. Il peut être reçu par e-mail ou en présentiel, avec un scan joint.</p>
+  <figure class="large"><img src="images-guide/09-bon-commande-form.png" alt="Formulaire bon de commande" /><figcaption>Formulaire BC : numéro client, date, OR client, VIN, immatriculation, fournisseur, magasin et ligne détaillée.</figcaption></figure>
+  <h3>Champs à reprendre du BC client</h3>
+  <ul>
+    <li>Numéro de commande, date de commande et source (e-mail / présentiel).</li>
+    <li>Code fournisseur, code magasin, utilisateur ou demandeur.</li>
+    <li><b>N° d’OR client</b> (ex. WO0057656), distinct de notre OR interne.</li>
+    <li>VIN et immatriculation, adresse de livraison.</li>
+    <li>Référence, désignation, quantité, unité, coût unitaire, HT, TVA et TTC.</li>
+    <li>Date de signature et scan/PDF du BC.</li>
+  </ul>
+  <div class="callout info"><b class="t">Dossier historique CFAO</b> Les 3 BC CFAO importés affichent un avertissement lorsque la fiche d’enregistrement, l’expertise et le devis antérieurs ne sont pas fournis. Le BC et son accusé PDF restent consultables.</div>
+  <h3>Contrôle avant validation</h3>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Vérifier l’identité du véhicule</h4><p>Le VIN et l’immatriculation doivent correspondre au dossier et au BC. Un VIN erroné fausse tous les documents suivants.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Rapprocher les montants</h4><p>Comparez le total TTC du BC avec le devis accepté. En cas d’écart, corrigez le BC ou demandez une validation avant la proforma.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Joindre le document source</h4><p>Ajoutez le scan ou le PDF du BC client. Le justificatif reste dans le dossier et dans l’accusé de réception.</p></div></div>
+</section>
+
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 8 · Accusé de réception</span></div>
+  <h2 class="chapter">8 bis · L’accusé de réception du BC</h2>
+  <p class="lead">Après enregistrement, l’application génère un accusé de réception CPS qui reprend la structure du bon de commande client et les montants réels.</p>
+  <figure class="doc"><img src="images-guide/bon-commande-document.png" alt="Accusé de réception BC" style="max-height:150mm" /><figcaption>Accusé de réception CPS : reprend la structure du BC client et les montants réels.</figcaption></figure>
+  <div class="two-col">
+    <div><h4>Ce que l’accusé reprend</h4><ul><li>N° de commande et date.</li><li>N° OR client, VIN, immatriculation.</li><li>Fournisseur, magasin, utilisateur.</li><li>Ligne, HT, TVA, TTC.</li></ul></div>
+    <div><h4>Ce qu’il faut vérifier</h4><ul><li>Le bon client et le bon véhicule.</li><li>Le montant TTC identique au BC.</li><li>La date de signature.</li><li>La présence du scan joint.</li></ul></div>
+  </div>
+  <div class="callout warn"><b class="t">Contrôle avant validation</b> Vérifier que le montant TTC du BC correspond au devis accepté. En cas d’écart, ne pas générer la proforma : demander une correction au client ou au contrôleur.</div>
+</section>
+
+<!-- ================= 9. PROFORMA ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 9 · Proforma</span></div>
+  <h2 class="chapter">9 · Générer et valider la proforma</h2>
+  <p class="lead">La proforma est générée depuis le devis accepté et le BC enregistré. Elle porte la mention « ne vaut pas encaissement » et doit être validée avant les travaux.</p>
+  <figure class="large"><img src="images-guide/07-proforma-facture.png" alt="Proforma dans le dossier" /><figcaption>Étape 5 : numéro de proforma, net à payer et bouton de validation. Le PDF est disponible avant validation.</figcaption></figure>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Générer la proforma</h4><p>Cliquez sur <b>Générer la proforma</b>. Le numéro dépend du profil de facturation du client.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Contrôler les montants</h4><p>Vérifiez les lignes, la TVA, la retenue et le net à payer. La proforma reprend les informations du devis et du bon de commande.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Valider pour démarrer les travaux</h4><p>Le bouton <b>Valider la proforma et démarrer les travaux</b> fait passer le dossier à l’étape Travaux.</p></div></div>
+  <div class="two-col">
+    <div class="card"><h4>Après validation</h4><ul><li>Le dossier passe à l’étape Travaux.</li><li>La proforma reste consultable dans le dossier.</li><li>Les pièces peuvent être préparées et le picklist créé.</li></ul></div>
+    <div class="card"><h4>Erreurs à éviter</h4><ul><li>Valider sans avoir relu les totaux.</li><li>Modifier les lignes après validation sans accord.</li><li>Confondre proforma et facture définitive.</li></ul></div>
+  </div>
+  <div class="callout tip"><b class="t">Astuce</b> La proforma est le document à envoyer au client pour accord de travaux. La facture définitive ne doit être établie qu’après le picklist validé.</div>
+</section>
+
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 9 · Document proforma</span></div>
+  <h2 class="chapter">9 bis · Le document proforma</h2>
+  <p class="lead">La proforma est le devis accepté transformé en facture provisoire. Elle porte la mention « ne vaut pas encaissement » et doit être validée avant les travaux.</p>
+  <figure class="doc"><img src="images-guide/proforma-document.png" alt="Facture proforma" style="max-height:150mm" /><figcaption>Modèle proforma : identique au devis, avec le titre « FACTURE PROFORMA » et la mention de non-encaissement.</figcaption></figure>
+  <div class="two-col">
+    <div><h4>Identique au devis</h4><ul><li>Mise en page et blocs.</li><li>Client, véhicule et lignes.</li><li>Totaux et montant en lettres.</li><li>Règlement et signatures.</li></ul></div>
+    <div><h4>Spécifique proforma</h4><ul><li>Titre « FACTURE PROFORMA ».</li><li>Mention « ne vaut pas encaissement ».</li><li>Numéro de proforma.</li><li>Validation avant travaux.</li></ul></div>
+  </div>
+  <div class="callout info"><b class="t">Après validation</b> La proforma devient la base de la facture définitive. La facture finale reprendra le même modèle et les mêmes informations, avec les lignes réellement validées au picklist.</div>
+</section>
+
+<!-- ================= 10. TRAVAUX / FACTURE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 10 · Travaux &amp; facture</span></div>
+  <h2 class="chapter">10 · Travaux, picklist et facture finale</h2>
+  <p class="lead">Le picklist est la liste des pièces réellement posées et de la main-d’œuvre. La facture finale se base sur le picklist validé : c’est la garantie que le client paie ce qui a été livré.</p>
+  <figure class="small"><img src="images-guide/08-travaux-picklist.png" alt="Travaux et facture finale" /><figcaption>Étapes 6-7 : travaux, validation de la proforma et génération de la facture finale.</figcaption></figure>
+  <div class="flow">
+    <div class="box"><b>Créer</b><span>Picklist avec les pièces et la main-d’œuvre prévues.</span></div>
+    <div class="box"><b>Approuver</b><span>Validation administrateur.</span></div>
+    <div class="box"><b>Signer</b><span>Signature du contrôleur / responsable.</span></div>
+    <div class="box"><b>Livrer</b><span>Sortie de stock et remise des pièces.</span></div>
+  </div>
+  <h3>Générer la facture finale</h3>
+  <ul>
+    <li>Le dossier doit être à l’étape <b>Travaux</b> ou <b>Proforma</b>.</li>
+    <li>Un picklist doit être <b>SIGNÉ</b> ou <b>LIVRÉ</b>.</li>
+    <li>Les lignes facturées reprennent les pièces du picklist et la main-d’œuvre.</li>
+    <li>Le numéro de facture est généré selon le profil client.</li>
+  </ul>
+  <div class="two-col">
+    <div class="card"><h4>Avant de générer</h4><ul><li>Picklist signé et livré.</li><li>Pièces réellement posées vérifiées.</li><li>Main-d’œuvre et heures contrôlées.</li><li>Proforma toujours valide.</li></ul></div>
+    <div class="card"><h4>Après génération</h4><ul><li>Facture PDF archivée dans le dossier.</li><li>Paiement enregistré dans Paiements.</li><li>Solde suivi dans Recouvrement.</li><li>Bordereau de livraison possible.</li></ul></div>
+  </div>
+  <div class="callout danger"><b class="t">Facture bloquée ?</b> Si le bouton de facture finale est indisponible, c’est que le picklist n’est pas signé/livré. Terminez la validation du picklist avant de facturer.</div>
+</section>
+
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 10 · Document facture</span></div>
+  <h2 class="chapter">10 bis · Le document facture</h2>
+  <p class="lead">La facture finale utilise le même modèle que le devis et la proforma. Elle reprend les informations du dossier et les lignes validées au picklist.</p>
+  <figure class="doc"><img src="images-guide/facture-document.png" alt="Facture finale" style="max-height:150mm" /><figcaption>Facture finale : même modèle que le devis, mêmes informations, titre « FACTURE ».</figcaption></figure>
+  <div class="two-col">
+    <div><h4>Ce que la facture reprend</h4><ul><li>Client et véhicule.</li><li>Dossier, BC et référence devis.</li><li>Lignes et totaux.</li><li>Conditions et signatures.</li></ul></div>
+    <div><h4>Contrôles finaux</h4><ul><li>Numéro de facture et date.</li><li>Montant TTC et net à payer.</li><li>Profil TVA/IR du client.</li><li>Cohérence avec le picklist.</li></ul></div>
+  </div>
+  <div class="callout tip"><b class="t">Archivage</b> Téléchargez et archivez la facture PDF avant remise au client. Une facture émise ne doit pas être recréée pour une correction de forme.</div>
+</section>
+
+<!-- ================= 11. LIVRAISON ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 11 · Livraison</span></div>
+  <h2 class="chapter">11 · Bordereau de livraison</h2>
+  <p class="lead">Le bordereau atteste la remise du véhicule et des pièces. Il clôt le dossier et doit être signé par le client et le garage.</p>
+  <figure class="doc"><img src="images-guide/bordereau-document.png" alt="Bordereau de livraison" /><figcaption>Bordereau de livraison : client, véhicule, interventions, observations et signatures.</figcaption></figure>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Vérifier la facture</h4><p>La facture doit être établie. Un solde peut rester à recouvrer ; il est suivi dans <b>Recouvrement</b>.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Saisir le bordereau</h4><p>Renseignez la date de livraison, le service, le nom du client, le livreur et les observations (ex. « Après réparation, nous n’avons remarqué aucun défaut »).</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Faire signer et remettre le véhicule</h4><p>Le client signe le bordereau. Remettez les clés et les documents. Le dossier passe à l’étape <b>Livraison</b>.</p></div></div>
+  <h3>Après la remise</h3>
+  <div class="two-col">
+    <div class="card"><h4>Pour le dossier</h4><ul><li>Bordereau PDF archivé.</li><li>Dossier marqué Livraison.</li><li>Facture et paiement à jour.</li></ul></div>
+    <div class="card"><h4>Pour le client</h4><ul><li>Clés et véhicule remis.</li><li>Facture et bordereau remis.</li><li>Prochaine échéance d’entretien expliquée.</li></ul></div>
+  </div>
+  <div class="callout tip"><b class="t">Astuce</b> Imprimez le bordereau avant l’arrivée du client pour ne pas le faire attendre, mais ne le faites signer qu’après la vérification finale du véhicule.</div>
+</section>
+
+<!-- ================= 12. MAGASIN ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 12 · Magasin</span></div>
+  <h2 class="chapter">12 · Magasin, stock et alertes</h2>
+  <p class="lead">Le stock est mis à jour par les entrées et les sorties de picklist. Évitez les corrections manuelles : elles créent des écarts d’inventaire.</p>
+  <figure class="small"><img src="images-guide/11-magasin.png" alt="Magasin" /><figcaption>Magasin : recherche, inventaire, seuils d’alerte et prix des pièces.</figcaption></figure>
+  <div class="two-col">
+    <div>
+      <h4>Entrées de stock</h4>
+      <p>Enregistrez les achats ou retours avec la quantité et le prix. Une entrée doit être validée par le contrôleur ou l’administrateur avant d’être ajoutée au stock.</p>
+      <h4>Alertes</h4>
+      <p>Les pièces sous le seuil d’alerte sont signalées. Anticipez les commandes avant d’être en rupture, surtout pour les pièces à forte rotation.</p>
+    </div>
+    <div>
+      <h4>Sorties</h4>
+      <p>La sortie de stock ne se fait jamais à la main : elle découle de la livraison d’une picklist. Le stock est décrémenté automatiquement et un mouvement <b>SORTIE</b> est enregistré.</p>
+      <h4>Mouvements</h4>
+      <p>Consultez l’historique pour retrouver une pièce, un dossier ou une date. Chaque mouvement est rattaché à un document.</p>
+    </div>
+  </div>
+  <div class="callout warn"><b class="t">Stock insuffisant</b> Si vous ne pouvez pas livrer une pièce, enregistrez une entrée de stock validée ou corrigez la picklist avant la livraison. Ne modifiez pas le stock directement.</div>
+  <h3>Les règles d’or du magasin</h3>
+  <div class="two-col">
+    <div class="card"><h4>Traçabilité</h4><ul><li>Chaque entrée et sortie a un document.</li><li>Le mouvement SORTIE découle d’une picklist livrée.</li><li>Le stock ne se corrige pas à la main.</li></ul></div>
+    <div class="card"><h4>Anticipation</h4><ul><li>Consulter les alertes chaque semaine.</li><li>Commander avant le seuil critique.</li><li>Signaler les pièces introuvables au contrôleur.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 13. FACTURATION ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 13 · Factures &amp; paiements</span></div>
+  <h2 class="chapter">13 · Factures, paiements et recouvrement</h2>
+  <p class="lead">Après la facture, enregistrez les paiements et suivez les soldes. Le recouvrement permet de savoir qui doit combien et depuis quand.</p>
+  <div class="imgrow">
+    <figure><img src="images-guide/12-factures.png" alt="Factures" /><figcaption>Liste des factures : statut, client, montant et actions.</figcaption></figure>
+    <figure><img src="images-guide/22-creances.png" alt="Recouvrement" /><figcaption>Recouvrement : soldes impayés et échéances.</figcaption></figure>
+  </div>
+  <h3>Encaisser un paiement</h3>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Choisir la facture</h4><p>Ouvrez la facture concernée ou la page <b>Paiements</b>. Vérifiez le client, le montant et le solde restant.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Saisir le mode et le montant</h4><p>Espèces, virement, mobile money ou autre mode. Le montant ne doit pas dépasser le solde restant.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Vérifier le statut</h4><p>La facture passe à <b>PAYÉE</b> lorsque le solde est soldé. Sinon, elle reste en attente et apparaît dans le recouvrement.</p></div></div>
+  <figure class="small"><img src="images-guide/24-rapports.png" alt="Rapports" /><figcaption>Rapports : vue consolidée pour le suivi de l’activité et de la caisse.</figcaption></figure>
+  <div class="callout danger"><b class="t">Ne jamais dupliquer un paiement</b> Si un paiement a déjà été saisi, ne le recréez pas. Vérifiez l’historique de la facture ou contactez l’administrateur.</div>
+</section>
+
+<!-- ================= 14. MODELES & DOCS ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 14 · Modèles &amp; documents</span></div>
+  <h2 class="chapter">14 · Modèles de facturation et documents PDF</h2>
+  <p class="lead">Chaque client peut avoir sa propre formule : TVA, retenue IR/AIR, préfixe et numérotation. Les documents PDF reprennent automatiquement ces réglages.</p>
+  <figure class="small"><img src="images-guide/21-facturation-modeles.png" alt="Modèles de facturation" /><figcaption>Modèles de facturation : type de client, numérotation, TVA, retenue et documents associés.</figcaption></figure>
+  <div class="two-col">
+    <div>
+      <h4>Profils courants</h4>
+      <ul>
+        <li><b>Standard</b> : particulier, sans TVA ni retenue.</li>
+        <li><b>CFAO</b> : entreprise, préfixe CFAO, IR 2,2 %.</li>
+        <li><b>OLAM</b> : TTC + AIR.</li>
+        <li><b>Institutions</b> : TVA + AIR ou TVA + IR selon la convention.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Documents disponibles</h4>
+      <ul>
+        <li>Fiche d’enregistrement</li>
+        <li>Rapport d’expertise</li>
+        <li>Devis</li>
+        <li>Accusé de réception du BC</li>
+        <li>Facture proforma</li>
+        <li>Facture finale</li>
+        <li>Bordereau de livraison</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout info"><b class="t">Un seul modèle devis / facture</b> Le devis, la proforma et la facture utilisent la même mise en page et les mêmes informations. Seuls le titre et les dates changent. Les montants et mentions dépendent du profil de facturation du client.</div>
+  <div class="callout tip"><b class="t">Vérification avant impression</b> Ouvrez toujours le PDF depuis le dossier pour vérifier le nom du client, le véhicule, les lignes et les totaux. Un PDF ne se corrige pas après remise au client.</div>
+</section>
+
+<!-- ================= 15. CFAO HISTORIQUE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 15 · BC CFAO</span></div>
+  <h2 class="chapter">15 · Bons de commande CFAO et dossiers historiques</h2>
+  <p class="lead">Trois bons de commande CFAO Mobility ont été importés comme dossiers historiques : IT25523, CH340191 et CH059377.</p>
+  <figure class="small"><img src="images-guide/18-dossier-historique-cfao.png" alt="Dossier historique CFAO" /><figcaption>Dossier historique : les documents antérieurs manquants sont signalés ; le BC CFAO et son PDF restent disponibles.</figcaption></figure>
+  <table>
+    <tr><th>BC client</th><th>Dossier</th><th>Véhicule</th><th>Montant TTC</th></tr>
+    <tr><td>WO0057656</td><td>OR-2026-009</td><td>IT25523</td><td>559 688 FCFA</td></tr>
+    <tr><td>WO0058341</td><td>OR-2026-007</td><td>CH340191</td><td>122 626 FCFA</td></tr>
+    <tr><td>WO0061260</td><td>OR-2026-008</td><td>CH059377</td><td>156 684 FCFA</td></tr>
+  </table>
+  <h3>Points à vérifier</h3>
+  <ul>
+    <li>Modèle exact des véhicules : à confirmer (les BC ne l’indiquent pas).</li>
+    <li>Numéros de commande partiellement masqués sur les scans : références provisoires modifiables.</li>
+    <li>Étapes antérieures (enregistrement, expertise, devis) non fournies.</li>
+    <li>Règle TVA / IR à confirmer avant d’émettre une proforma depuis ces dossiers.</li>
+  </ul>
+  <div class="callout warn"><b class="t">Ne pas mélanger les références</b> Le <b>N° OR client</b> (WO…) n’est pas le numéro de dossier CPS. Les deux sont conservés et affichés sur l’accusé de réception.</div>
+</section>
+
+<!-- ================= 16. BOUTIQUE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 16 · Boutique</span></div>
+  <h2 class="chapter">16 · Boutique en ligne et commandes</h2>
+  <p class="lead">La boutique publique permet au client de commander des pièces disponibles et de payer par Orange Money ou de retirer à l’atelier.</p>
+  <figure class="small"><img src="images-guide/20-boutique.png" alt="Boutique publique" /><figcaption>Boutique publique : catalogue réel du magasin, panier et commande.</figcaption></figure>
+  <div class="two-col">
+    <div>
+      <h4>Côté client</h4>
+      <ul>
+        <li>Choisir les pièces et vérifier le stock.</li>
+        <li>Renseigner le mode de retrait/livraison.</li>
+        <li>Payer par Orange Money ou choisir le retrait.</li>
+        <li>Suivre la commande avec son numéro.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Côté personnel</h4>
+      <ul>
+        <li>Consulter <b>Commandes boutique</b> et les demandes de devis.</li>
+        <li>Vérifier le paiement avant préparation.</li>
+        <li>Valider la remise : le stock est décrémenté et un mouvement SORTIE est créé.</li>
+        <li>En cas de paiement manuel, valider la référence Orange Money.</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="small"><img src="images-guide/23-commandes-boutique.png" alt="Commandes boutique" /><figcaption>Commandes boutique : suivi des commandes et demandes de devis.</figcaption></figure>
+  <div class="callout warn"><b class="t">Stock et paiement</b> Ne préparez jamais une commande dont le paiement n’est pas vérifié. La validation de la remise met à jour le stock réel.</div>
+</section>
+
+<!-- ================= 17. ADMIN ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 17 · Administration</span></div>
+  <h2 class="chapter">17 · Administration, rôles et paramètres</h2>
+  <p class="lead">L’administrateur gère les comptes, les accès et les réglages globaux. Ces actions sont sensibles : elles doivent rester limitées aux personnes habilitées.</p>
+  <div class="imgrow">
+    <figure><img src="images-guide/16-utilisateurs.png" alt="Utilisateurs" /><figcaption>Utilisateurs : rôles, comptes et réinitialisation des mots de passe.</figcaption></figure>
+    <figure><img src="images-guide/15-vehicules.png" alt="Véhicules" /><figcaption>Véhicules : parc, clients et dossiers associés.</figcaption></figure>
+  </div>
+  <h3>Bonnes pratiques d’administration</h3>
+  <ul>
+    <li>Un compte par personne, avec le rôle minimal nécessaire.</li>
+    <li>Désactiver immédiatement un compte en cas de départ ou de perte de téléphone.</li>
+    <li>Ne jamais partager le compte administrateur.</li>
+    <li>Modifier un modèle de facturation avec prudence : cela change les prochains documents.</li>
+  </ul>
+  <div class="callout danger"><b class="t">Ne pas supprimer un dossier ou une facture</b> Les documents sont liés au stock, aux paiements et aux signatures. En cas d’erreur, contactez l’administrateur : on corrige avec les outils prévus, pas en supprimant.</div>
+  <h3>Réinitialiser un mot de passe</h3>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ouvrir la fiche utilisateur</h4><p>Dans <b>Utilisateurs</b>, repérez le compte concerné et cliquez sur <b>Mot de passe</b>.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Communiquer le mot de passe temporaire</h4><p>Remettez-le à l’utilisateur par un canal sûr. Demandez-lui de le changer dès la première connexion.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Vérifier l’accès</h4><p>L’utilisateur doit se connecter et retrouver uniquement les écrans correspondant à son rôle.</p></div></div>
+  <p class="note">Les pages <b>Paramètres</b> et <b>Mon compte</b> permettent de gérer les informations du garage et le mot de passe personnel.</p>
+</section>
+
+<!-- ================= 18. CHECKLIST & FAQ ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Chapitre 18 · Checklist &amp; FAQ</span></div>
+  <h2 class="chapter">18 · Checklist quotidienne et FAQ</h2>
+  <h3>Checklist du réceptionniste</h3>
+  <div class="checklist">
+    <div>☐ Dossier créé avec client et véhicule</div>
+    <div>☐ Pannes et état d’entrée décrits</div>
+    <div>☐ 3 signatures d’entrée présentes</div>
+    <div>☐ Expertise validée</div>
+    <div>☐ Devis enregistré et accepté</div>
+    <div>☐ BC reçu, saisi et scanné</div>
+    <div>☐ Proforma générée et validée</div>
+  </div>
+  <h3>Checklist du contrôleur</h3>
+  <div class="checklist">
+    <div>☐ Devis et BC cohérents</div>
+    <div>☐ TVA/retenue du bon profil</div>
+    <div>☐ Proforma validée</div>
+    <div>☐ Picklist signé</div>
+    <div>☐ Facture finale générée</div>
+    <div>☐ Paiement et solde vérifiés</div>
+  </div>
+  <h3>Checklist du magasinier</h3>
+  <div class="checklist">
+    <div>☐ Entrées de stock validées</div>
+    <div>☐ Picklist livré par le bon dossier</div>
+    <div>☐ Mouvement SORTIE présent</div>
+    <div>☐ Alertes stock traitées</div>
+    <div>☐ Commandes boutique vérifiées</div>
+  </div>
+  <h3>FAQ — questions fréquentes</h3>
+  <div class="faq-q">1. La facture finale est bloquée.</div>
+  <div class="faq-a">Vérifiez que le picklist est <b>SIGNÉ</b> ou <b>LIVRÉ</b>. Sans picklist validé, la facture ne peut pas être générée.</div>
+  <div class="faq-q">2. Le devis ne peut pas être accepté.</div>
+  <div class="faq-a">Le devis doit être enregistré, avec au moins une ligne. Vérifiez le rôle : seul un administrateur ou un contrôleur peut effectuer certaines validations.</div>
+  <div class="faq-q">3. Le BC est refusé.</div>
+  <div class="faq-a">Le BC exige un devis accepté. Vérifiez le numéro, le montant TTC et la source. Pour un dossier historique, l’avertissement est normal.</div>
+  <div class="faq-q">4. Les montants ne correspondent pas au devis.</div>
+  <div class="faq-a">Contrôlez le profil de facturation du client (TVA, IR/AIR) et le montant du BC. Ne générez pas la facture avant correction.</div>
+  <h3>Exercices pratiques</h3>
+  <p class="note">À réaliser sur un dossier de test, jamais avec les données d’un client réel.</p>
+  <ol>
+    <li>Créer un client particulier et son véhicule, puis faire signer les trois acteurs.</li>
+    <li>Valider une expertise avec deux problèmes constatés et une priorité normale.</li>
+    <li>Établir un devis avec une pièce et une ligne de main-d’œuvre, puis l’accepter.</li>
+    <li>Saisir un bon de commande avec un numéro, un VIN et un montant TTC.</li>
+    <li>Générer la proforma, la valider, puis créer un picklist et le faire signer.</li>
+    <li>Générer la facture finale, enregistrer un paiement partiel et vérifier le recouvrement.</li>
+  </ol>
+  <div class="callout tip"><b class="t">Validation de la formation</b> Le stagiaire doit être capable de refaire le parcours complet sans aide, puis de retrouver un dossier par son numéro OR, son client ou son immatriculation.</div>
+  <div class="footer-note">Le reste de la FAQ et les contacts se trouvent en annexe.</div>
+</section>
+
+<!-- ================= ANNEXE ================= -->
+<section class="page">
+  <div class="brandbar"><img src="images-guide/logo-cps.png" alt="" /><span class="name">GARAGES CPS MAROUA</span><span class="doc">Annexe · Contacts &amp; documents</span></div>
+  <h2 class="chapter">Annexe · Comptes, contacts et documents</h2>
+  <h3>Coordonnées officielles</h3>
+  <table>
+    <tr><th>Élément</th><th>Valeur</th></tr>
+    <tr><td>Garage</td><td>Garages CPS Maroua — Centre Polytechnique du Sahel (Sarl)</td></tr>
+    <tr><td>Adresse</td><td>BP 313 Maroua, face Stade Municipal — Cameroun</td></tr>
+    <tr><td>Téléphone</td><td>+237 694 44 49 35 / 677 51 43 38</td></tr>
+    <tr><td>E-mail</td><td>centrepolytechniquesahel@yahoo.com</td></tr>
+    <tr><td>Application</td><td>https://garage-cpsmaroua.vercel.app</td></tr>
+  </table>
+  <h3>Documents de référence</h3>
+  <ul>
+    <li>Guide du processus client : <b>docs/PROCESSUS-CPS.md</b></li>
+    <li>Modèle devis / facture : <b>docs/MODELE-DEVIS-FACTURE.md</b></li>
+    <li>Bons de commande CFAO : <b>docs/EXEMPLES-BC-CFAO.md</b></li>
+    <li>Exemples PDF : <b>docs/formation/modele-devis-demo.pdf</b> et <b>modele-facture-demo.pdf</b></li>
+  </ul>
+  <h3>En cas de problème</h3>
+  <p>Notez l’écran, le dossier concerné (numéro OR), le numéro de facture et l’heure. Contactez l’administrateur. Ne tentez pas de corriger une facture, un paiement ou un stock en modifiant directement la base.</p>
+  <div class="two-col" style="margin-top:18mm;">
+    <div>
+      <div class="signature-line">Responsable formation — nom et signature</div>
+    </div>
+    <div>
+      <div class="signature-line">Date de remise du guide</div>
+    </div>
+  </div>
+  <div class="callout tip" style="margin-top:14mm;"><b class="t">À retenir</b> Un dossier propre = un client identifié, un véhicule exact, une expertise validée, un devis accepté, un BC contrôlé, un picklist signé et une facture cohérente.</div>
+  <div class="footer-note">Guide de formation interne CPS Maroua — édition décembre 2026. Les captures proviennent de l’application de production.</div>
+</section>
+
+</body>
+</html>
