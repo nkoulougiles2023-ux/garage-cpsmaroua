@@ -167,11 +167,21 @@ Titre : **DEVIS N° DEV-AAAA-NNN**
 
 ### 4.4 Bon de commande
 
-Pas de modèle CPS fourni : c'est un document client externe (email ou papier). L'application doit :
-- Saisir : n° BC, date, client, véhicule, objet, montant, source (EMAIL / PRÉSENTIEL), date de réception, échéance, référence devis
-- Joindre le scan/PDF ou l'email
-- Rapprocher le montant du devis accepté et signaler les écarts
-- Générer un **accusé de réception / bon de commande atelier** reprenant l'en-tête CPS (optionnel)
+Les trois bons de commande CFAO Mobility transmis par la responsable (07/10, 13/10 et 28/10/2026) sont analysés dans [`docs/EXEMPLES-BC-CFAO.md`](EXEMPLES-BC-CFAO.md).
+
+L'application reprend désormais leur structure :
+- n° de commande client, date de commande, source (e-mail / présentiel) ;
+- code fournisseur, code magasin, utilisateur/demandeur ;
+- **N° d'OR client** distinct de notre `OR-AAAA-NNN` ;
+- VIN et immatriculation ;
+- adresse de livraison ;
+- ligne unique : référence, désignation, quantité, unité, coût unitaire, montant HT ;
+- TVA et total TTC ;
+- date de signature et scan/PDF du BC joint ;
+- un **accusé de réception CPS** reprend ces champs dans le PDF.
+
+Le BC client reste le document source (scan joint). L'accusé CPS est généré pour tracer la réception et le rapprochement avec le devis.
+
 
 ### 4.5 Proforma (d'après CPS01)
 

@@ -593,8 +593,27 @@ model BonCommande {
   montantRegle      Int               @default(0)
   dateReception     DateTime          @default(now())
   dateBon           DateTime?
+  dateCommande      DateTime?
   source            SourceBonCommande @default(PRESENTIEL)
   objet             String?
+  // Champs du bon de commande émis par le client (ex. CFAO Mobility)
+  codeFournisseur   String?
+  codeMagasin       String?
+  utilisateur       String?
+  numeroORClient    String?
+  vin               String?
+  immatriculation   String?
+  adresseLivraison  String?
+  reference         String?
+  designation       String?
+  quantite          Decimal?
+  unite             String?
+  coutUnitaire      Int?
+  montantHT         Int?
+  montantTVA        Int?
+  montantTTC        Int?
+  dateSignature     DateTime?
+  signatureClient   String?
   devisId           String?           @unique
   devis             Devis?            @relation(fields: [devisId], references: [id], onDelete: SetNull)
   dateEcheance      DateTime?

@@ -1,0 +1,20 @@
+-- AlterTable
+ALTER TABLE "BonCommande" ADD COLUMN     "adresseLivraison" TEXT,
+ADD COLUMN     "codeFournisseur" TEXT,
+ADD COLUMN     "codeMagasin" TEXT,
+ADD COLUMN     "coutUnitaire" INTEGER,
+ADD COLUMN     "dateCommande" TIMESTAMP(3),
+ADD COLUMN     "dateSignature" TIMESTAMP(3),
+ADD COLUMN     "designation" TEXT,
+ADD COLUMN     "immatriculation" TEXT,
+ADD COLUMN     "montantHT" INTEGER,
+ADD COLUMN     "montantTTC" INTEGER,
+ADD COLUMN     "montantTVA" INTEGER,
+ADD COLUMN     "numeroORClient" TEXT,
+ADD COLUMN     "quantite" DECIMAL(65,30),
+ADD COLUMN     "reference" TEXT,
+ADD COLUMN     "signatureClient" TEXT,
+ADD COLUMN     "unite" TEXT,
+ADD COLUMN     "utilisateur" TEXT,
+ADD COLUMN     "vin" TEXT;
+

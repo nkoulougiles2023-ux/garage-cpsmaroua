@@ -460,20 +460,57 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
 
   const numero = texte(d.numero);
   if (!numero) return { error: "Le numéro du bon de commande est obligatoire." };
-  const montant = Math.round(nombre(d.montant, ordre.devis.netAPayer));
+  const montant = Math.round(nombre(d.montantTTC ?? d.montant, ordre.devis.netAPayer));
   const source = texte(d.source) === "EMAIL" ? SourceBonCommande.EMAIL : SourceBonCommande.PRESENTIEL;
   const existant = ordre.bonsCommande[0];
+
+  // Le BC client (ex. CFAO Mobility) est conservé comme document source :
+  // numéro, OR client, VIN, immatriculation, ligne et montants HT/TVA/TTC.
+  let fichierData: Uint8Array<ArrayBuffer> | undefined;
+  let fichierNom = texte(d.fichierNom);
+  let fichierType = texte(d.fichierType);
+  let fichierTaille: number | undefined;
+  if (typeof d.fichierData === "string" && d.fichierData.startsWith("data:")) {
+    const virgule = d.fichierData.indexOf(",");
+    if (virgule > 0) {
+      const buffer = Buffer.from(d.fichierData.slice(virgule + 1), "base64");
+      if (buffer.length > 8 * 1024 * 1024) return { error: "Le scan du bon de commande dépasse 8 Mo." };
+      fichierData = buffer;
+      fichierTaille = buffer.length;
+    }
+  }
+
   const donnees = {
     numero,
-    dateBon: dateOuNull(d.dateBon) ?? new Date(),
+    dateBon: dateOuNull(d.dateCommande) ?? dateOuNull(d.dateBon) ?? new Date(),
+    dateCommande: dateOuNull(d.dateCommande) ?? dateOuNull(d.dateBon) ?? new Date(),
     source,
-    objet: texte(d.objet) ?? ordre.devis.objet,
+    objet: texte(d.objet) ?? texte(d.designation) ?? ordre.devis.objet,
+    codeFournisseur: texte(d.codeFournisseur),
+    codeMagasin: texte(d.codeMagasin),
+    utilisateur: texte(d.utilisateur),
+    numeroORClient: texte(d.numeroORClient),
+    vin: texte(d.vin) ?? ordre.vehicle.numeroChassis,
+    immatriculation: texte(d.immatriculation) ?? ordre.vehicle.matricule,
+    adresseLivraison: texte(d.adresseLivraison),
+    reference: texte(d.reference),
+    designation: texte(d.designation),
+    quantite: d.quantite === undefined || d.quantite === "" ? null : nombre(d.quantite, 1),
+    unite: texte(d.unite),
+    coutUnitaire: d.coutUnitaire === undefined || d.coutUnitaire === "" ? null : Math.round(nombre(d.coutUnitaire)),
+    montantHT: d.montantHT === undefined || d.montantHT === "" ? null : Math.round(nombre(d.montantHT)),
+    montantTVA: d.montantTVA === undefined || d.montantTVA === "" ? null : Math.round(nombre(d.montantTVA)),
+    montantTTC: d.montantTTC === undefined || d.montantTTC === "" ? montant : Math.round(nombre(d.montantTTC)),
     montant,
     dateReception: new Date(),
+    dateSignature: dateOuNull(d.dateSignature),
+    signatureClient: texte(d.signatureClient),
     notes: texte(d.notes),
     statut: "RECU" as const,
-    fichierNom: texte(d.fichierNom),
-    fichierType: texte(d.fichierType),
+    fichierNom,
+    fichierType,
+    fichierTaille,
+    fichierData,
   };
   const bon = existant
     ? await db.bonCommande.update({ where: { id: existant.id }, data: donnees })
