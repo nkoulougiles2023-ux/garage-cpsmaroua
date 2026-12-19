@@ -87,14 +87,16 @@ En complément du thème, le composant **Admin Dashboard Cards** de **WRAPCODERS
 - Thème clair et sombre appliqués, contrastes vérifiés.
 - Graphique et cartes KPI rendus sans erreur console côté client.
 - Build Next.js et déploiement production validés.
+
+
 ---
 
-## Finitions 19/12/2026 â€” CPS Motion Kit (10 signatures)
+## Finitions 19/12/2026 — CPS Motion Kit (10 signatures)
 
-Le thÃ¨me Sage Garden / Liquid Glass est prolongÃ© par le skill local **`cps-motion-design`** (`.agents/skills/cps-motion-design`, copie globale `~/.dsh/skills/`) : Floating Pill, Sliding Dot, Glass Bar, Center Button, Label Reveal, Curved Notch, Neon Glow, Emoji Bounce, Badge Count et Morph Blob. Les recettes sont dans `src/app/motion-kit.css` et le dÃ©tail dans [`DESIGN-MOTION.md`](DESIGN-MOTION.md). Le dock mobile (`src/components/layout/mobile-dock.tsx`) concentre glass bar, encoche courbe, bouton central, pastille active et point glissant ; le site public Â« papeterie Â» reste hors pÃ©rimÃ¨tre.
+Le thème Sage Garden / Liquid Glass est prolongé par le skill local **`cps-motion-design`** (`.agents/skills/cps-motion-design`, copie globale `~/.dsh/skills/`) : Floating Pill, Sliding Dot, Glass Bar, Center Button, Label Reveal, Curved Notch, Neon Glow, Emoji Bounce, Badge Count et Morph Blob. Les recettes sont dans `src/app/motion-kit.css` et le détail dans [`DESIGN-MOTION.md`](DESIGN-MOTION.md). Le dock mobile (`src/components/layout/mobile-dock.tsx`) concentre glass bar, encoche courbe, bouton central, pastille active et point glissant ; le site public « papeterie » reste hors périmètre.
 
 ---
 
 ## Charte des documents PDF (19/12/2026)
 
-Tous les PDF gÃ©nÃ©rÃ©s (dossier processus, OR, picklist, clÃ´ture, facture historique, attestation, bordereau de sortie) partagent dÃ©sormais la mÃªme charte : A4 portrait, banniÃ¨re `CPS1.png`, pied `CPS2.png`, en-tÃªte centrÃ© `EnteteDocument`, marges 30 pt, sections aÃ©rÃ©es et signatures en pied de page. Les 13 modÃ¨les du dossier de rÃ©fÃ©rence tiennent sur **une seule page** ; les modes compacts prennent le relais au-delÃ  de 6 Ã  10 lignes selon le document. DÃ©tail, seuils et vÃ©rifications : [`DESIGN-PDF.md`](DESIGN-PDF.md) ; planche dâ€™ensemble : [`docs/pdf/apercus/planche-uniformite.png`](pdf/apercus/planche-uniformite.png).
+Tous les PDF générés (dossier processus, OR, picklist, clôture, facture historique, attestation, bordereau de sortie) partagent désormais la même charte : A4 portrait, bannière `CPS1.png`, pied `CPS2.png`, en-tête centré `EnteteDocument`, marges 30 pt, sections aérées et signatures en pied de page. Les 13 modèles du dossier de référence tiennent sur **une seule page** ; les modes compacts prennent le relais au-delà de 5 à 10 lignes/tâches selon le document, et l’espacement entre sections est régulier de 25 à 55 pt sans grand vide en bas. Détail, seuils et vérifications : [`DESIGN-PDF.md`](DESIGN-PDF.md) ; planche d’ensemble : [`docs/pdf/apercus/planche-uniformite.png`](pdf/apercus/planche-uniformite.png).

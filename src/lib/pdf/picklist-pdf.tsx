@@ -10,36 +10,37 @@ const s = StyleSheet.create({
   carte: {
     borderWidth: 0.8,
     borderColor: couleurs.filet,
-    paddingHorizontal: 10,
-    paddingTop: 7,
-    paddingBottom: 6,
+    paddingHorizontal: 13,
+    paddingTop: 11,
+    paddingBottom: 10,
   },
+  carteCompact: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 7 },
   carteTitre: {
-    fontSize: 8.8,
+    fontSize: 9.6,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.3,
     color: VERT_CPS,
     borderBottomWidth: 0.6,
     borderBottomColor: "#b8b5ac",
-    paddingBottom: 2.5,
-    marginBottom: 5,
+    paddingBottom: 3,
+    marginBottom: 7,
   },
-  infoGrille: { flexDirection: "row", columnGap: 22 },
+  infoGrille: { flexDirection: "row", columnGap: 26 },
   infoCol: { flex: 1 },
-  ligne: { flexDirection: "row", marginBottom: 4, alignItems: "flex-start" },
-  label: { width: 100, fontSize: 7.8, color: couleurs.gris },
-  valeur: { flex: 1, fontSize: 8.6, fontFamily: "Helvetica-Bold" },
+  ligne: { flexDirection: "row", marginBottom: 6, alignItems: "flex-start" },
+  label: { width: 106, fontSize: 8.7, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 9.5, fontFamily: "Helvetica-Bold" },
   sectionTitre: {
-    fontSize: 9,
+    fontSize: 10.2,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.35,
     color: VERT_CPS,
     borderBottomWidth: 0.8,
     borderBottomColor: VERT_CPS,
-    paddingBottom: 3,
-    marginBottom: 5,
+    paddingBottom: 4,
+    marginBottom: 7,
   },
   table: { borderWidth: 0.8, borderColor: couleurs.filet },
   thead: {
@@ -47,23 +48,23 @@ const s = StyleSheet.create({
     backgroundColor: "#ececea",
     borderBottomWidth: 0.8,
     borderBottomColor: couleurs.filet,
-    paddingVertical: 5,
-    paddingHorizontal: 5,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
   },
   tr: {
     flexDirection: "row",
     borderBottomWidth: 0.4,
     borderBottomColor: "#999999",
-    paddingVertical: 6,
-    paddingHorizontal: 5,
-    minHeight: 22,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    minHeight: 29,
   },
   trTache: { backgroundColor: "#f7f7f5" },
-  trCompact: { paddingVertical: 3.5, minHeight: 16 },
-  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
-  td: { fontSize: 8.6, lineHeight: 1.3 },
-  tdTache: { fontSize: 8.2, fontStyle: "italic", color: "#333333" },
-  tdCompact: { fontSize: 7.8 },
+  trCompact: { paddingVertical: 2.4, minHeight: 13 },
+  th: { fontSize: 8.4, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
+  td: { fontSize: 9.4, lineHeight: 1.35 },
+  tdTache: { fontSize: 8.8, fontStyle: "italic", color: "#333333" },
+  tdCompact: { fontSize: 7.4 },
   colNum: { width: "5%" },
   colDes: { width: "43%" },
   colQte: { width: "12%", textAlign: "center" },
@@ -71,7 +72,7 @@ const s = StyleSheet.create({
   colTot: { width: "21%", textAlign: "right" },
   totaux: {
     alignSelf: "flex-end",
-    width: 280,
+    width: 300,
     borderWidth: 0.8,
     borderColor: couleurs.filet,
   },
@@ -79,23 +80,32 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 4.5,
-    paddingHorizontal: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     borderBottomWidth: 0.4,
     borderBottomColor: "#bbbbbb",
   },
-  totalLabel: { fontSize: 8.4, color: couleurs.gris },
-  totalValeur: { fontSize: 8.8, fontFamily: "Helvetica-Bold" },
+  totalLabel: { fontSize: 9.2, color: couleurs.gris },
+  totalValeur: { fontSize: 9.8, fontFamily: "Helvetica-Bold" },
   totalFinal: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
     backgroundColor: VERT_CPS,
   },
-  totalFinalLabel: { fontSize: 8.8, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.3 },
-  totalFinalValeur: { fontSize: 10.2, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+  totalFinalLabel: { fontSize: 9.4, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.3 },
+  totalFinalValeur: { fontSize: 12, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+  note: {
+    fontSize: 9.2,
+    lineHeight: 1.55,
+    color: "#333333",
+    borderLeftWidth: 2,
+    borderLeftColor: VERT_CPS,
+    paddingLeft: 9,
+    paddingVertical: 2,
+  },
   signatures: { flexDirection: "row", justifyContent: "space-between" },
   vide: { fontSize: 8.5, color: couleurs.gris, fontStyle: "italic" },
 });
@@ -128,7 +138,7 @@ export function PicklistPdf({ data }: { data: any }) {
             date={picklist.createdAt ? formatDate(picklist.createdAt) : null}
           />
 
-          <View style={s.carte}>
+          <View style={compact ? [s.carte, s.carteCompact] : s.carte}>
             <Text style={s.carteTitre}>Références du picklist</Text>
             <View style={s.infoGrille}>
               <View style={s.infoCol}>
@@ -202,6 +212,12 @@ export function PicklistPdf({ data }: { data: any }) {
               <Text style={s.totalFinalValeur}>{formatMontant(picklist.montantTotal)}</Text>
             </View>
           </View>
+
+          <Text style={s.note}>
+            La présente liste autorise la remise des pièces et de la main d&apos;œuvre décrites
+            ci-dessus. Les signatures du chauffeur, du contrôleur et de l&apos;administrateur valent
+            réception.
+          </Text>
 
           <View style={s.signatures} wrap={false}>
             <BlocSignature

@@ -8,8 +8,8 @@ const VERT_CPS = "#2f4a3a";
 const s = StyleSheet.create({
   corps: { flexGrow: 1, justifyContent: "space-between" },
   intro: {
-    fontSize: 9.3,
-    lineHeight: 1.62,
+    fontSize: 9.8,
+    lineHeight: 1.68,
     textAlign: "justify",
   },
   introCompact: { fontSize: 8.7, lineHeight: 1.48 },
@@ -17,24 +17,24 @@ const s = StyleSheet.create({
     borderWidth: 0.8,
     borderColor: couleurs.filet,
     backgroundColor: "#fafaf8",
-    paddingVertical: 9,
-    paddingHorizontal: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
   },
   infoGrid: { flexDirection: "row", columnGap: 22 },
   infoCol: { flex: 1 },
-  infoLigne: { flexDirection: "row", marginBottom: 4.5, alignItems: "flex-start" },
-  infoLabel: { width: 95, fontSize: 7.6, color: couleurs.gris, textTransform: "uppercase", letterSpacing: 0.25, paddingTop: 1 },
-  infoValeur: { flex: 1, fontSize: 8.7, fontFamily: "Helvetica-Bold" },
+  infoLigne: { flexDirection: "row", marginBottom: 6, alignItems: "flex-start" },
+  infoLabel: { width: 98, fontSize: 8.4, color: couleurs.gris, textTransform: "uppercase", letterSpacing: 0.25, paddingTop: 1 },
+  infoValeur: { flex: 1, fontSize: 9.4, fontFamily: "Helvetica-Bold" },
   sectionTitre: {
-    fontSize: 9,
+    fontSize: 10.2,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.35,
     color: VERT_CPS,
     borderBottomWidth: 0.8,
     borderBottomColor: VERT_CPS,
-    paddingBottom: 3,
-    marginBottom: 6,
+    paddingBottom: 4,
+    marginBottom: 8,
   },
   colRef: { width: "30%" },
   colDes: { width: "50%" },
@@ -43,39 +43,48 @@ const s = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 0.4,
     borderBottomColor: "#999999",
-    paddingVertical: 6,
-    paddingHorizontal: 5,
-    minHeight: 22,
+    paddingVertical: 9,
+    paddingHorizontal: 6,
+    minHeight: 28,
   },
-  tableLigneCompact: { paddingVertical: 3.5, minHeight: 16 },
+  tableLigneCompact: { paddingVertical: 2.4, minHeight: 13 },
   entete: {
     flexDirection: "row",
     backgroundColor: "#ececea",
     borderWidth: 0.8,
     borderColor: couleurs.filet,
-    paddingVertical: 5,
-    paddingHorizontal: 5,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
   },
   enteteCompact: { paddingVertical: 3.5 },
-  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.25 },
-  td: { fontSize: 8.5, lineHeight: 1.3 },
+  th: { fontSize: 8.4, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.25 },
+  td: { fontSize: 9.4, lineHeight: 1.35 },
   dernier: { borderBottomWidth: 0.8, borderBottomColor: couleurs.filet },
   observation: {
     borderLeftWidth: 2,
     borderLeftColor: VERT_CPS,
-    paddingLeft: 9,
-    paddingVertical: 2,
+    paddingLeft: 10,
+    paddingVertical: 3,
   },
   observationLabel: {
-    fontSize: 8,
+    fontSize: 8.6,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.3,
     color: VERT_CPS,
-    marginBottom: 3,
+    marginBottom: 4,
   },
-  observationTexte: { fontSize: 9, lineHeight: 1.55 },
-  politesse: { fontSize: 9, lineHeight: 1.55, color: "#333333" },
+  observationTexte: { fontSize: 9.6, lineHeight: 1.6 },
+  politesse: { fontSize: 9.5, lineHeight: 1.6, color: "#333333" },
+  note: {
+    fontSize: 9.2,
+    lineHeight: 1.55,
+    color: "#333333",
+    borderLeftWidth: 2,
+    borderLeftColor: VERT_CPS,
+    paddingLeft: 10,
+    paddingVertical: 2,
+  },
   signatures: { flexDirection: "row", justifyContent: "space-between" },
 });
 
@@ -97,7 +106,7 @@ export function BordereauLivraisonPdf({ data }: { data: any }) {
   const client = vehicle.client ?? {};
   const lignes = normaliserLignes(bordereau.lignes);
   const service = bordereau.service || or.serviceDorigine || "—";
-  const compact = lignes.length > 8;
+  const compact = lignes.length > 6;
   const nomClient =
     bordereau.clientNom || `${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "—";
 
@@ -206,6 +215,11 @@ export function BordereauLivraisonPdf({ data }: { data: any }) {
           <Text style={s.politesse}>
             Nous restons ouverts à toutes vos préoccupations. Dans l&apos;attente d&apos;une suite
             favorable, recevez nos salutations les plus distinguées.
+          </Text>
+
+          <Text style={s.note}>
+            Le client reconnaît avoir réceptionné le véhicule et les éléments listés ci-dessus en bon
+            état apparent, après vérification contradictoire.
           </Text>
 
           <View style={s.signatures}>

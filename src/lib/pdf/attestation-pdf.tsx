@@ -9,41 +9,42 @@ const VERT_CPS = "#2f4a3a";
 
 const s = StyleSheet.create({
   corps: { flexGrow: 1, justifyContent: "space-between" },
-  paragraphe: { fontSize: 9.4, lineHeight: 1.62, textAlign: "justify" },
+  paragraphe: { fontSize: 10, lineHeight: 1.7, textAlign: "justify" },
+  paragrapheCompact: { fontSize: 9.2, lineHeight: 1.55 },
   carte: {
     borderWidth: 0.8,
     borderColor: couleurs.filet,
-    paddingHorizontal: 10,
-    paddingTop: 7,
-    paddingBottom: 5,
+    paddingHorizontal: 13,
+    paddingTop: 11,
+    paddingBottom: 9,
     backgroundColor: "#fafaf8",
   },
   carteTitre: {
-    fontSize: 8.8,
+    fontSize: 9.6,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.3,
     color: VERT_CPS,
     borderBottomWidth: 0.6,
     borderBottomColor: "#b8b5ac",
-    paddingBottom: 2.5,
-    marginBottom: 5,
+    paddingBottom: 3,
+    marginBottom: 7,
   },
-  infoGrille: { flexDirection: "row", columnGap: 20 },
+  infoGrille: { flexDirection: "row", columnGap: 24 },
   infoCol: { flex: 1 },
-  ligne: { flexDirection: "row", marginBottom: 4, alignItems: "flex-start" },
-  label: { width: 108, fontSize: 7.9, color: couleurs.gris },
-  valeur: { flex: 1, fontSize: 8.7, fontFamily: "Helvetica-Bold" },
+  ligne: { flexDirection: "row", marginBottom: 6, alignItems: "flex-start" },
+  label: { width: 112, fontSize: 8.7, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 9.4, fontFamily: "Helvetica-Bold" },
   sectionTitre: {
-    fontSize: 9,
+    fontSize: 10.2,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.35,
     color: VERT_CPS,
     borderBottomWidth: 0.8,
     borderBottomColor: VERT_CPS,
-    paddingBottom: 3,
-    marginBottom: 5,
+    paddingBottom: 4,
+    marginBottom: 7,
   },
   table: { borderWidth: 0.8, borderColor: couleurs.filet },
   thead: {
@@ -51,21 +52,21 @@ const s = StyleSheet.create({
     backgroundColor: "#ececea",
     borderBottomWidth: 0.8,
     borderBottomColor: couleurs.filet,
-    paddingVertical: 5,
-    paddingHorizontal: 5,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
   },
   tr: {
     flexDirection: "row",
     borderBottomWidth: 0.4,
     borderBottomColor: "#999999",
-    paddingVertical: 6,
-    paddingHorizontal: 5,
-    minHeight: 22,
+    paddingVertical: 9,
+    paddingHorizontal: 6,
+    minHeight: 28,
   },
-  trCompact: { paddingVertical: 3.5, minHeight: 16 },
-  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
-  td: { fontSize: 8.6, lineHeight: 1.3 },
-  tdCompact: { fontSize: 7.8 },
+  trCompact: { paddingVertical: 2, minHeight: 12 },
+  th: { fontSize: 8.4, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
+  td: { fontSize: 9.4, lineHeight: 1.35 },
+  tdCompact: { fontSize: 7.4 },
   colNum: { width: "6%" },
   colDes: { width: "48%" },
   colQte: { width: "11%", textAlign: "center" },
@@ -73,7 +74,7 @@ const s = StyleSheet.create({
   colTot: { width: "18%", textAlign: "right" },
   totaux: {
     alignSelf: "flex-end",
-    width: 280,
+    width: 300,
     borderWidth: 0.8,
     borderColor: couleurs.filet,
   },
@@ -81,8 +82,8 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 4.5,
-    paddingHorizontal: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
     borderBottomWidth: 0.4,
     borderBottomColor: "#bbbbbb",
   },
@@ -94,10 +95,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     backgroundColor: VERT_CPS,
   },
-  totalLabel: { fontSize: 8.4, color: couleurs.gris },
-  totalValeur: { fontSize: 8.8, fontFamily: "Helvetica-Bold" },
-  totalLabelForte: { fontSize: 8.7, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.25 },
-  totalValeurForte: { fontSize: 10, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+  totalLigneCompact: { paddingVertical: 4 },
+  totalLigneForteCompact: { paddingVertical: 4 },
+  totalLabel: { fontSize: 9.2, color: couleurs.gris },
+  totalValeur: { fontSize: 9.8, fontFamily: "Helvetica-Bold" },
+  totalLabelForte: { fontSize: 9.2, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.25 },
+  totalValeurForte: { fontSize: 11, fontFamily: "Helvetica-Bold", color: "#ffffff" },
   signature: { alignItems: "flex-end" },
   montant: { fontFamily: "Helvetica-Bold" },
 });
@@ -123,7 +126,7 @@ export function AttestationPdf({ data }: { data: any }) {
   });
   const netAPayer = calcul.netAPayer;
   const nomClient = `${client.prenom ?? ""} ${client.nom ?? ""}`.trim();
-  const compact = pieces.length > 8;
+  const compact = pieces.length > 5;
   const tdStyle = (...extra: any[]) => [s.td, ...(compact ? [s.tdCompact] : []), ...extra];
 
   return (
@@ -136,7 +139,7 @@ export function AttestationPdf({ data }: { data: any }) {
             date={facture.dateEmission ? formatDate(facture.dateEmission) : null}
           />
 
-          <Text style={s.paragraphe}>
+          <Text style={compact ? [s.paragraphe, s.paragrapheCompact] : s.paragraphe}>
             Nous, <Text style={{ fontFamily: "Helvetica-Bold" }}>GARAGES CPS MAROUA</Text> — Centre
             Polytechnique du Sahel (Sarl), BP 313 Maroua, face Stade Municipal, immatriculée sous le
             RC/MVR/18/B/063 — attestons par la présente que la société / le client{" "}
@@ -149,6 +152,8 @@ export function AttestationPdf({ data }: { data: any }) {
             <Text style={s.carteTitre}>Véhicule et intervention</Text>
             <View style={s.infoGrille}>
               <View style={s.infoCol}>
+                <View style={s.ligne}><Text style={s.label}>Client</Text><Text style={s.valeur}>{nomClient}</Text></View>
+                <View style={s.ligne}><Text style={s.label}>Téléphone</Text><Text style={s.valeur}>{client.telephone || "—"}</Text></View>
                 <View style={s.ligne}><Text style={s.label}>Véhicule</Text><Text style={s.valeur}>{vehicle ? `${vehicle.marque} ${vehicle.modele}` : "—"}</Text></View>
                 <View style={s.ligne}><Text style={s.label}>Immatriculation</Text><Text style={s.valeur}>{vehicle?.matricule ?? "—"}</Text></View>
                 <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Ordre de réparation</Text><Text style={s.valeur}>{or?.numeroOR ?? "—"}</Text></View>
@@ -156,7 +161,8 @@ export function AttestationPdf({ data }: { data: any }) {
               <View style={s.infoCol}>
                 <View style={s.ligne}><Text style={s.label}>Date d&apos;entrée</Text><Text style={s.valeur}>{or?.dateEntree ? formatDate(or.dateEntree) : "—"}</Text></View>
                 <View style={s.ligne}><Text style={s.label}>Date de sortie</Text><Text style={s.valeur}>{or?.dateSortie ? formatDate(or.dateSortie) : "—"}</Text></View>
-                <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Référence facture</Text><Text style={s.valeur}>{facture.numeroFacture}</Text></View>
+                <View style={s.ligne}><Text style={s.label}>Référence facture</Text><Text style={s.valeur}>{facture.numeroFacture}</Text></View>
+                <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Date de facture</Text><Text style={s.valeur}>{facture.dateEmission ? formatDate(facture.dateEmission) : "—"}</Text></View>
               </View>
             </View>
           </View>
@@ -192,7 +198,18 @@ export function AttestationPdf({ data }: { data: any }) {
 
           <View style={s.totaux}>
             {calcul.lignes.map((ligne, index) => (
-              <View key={`att-ligne-${index}`} style={ligne.forte ? s.totalLigneForte : s.totalLigne}>
+              <View
+                key={`att-ligne-${index}`}
+                style={
+                  ligne.forte
+                    ? compact
+                      ? [s.totalLigneForte, s.totalLigneForteCompact]
+                      : s.totalLigneForte
+                    : compact
+                      ? [s.totalLigne, s.totalLigneCompact]
+                      : s.totalLigne
+                }
+              >
                 <Text style={ligne.forte ? s.totalLabelForte : s.totalLabel}>{ligne.label}</Text>
                 <Text style={ligne.forte ? s.totalValeurForte : s.totalValeur}>
                   {ligne.negatif ? "- " : ""}
@@ -203,11 +220,11 @@ export function AttestationPdf({ data }: { data: any }) {
           </View>
 
           <View>
-            <Text style={s.paragraphe}>
+            <Text style={compact ? [s.paragraphe, s.paragrapheCompact] : s.paragraphe}>
               Arrêtée la présente attestation à la somme de{" "}
               <Text style={s.montant}>{montantEnLettres(netAPayer)}</Text>.
             </Text>
-            <Text style={[s.paragraphe, { marginTop: 5 }]}>
+            <Text style={[s.paragraphe, compact ? s.paragrapheCompact : {}, { marginTop: 5 }]}>
               La présente attestation est délivrée à l&apos;intéressé(e) pour servir et valoir ce que de
               droit.
             </Text>

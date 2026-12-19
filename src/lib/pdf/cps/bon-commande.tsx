@@ -5,19 +5,19 @@ import { formatDate } from "../shared-styles";
 
 const s = StyleSheet.create({
   corps: { flexGrow: 1, justifyContent: "space-between" },
-  bloc: { borderWidth: 0.8, borderColor: couleurs.filet, padding: 9 },
-  titreBloc: { fontSize: 9, fontFamily: "Helvetica-Bold", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.3 },
-  ligne: { flexDirection: "row", marginBottom: 4.5 },
-  label: { width: 150, fontSize: 8.4, color: couleurs.gris },
-  valeur: { flex: 1, fontSize: 8.8, fontFamily: "Helvetica-Bold" },
+  bloc: { borderWidth: 0.8, borderColor: couleurs.filet, padding: 11 },
+  titreBloc: { fontSize: 9.6, fontFamily: "Helvetica-Bold", marginBottom: 7, textTransform: "uppercase", letterSpacing: 0.3 },
+  ligne: { flexDirection: "row", marginBottom: 6 },
+  label: { width: 154, fontSize: 8.8, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 9.3, fontFamily: "Helvetica-Bold" },
   table: { borderWidth: 0.8, borderColor: couleurs.filet, marginTop: 6 },
-  head: { flexDirection: "row", backgroundColor: "#ececea", borderBottomWidth: 0.8, borderBottomColor: couleurs.filet, paddingVertical: 5, paddingHorizontal: 4 },
-  row: { flexDirection: "row", borderBottomWidth: 0.4, borderBottomColor: "#999999", paddingVertical: 5, paddingHorizontal: 4, minHeight: 22 },
-  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold" },
-  td: { fontSize: 8.3 },
-  total: { flexDirection: "row", justifyContent: "flex-end", paddingVertical: 3 },
-  totalLabel: { width: 150, textAlign: "right", paddingRight: 8, fontSize: 8.6 },
-  totalValue: { width: 105, textAlign: "right", fontSize: 8.9, fontFamily: "Helvetica-Bold" },
+  head: { flexDirection: "row", backgroundColor: "#ececea", borderBottomWidth: 0.8, borderBottomColor: couleurs.filet, paddingVertical: 6.5, paddingHorizontal: 5 },
+  row: { flexDirection: "row", borderBottomWidth: 0.4, borderBottomColor: "#999999", paddingVertical: 8, paddingHorizontal: 5, minHeight: 26 },
+  th: { fontSize: 8.2, fontFamily: "Helvetica-Bold" },
+  td: { fontSize: 9 },
+  total: { flexDirection: "row", justifyContent: "flex-end", paddingVertical: 4.5 },
+  totalLabel: { width: 155, textAlign: "right", paddingRight: 8, fontSize: 9 },
+  totalValue: { width: 108, textAlign: "right", fontSize: 9.4, fontFamily: "Helvetica-Bold" },
 });
 
 function formater(n: number) {

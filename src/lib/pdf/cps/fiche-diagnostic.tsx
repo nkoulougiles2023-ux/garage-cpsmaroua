@@ -8,63 +8,75 @@ const TYPES = ["Maintenance", "Réparation", "Accident", "Pneu", "Autres"];
 
 const s = StyleSheet.create({
   corps: { flexGrow: 1, justifyContent: "space-between" },
-  note: { fontSize: 7.8, textAlign: "center", color: couleurs.gris, marginTop: -5, marginBottom: 10 },
+  note: { fontSize: 8.3, textAlign: "center", color: couleurs.gris, marginTop: -5, marginBottom: 10 },
   sectionTitre: {
-    fontSize: 9,
+    fontSize: 10.2,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.35,
     color: VERT_CPS,
     borderBottomWidth: 0.8,
     borderBottomColor: VERT_CPS,
-    paddingBottom: 3,
-    marginBottom: 6,
+    paddingBottom: 4,
+    marginBottom: 7,
   },
   carte: {
     borderWidth: 0.8,
     borderColor: couleurs.filet,
-    paddingHorizontal: 9,
-    paddingTop: 7,
-    paddingBottom: 4,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 8,
   },
   deuxCols: { flexDirection: "row", columnGap: 16 },
   col: { flex: 1 },
   intervention: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: 8 },
-  interventionLabel: { fontSize: 8.4, fontFamily: "Helvetica-Bold", width: 96 },
+  interventionLabel: { fontSize: 9.2, fontFamily: "Helvetica-Bold", width: 100 },
   typeCase: { flexDirection: "row", alignItems: "center", marginRight: 13, marginBottom: 2 },
-  typeTexte: { fontSize: 8.5 },
-  missionTexte: { fontSize: 9, lineHeight: 1.5 },
+  typeTexte: { fontSize: 9.1 },
+  missionTexte: { fontSize: 9.8, lineHeight: 1.6 },
   table: { borderWidth: 0.8, borderColor: couleurs.filet },
   thead: {
     flexDirection: "row",
     backgroundColor: "#ececea",
     borderBottomWidth: 0.8,
     borderBottomColor: couleurs.filet,
-    paddingVertical: 5,
-    paddingHorizontal: 5,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
   },
   tr: {
     flexDirection: "row",
     borderBottomWidth: 0.4,
     borderBottomColor: "#999999",
-    paddingVertical: 6,
-    paddingHorizontal: 5,
-    minHeight: 22,
+    paddingVertical: 9,
+    paddingHorizontal: 6,
+    minHeight: 28,
   },
-  trCompact: { paddingVertical: 3.5, minHeight: 16 },
-  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.25 },
-  td: { fontSize: 8.7, lineHeight: 1.3 },
+  trCompact: { paddingVertical: 2, minHeight: 11 },
+  th: { fontSize: 8.4, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.25 },
+  td: { fontSize: 9.5, lineHeight: 1.35 },
+  tdCompact: { fontSize: 8.2, lineHeight: 1.28 },
   accessoires: { flexDirection: "row", columnGap: 20 },
   accessoireCol: { flex: 1 },
-  sousTitre: { fontSize: 8.6, fontFamily: "Helvetica-Bold", marginBottom: 3 },
-  accessoireTexte: { fontSize: 8.8, lineHeight: 1.45, minHeight: 30 },
-  outils: { fontSize: 8.6, marginTop: 5 },
+  sousTitre: { fontSize: 9.4, fontFamily: "Helvetica-Bold", marginBottom: 4 },
+  accessoireTexte: { fontSize: 9.5, lineHeight: 1.55, minHeight: 32 },
+  outils: { fontSize: 9.2, marginTop: 7 },
   outilsCases: { flexDirection: "row", flexWrap: "wrap", marginTop: 4 },
   outilCase: { flexDirection: "row", alignItems: "center", marginRight: 11, marginBottom: 2 },
-  outilTexte: { fontSize: 8.3 },
+  outilTexte: { fontSize: 8.9 },
   reception: { flexDirection: "row", columnGap: 14 },
   receptionCol: { flex: 1 },
   signatures: { flexDirection: "row", justifyContent: "space-between" },
+  synthese: { flexDirection: "row", columnGap: 10 },
+  syntheseCell: {
+    flex: 1,
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+    backgroundColor: "#fafaf8",
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  syntheseLabel: { fontSize: 8.3, textTransform: "uppercase", letterSpacing: 0.3, color: couleurs.gris, marginBottom: 4 },
+  syntheseValeur: { fontSize: 15, fontFamily: "Helvetica-Bold", color: VERT_CPS },
 });
 
 export function FicheDiagnosticPdf({ data }: { data: any }) {
@@ -73,9 +85,12 @@ export function FicheDiagnosticPdf({ data }: { data: any }) {
   const vehicle = or.vehicle ?? {};
   const client = vehicle.client ?? {};
   const taches: { description: string; heures?: number | null }[] = Array.isArray(expertise.taches) ? expertise.taches : [];
-  const compact = taches.length > 8;
+  const compact = taches.length > 5;
   const nomClient = expertise.clientNom || `${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "—";
   const marqueModele = `${expertise.vehiculeMarque || vehicle.marque || "—"} ${expertise.vehiculeModele || vehicle.modele || ""}`.trim();
+  const totalHeures = taches.reduce((sum, t) => sum + Number(t.heures || 0), 0);
+  const outilsCoches = [expertise.radioVhf, expertise.cric, expertise.autoRadio, expertise.cleMoteur].filter(Boolean).length;
+  const tdStyle = (...extra: any[]) => [s.td, ...(compact ? [s.tdCompact] : []), ...extra];
 
   return (
     <DocumentCps>
@@ -128,13 +143,13 @@ export function FicheDiagnosticPdf({ data }: { data: any }) {
                 <Text style={[s.th, { width: 65, textAlign: "right" }]}>Heures</Text>
               </View>
               {taches.length === 0 ? (
-                <View style={s.tr}><Text style={[s.td, { color: couleurs.gris }]}>Aucune tâche renseignée.</Text></View>
+                <View style={s.tr}><Text style={tdStyle({ color: couleurs.gris })}>Aucune tâche renseignée.</Text></View>
               ) : (
                 taches.map((t, i) => (
                   <View key={i} style={compact ? [s.tr, s.trCompact] : s.tr} wrap={false}>
-                    <Text style={[s.td, { width: 26 }]}>{i + 1}</Text>
-                    <Text style={[s.td, { flex: 1 }]}>{t.description}</Text>
-                    <Text style={[s.td, { width: 65, textAlign: "right" }]}>{t.heures != null ? `${t.heures} h` : "—"}</Text>
+                    <Text style={tdStyle({ width: 26 })}>{i + 1}</Text>
+                    <Text style={tdStyle({ flex: 1 })}>{t.description}</Text>
+                    <Text style={tdStyle({ width: 65, textAlign: "right" })}>{t.heures != null ? `${t.heures} h` : "—"}</Text>
                   </View>
                 ))
               )}
@@ -184,6 +199,23 @@ export function FicheDiagnosticPdf({ data }: { data: any }) {
               </View>
             </View>
           </View>
+
+          {!compact ? (
+            <View style={s.synthese}>
+              <View style={s.syntheseCell}>
+                <Text style={s.syntheseLabel}>Tâches prévues</Text>
+                <Text style={s.syntheseValeur}>{taches.length}</Text>
+              </View>
+              <View style={s.syntheseCell}>
+                <Text style={s.syntheseLabel}>Heures prévues</Text>
+                <Text style={s.syntheseValeur}>{totalHeures} h</Text>
+              </View>
+              <View style={s.syntheseCell}>
+                <Text style={s.syntheseLabel}>Outils cochés</Text>
+                <Text style={s.syntheseValeur}>{outilsCoches} / 4</Text>
+              </View>
+            </View>
+          ) : null}
 
           <View style={s.signatures} wrap={false}>
             <BlocSignature
