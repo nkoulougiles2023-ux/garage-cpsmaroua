@@ -1,168 +1,212 @@
 import React from "react";
-import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
-import { styles, formatDate, formatMontant, CPS1_PATH, CPS2_PATH } from "./shared-styles";
+import { Text, View, StyleSheet } from "@react-pdf/renderer";
+import { BlocSignature, CpsPage, DocumentCps, couleurs, EnteteDocument } from "./cps/kit";
+import { formatDate, formatMontant } from "./shared-styles";
 import { montantEnLettres } from "@/lib/utils/montant-lettres";
 
-const localStyles = StyleSheet.create({
-  reference: { fontSize: 10, color: "#374151", marginBottom: 10, textAlign: "center" },
-  paragraphe: { fontSize: 10.5, lineHeight: 1.55, marginBottom: 8, textAlign: "justify" },
-  encadre: {
-    border: "0.5 solid #cbd5d1",
-    backgroundColor: "#f8faf7",
-    padding: 8,
-    marginBottom: 8,
+const VERT_CPS = "#2f4a3a";
+
+const s = StyleSheet.create({
+  corps: { flexGrow: 1, justifyContent: "space-between" },
+  paragraphe: { fontSize: 9.3, lineHeight: 1.62, textAlign: "justify" },
+  carte: {
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+    paddingHorizontal: 10,
+    paddingTop: 7,
+    paddingBottom: 5,
+    backgroundColor: "#fafaf8",
   },
-  ligne: { flexDirection: "row", justifyContent: "space-between", fontSize: 9.6, marginBottom: 3 },
-  cle: { color: "#6b7280" },
-  valeur: { fontWeight: "bold" },
-  forte: { fontSize: 10.5, fontWeight: "bold", color: "#14532d", marginTop: 4, marginBottom: 6 },
-  signatureRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 18 },
-  signatureBox: { width: "42%", borderTop: "1 solid #000", paddingTop: 4, textAlign: "center" },
+  carteTitre: {
+    fontSize: 8.8,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    color: VERT_CPS,
+    borderBottomWidth: 0.6,
+    borderBottomColor: "#b8b5ac",
+    paddingBottom: 2.5,
+    marginBottom: 5,
+  },
+  infoGrille: { flexDirection: "row", columnGap: 20 },
+  infoCol: { flex: 1 },
+  ligne: { flexDirection: "row", marginBottom: 4, alignItems: "flex-start" },
+  label: { width: 108, fontSize: 7.9, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 8.7, fontFamily: "Helvetica-Bold" },
+  sectionTitre: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.35,
+    color: VERT_CPS,
+    borderBottomWidth: 0.8,
+    borderBottomColor: VERT_CPS,
+    paddingBottom: 3,
+    marginBottom: 5,
+  },
+  solde: {
+    width: "100%",
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+  },
+  soldeLigne: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 5,
+    paddingHorizontal: 9,
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#bbbbbb",
+  },
+  soldeLabel: { fontSize: 8.8, color: couleurs.gris },
+  soldeValeur: { fontSize: 9.2, fontFamily: "Helvetica-Bold" },
+  soldeForte: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 9,
+    backgroundColor: VERT_CPS,
+  },
+  soldeForteLabel: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.35 },
+  soldeForteValeur: { fontSize: 11, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+  table: { borderWidth: 0.8, borderColor: couleurs.filet },
+  thead: {
+    flexDirection: "row",
+    backgroundColor: "#ececea",
+    borderBottomWidth: 0.8,
+    borderBottomColor: couleurs.filet,
+    paddingVertical: 5,
+    paddingHorizontal: 5,
+  },
+  tr: {
+    flexDirection: "row",
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#999999",
+    paddingVertical: 6,
+    paddingHorizontal: 5,
+    minHeight: 22,
+  },
+  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
+  td: { fontSize: 8.7 },
+  colNum: { width: "8%" },
+  colDate: { width: "34%" },
+  colMontant: { width: "30%", textAlign: "right" },
+  colCumul: { width: "28%", textAlign: "right" },
+  signatures: { flexDirection: "row", justifyContent: "space-between" },
+  vide: { fontSize: 8.5, color: couleurs.gris, fontStyle: "italic" },
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function BordereauSortiePdf({ data }: { data: any }) {
   const creance = data;
   const facture = creance.facture;
   const or = creance.ordreReparation;
-  const client = creance.client;
+  const client = creance.client ?? {};
   const vehicle = or?.vehicle;
+  const echeances = (creance.echeances ?? []).slice().sort((a: any, b: any) => a.ordre - b.ordre);
 
   return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        <Image src={CPS1_PATH} style={styles.headerImage} />
-        <Text style={styles.brandName}>GARAGES CPS MAROUA</Text>
-        <Text style={styles.brandLine}>Centre Polytechnique du Sahel (Sarl) - Maroua</Text>
-        <View style={styles.header}>
-          <Text style={styles.title}>Bordereau de sortie avec solde</Text>
-          <Text style={styles.subtitle}>
-            Facture N° {facture.numeroFacture} — OR {or?.numeroOR}
+    <DocumentCps>
+      <CpsPage>
+        <View style={s.corps}>
+          <EnteteDocument
+            titre="BORDEREAU DE SORTIE AVEC SOLDE"
+            reference={`Facture N° ${facture.numeroFacture} · OR ${or?.numeroOR ?? "—"}`}
+            date={creance.dateSortie ? formatDate(creance.dateSortie) : null}
+          />
+
+          <Text style={s.paragraphe}>
+            Le véhicule désigné ci-dessous est autorisé à quitter l&apos;atelier alors que le solde de
+            la facture n&apos;est pas entièrement réglé. Le client s&apos;engage à payer le solde selon
+            l&apos;échéancier ci-après.
           </Text>
-        </View>
-        <Text style={localStyles.reference}>
-          Maroua, le {formatDate(creance.dateSortie)}
-        </Text>
 
-        <Text style={localStyles.paragraphe}>
-          Le véhicule désigné ci-dessous est autorisé à quitter l&apos;atelier alors que le solde de
-          la facture n&apos;est pas entièrement réglé. Le client s&apos;engage à payer le solde selon
-          l&apos;échéancier ci-après.
-        </Text>
-
-        <View style={localStyles.encadre}>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Client</Text>
-            <Text style={localStyles.valeur}>
-              {client.prenom} {client.nom}
-            </Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Téléphone</Text>
-            <Text style={localStyles.valeur}>{client.telephone}</Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Véhicule</Text>
-            <Text style={localStyles.valeur}>
-              {vehicle ? `${vehicle.marque} ${vehicle.modele}` : "—"}
-            </Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Immatriculation</Text>
-            <Text style={localStyles.valeur}>{vehicle?.matricule ?? "—"}</Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Date de sortie</Text>
-            <Text style={localStyles.valeur}>{formatDate(creance.dateSortie)}</Text>
-          </View>
-          {creance.motif && (
-            <View style={localStyles.ligne}>
-              <Text style={localStyles.cle}>Motif</Text>
-              <Text style={localStyles.valeur}>{creance.motif}</Text>
+          <View style={s.carte}>
+            <Text style={s.carteTitre}>Client, véhicule et sortie</Text>
+            <View style={s.infoGrille}>
+              <View style={s.infoCol}>
+                <View style={s.ligne}><Text style={s.label}>Client</Text><Text style={s.valeur}>{`${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "—"}</Text></View>
+                <View style={s.ligne}><Text style={s.label}>Téléphone</Text><Text style={s.valeur}>{client.telephone || "—"}</Text></View>
+                <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Véhicule</Text><Text style={s.valeur}>{vehicle ? `${vehicle.marque} ${vehicle.modele}` : "—"}</Text></View>
+              </View>
+              <View style={s.infoCol}>
+                <View style={s.ligne}><Text style={s.label}>Immatriculation</Text><Text style={s.valeur}>{vehicle?.matricule ?? "—"}</Text></View>
+                <View style={s.ligne}><Text style={s.label}>Date de sortie</Text><Text style={s.valeur}>{creance.dateSortie ? formatDate(creance.dateSortie) : "—"}</Text></View>
+                <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Motif</Text><Text style={s.valeur}>{creance.motif || "—"}</Text></View>
+              </View>
             </View>
-          )}
-        </View>
+          </View>
 
-        <View style={localStyles.encadre}>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Montant total de la facture</Text>
-            <Text style={localStyles.valeur}>{formatMontant(facture.montantTotal)}</Text>
+          <View style={s.solde}>
+            <View style={s.soldeLigne}>
+              <Text style={s.soldeLabel}>Montant total de la facture</Text>
+              <Text style={s.soldeValeur}>{formatMontant(facture.montantTotal)}</Text>
+            </View>
+            <View style={s.soldeLigne}>
+              <Text style={s.soldeLabel}>Déjà payé à la sortie</Text>
+              <Text style={s.soldeValeur}>{formatMontant(creance.montantPayeSortie)}</Text>
+            </View>
+            <View style={s.soldeForte}>
+              <Text style={s.soldeForteLabel}>SOLDE AUTORISÉ (CRÉANCE)</Text>
+              <Text style={s.soldeForteValeur}>{formatMontant(creance.montantInitial)}</Text>
+            </View>
           </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Déjà payé à la sortie</Text>
-            <Text style={localStyles.valeur}>{formatMontant(creance.montantPayeSortie)}</Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>SOLDE AUTORISÉ (créance)</Text>
-            <Text style={localStyles.valeur}>{formatMontant(creance.montantInitial)}</Text>
-          </View>
-        </View>
 
-        <Text style={localStyles.forte}>Échéancier de paiement</Text>
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <Text style={styles.col1}>N°</Text>
-            <Text style={styles.col2}>Date d&apos;échéance</Text>
-            <Text style={styles.col4}>Montant à payer</Text>
-            <Text style={styles.col5}>Cumul</Text>
+          <View>
+            <Text style={s.sectionTitre}>Échéancier de paiement</Text>
+            <View style={s.table}>
+              <View style={s.thead}>
+                <Text style={[s.th, s.colNum]}>N°</Text>
+                <Text style={[s.th, s.colDate]}>Date d&apos;échéance</Text>
+                <Text style={[s.th, s.colMontant]}>Montant à payer</Text>
+                <Text style={[s.th, s.colCumul]}>Cumul</Text>
+              </View>
+              {echeances.length === 0 ? (
+                <View style={s.tr}><Text style={s.vide}>Aucune échéance programmée.</Text></View>
+              ) : (
+                echeances.map((echeance: any, index: number) => {
+                  const cumul = echeances
+                    .slice(0, index + 1)
+                    .reduce((somme: number, e: any) => somme + Number(e.montant || 0), 0);
+                  return (
+                    <View key={echeance.id ?? index} style={s.tr} wrap={false}>
+                      <Text style={[s.td, s.colNum]}>{echeance.ordre}</Text>
+                      <Text style={[s.td, s.colDate]}>{formatDate(echeance.dateEcheance)}</Text>
+                      <Text style={[s.td, s.colMontant]}>{formatMontant(echeance.montant)}</Text>
+                      <Text style={[s.td, s.colCumul]}>{formatMontant(cumul)}</Text>
+                    </View>
+                  );
+                })
+              )}
+            </View>
           </View>
-          {creance.echeances
-            .slice()
-            .sort((a: any, b: any) => a.ordre - b.ordre)
-            .map((echeance: any, index: number, toutes: any[]) => {
-              const cumul = toutes
-                .slice(0, index + 1)
-                .reduce((somme: number, e: any) => somme + e.montant, 0);
-              return (
-                <View key={echeance.id} style={styles.tableRow}>
-                  <Text style={styles.col1}>{echeance.ordre}</Text>
-                  <Text style={styles.col2}>{formatDate(echeance.dateEcheance)}</Text>
-                  <Text style={styles.col4}>{formatMontant(echeance.montant)}</Text>
-                  <Text style={styles.col5}>{formatMontant(cumul)}</Text>
-                </View>
-              );
-            })}
-        </View>
 
-        <Text style={localStyles.paragraphe}>
-          Solde arrêté à la somme de{" "}
-          <Text style={{ fontWeight: "bold" }}>{montantEnLettres(creance.montantInitial)}</Text>.
-        </Text>
-        <Text style={localStyles.paragraphe}>
-          Le client reconnaît devoir ce solde et s&apos;engage à le régler aux dates indiquées. Tout
-          retard pourra entraîner une relance de recouvrement. La présente autorisation ne vaut pas
-          libération de la dette.
-        </Text>
-
-        <View style={localStyles.signatureRow}>
-          <View style={localStyles.signatureBox}>
-            {or?.signatureChauffeur && (
-              <Image
-                src={or.signatureChauffeur}
-                style={{ height: 40, marginBottom: 4, objectFit: "contain" }}
-              />
-            )}
-            <Text>Signature du client</Text>
+          <View>
+            <Text style={s.paragraphe}>
+              Solde arrêté à la somme de{" "}
+              <Text style={{ fontFamily: "Helvetica-Bold" }}>{montantEnLettres(creance.montantInitial)}</Text>.
+            </Text>
+            <Text style={[s.paragraphe, { marginTop: 5 }]}>
+              Le client reconnaît devoir ce solde et s&apos;engage à le régler aux dates indiquées. Tout
+              retard pourra entraîner une relance de recouvrement. La présente autorisation ne vaut pas
+              libération de la dette.
+            </Text>
           </View>
-          <View style={localStyles.signatureBox}>
-            {or?.ficheCloture?.signatureAdmin && (
-              <Image
-                src={or.ficheCloture.signatureAdmin}
-                style={{ height: 40, marginBottom: 4, objectFit: "contain" }}
-              />
-            )}
-            <Text>Pour GARAGES CPS MAROUA</Text>
+
+          <View style={s.signatures} wrap={false}>
+            <BlocSignature
+              titre="SIGNATURE DU CLIENT"
+              nom={`${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "Nom & signature"}
+              signature={or?.signatureChauffeur}
+            />
+            <BlocSignature
+              titre="POUR GARAGES CPS MAROUA"
+              nom="Le Directeur"
+              signature={or?.ficheCloture?.signatureAdmin}
+            />
           </View>
         </View>
-
-        <View style={styles.footerContainer} fixed>
-          <Image src={CPS2_PATH} style={styles.footerImage} />
-          <Text style={styles.footer}>
-            CPS MAROUA — Bordereau de sortie avec solde — Facture {facture.numeroFacture} — Généré le{" "}
-            {formatDate(new Date())}
-          </Text>
-        </View>
-      </Page>
-    </Document>
+      </CpsPage>
+    </DocumentCps>
   );
 }

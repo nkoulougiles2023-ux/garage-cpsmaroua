@@ -1,41 +1,99 @@
 import React from "react";
-import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
-import {
-  getStyles,
-  pickDensity,
-  formatMontant,
-  formatDate,
-  CPS1_PATH,
-  CPS2_PATH,
-} from "./shared-styles";
+import { Text, View, StyleSheet } from "@react-pdf/renderer";
+import { BlocSignature, CpsPage, DocumentCps, couleurs, EnteteDocument } from "./cps/kit";
+import { formatMontant, formatDate } from "./shared-styles";
 import { TAUX_HORAIRE_MAIN_OEUVRE } from "@/lib/constants";
 
-const local = StyleSheet.create({
-  twoCol: { flexDirection: "row", gap: 12, marginBottom: 8 },
-  colHalf: { width: "49%" },
-  compactSection: { marginBottom: 6 },
-  compactSectionTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    borderBottom: "1 solid #166534",
-    paddingBottom: 2,
-    marginBottom: 4,
-    color: "#166534",
+const VERT_CPS = "#2f4a3a";
+
+const s = StyleSheet.create({
+  corps: { flexGrow: 1, justifyContent: "space-between" },
+  duo: { flexDirection: "row", columnGap: 10 },
+  carte: {
+    flex: 1,
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+    paddingHorizontal: 9,
+    paddingTop: 6,
+    paddingBottom: 5,
   },
-  compactRow: { flexDirection: "row", marginBottom: 2 },
-  compactLabel: { color: "#666", width: "42%", fontSize: 8 },
-  compactValue: { fontWeight: "bold", width: "58%", fontSize: 8 },
+  carteTitre: {
+    fontSize: 8.8,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    color: VERT_CPS,
+    borderBottomWidth: 0.6,
+    borderBottomColor: "#b8b5ac",
+    paddingBottom: 2.5,
+    marginBottom: 4,
+  },
+  ligne: { flexDirection: "row", marginBottom: 3.5, alignItems: "flex-start" },
+  label: { width: 92, fontSize: 7.8, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 8.5, fontFamily: "Helvetica-Bold" },
+  sectionTitre: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.35,
+    color: VERT_CPS,
+    borderBottomWidth: 0.8,
+    borderBottomColor: VERT_CPS,
+    paddingBottom: 3,
+    marginBottom: 5,
+  },
+  table: { borderWidth: 0.8, borderColor: couleurs.filet },
+  thead: {
+    flexDirection: "row",
+    backgroundColor: "#ececea",
+    borderBottomWidth: 0.8,
+    borderBottomColor: couleurs.filet,
+    paddingVertical: 4.5,
+    paddingHorizontal: 5,
+  },
+  tr: {
+    flexDirection: "row",
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#999999",
+    paddingVertical: 5,
+    paddingHorizontal: 5,
+    minHeight: 20,
+  },
+  trCompact: { paddingVertical: 3, minHeight: 15 },
+  th: { fontSize: 7.6, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
+  td: { fontSize: 8.3, lineHeight: 1.3 },
+  tdCompact: { fontSize: 7.7 },
+  colNum: { width: "5%" },
+  colDesc: { width: "37%" },
+  colSection: { width: "16%" },
+  colMec: { width: "20%" },
+  colStatut: { width: "22%" },
+  colHeures: { width: "9%", textAlign: "right" },
+  colQte: { width: "10%", textAlign: "center" },
+  colPu: { width: "25%", textAlign: "right" },
+  colTotal: { width: "23%", textAlign: "right" },
+  totalRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    borderTopWidth: 0.8,
+    borderTopColor: couleurs.filet,
+    paddingTop: 4,
+    paddingBottom: 2,
+  },
+  totalLabel: { fontSize: 8.3, color: couleurs.gris, paddingRight: 8 },
+  totalValeur: { fontSize: 8.8, fontFamily: "Helvetica-Bold" },
+  signatures: { flexDirection: "row", justifyContent: "space-between" },
+  vide: { fontSize: 8.5, color: couleurs.gris, fontStyle: "italic" },
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function OrPdf({ data }: { data: any }) {
   const or = data;
-  const vehicle = or.vehicle;
-  const client = vehicle?.client;
+  const vehicle = or.vehicle ?? {};
+  const client = vehicle.client ?? {};
   const interventions = or.interventions || [];
   const picklists = or.picklists || [];
+  const pannes = or.pannes || [];
 
-  // Collect all parts from picklists
   const allParts: any[] = [];
   for (const picklist of picklists) {
     for (const item of picklist.items || []) {
@@ -43,261 +101,163 @@ export function OrPdf({ data }: { data: any }) {
     }
   }
 
-  // Labour total: Σ(hours × rate), fallback to fixed rate if stored rate is 0
   const totalMainOeuvre = interventions.reduce(
     (sum: number, int: any) =>
-      sum +
-      Number(int.heuresTravail) * (int.tauxHoraire || TAUX_HORAIRE_MAIN_OEUVRE),
+      sum + Number(int.heuresTravail) * (int.tauxHoraire || TAUX_HORAIRE_MAIN_OEUVRE),
     0
   );
 
-  // Density adapts to total row count so the sheet stays on one A4 page.
-  const rowCount =
-    (or.pannes?.length || 0) + interventions.length + allParts.length;
-  const styles = getStyles(pickDensity(rowCount));
+  const rowCount = pannes.length + interventions.length + allParts.length;
+  const compact = rowCount > 10;
+  const styleTr = compact ? [s.tr, s.trCompact] : [s.tr];
+  const tdStyle = (...extra: any[]) => [s.td, ...(compact ? [s.tdCompact] : []), ...extra];
 
   return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        {/* Header Banner */}
-        <Image src={CPS1_PATH} style={styles.headerImage} />
-        <Text style={styles.brandName}>GARAGES CPS MAROUA</Text>
-        <Text style={styles.brandLine}>Centre Polytechnique du Sahel (Sarl) - Maroua</Text>
-        <View style={styles.header}>
-          <Text style={styles.title}>Ordre de Réparation</Text>
-          <Text style={styles.subtitle}>N° {or.numeroOR}</Text>
-        </View>
+    <DocumentCps>
+      <CpsPage>
+        <View style={s.corps}>
+          <EnteteDocument
+            titre="ORDRE DE RÉPARATION"
+            reference={`N° ${or.numeroOR}`}
+            date={or.dateEntree ? formatDate(or.dateEntree) : null}
+          />
 
-        {/* Row 1: Vehicle + Client side by side */}
-        <View style={local.twoCol}>
-          {/* Vehicle Info */}
-          <View style={local.colHalf}>
-            <Text style={local.compactSectionTitle}>Véhicule</Text>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Matricule :</Text>
-              <Text style={local.compactValue}>{vehicle?.matricule}</Text>
+          <View style={s.duo}>
+            <View style={s.carte}>
+              <Text style={s.carteTitre}>Véhicule</Text>
+              <View style={s.ligne}><Text style={s.label}>Matricule</Text><Text style={s.valeur}>{vehicle.matricule || "—"}</Text></View>
+              <View style={s.ligne}><Text style={s.label}>Marque / Modèle</Text><Text style={s.valeur}>{[vehicle.marque, vehicle.modele].filter(Boolean).join(" ") || "—"}</Text></View>
+              <View style={s.ligne}><Text style={s.label}>Type</Text><Text style={s.valeur}>{vehicle.typeVehicule || "—"}</Text></View>
+              <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>N° châssis</Text><Text style={s.valeur}>{vehicle.numeroChassis || "—"}</Text></View>
             </View>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Marque / Modèle :</Text>
-              <Text style={local.compactValue}>
-                {vehicle?.marque} {vehicle?.modele}
-              </Text>
+            <View style={s.carte}>
+              <Text style={s.carteTitre}>Client</Text>
+              <View style={s.ligne}><Text style={s.label}>Nom</Text><Text style={s.valeur}>{[client.prenom, client.nom].filter(Boolean).join(" ") || "—"}</Text></View>
+              <View style={s.ligne}><Text style={s.label}>Téléphone</Text><Text style={s.valeur}>{client.telephone || "—"}</Text></View>
+              <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Adresse</Text><Text style={s.valeur}>{client.adresse || "—"}</Text></View>
             </View>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Type :</Text>
-              <Text style={local.compactValue}>{vehicle?.typeVehicule}</Text>
-            </View>
-            {vehicle?.numeroChassis && (
-              <View style={local.compactRow}>
-                <Text style={local.compactLabel}>N° Châssis :</Text>
-                <Text style={local.compactValue}>{vehicle.numeroChassis}</Text>
-              </View>
-            )}
           </View>
 
-          {/* Client Info */}
-          <View style={local.colHalf}>
-            <Text style={local.compactSectionTitle}>Client</Text>
-            {client ? (
-              <>
-                <View style={local.compactRow}>
-                  <Text style={local.compactLabel}>Nom :</Text>
-                  <Text style={local.compactValue}>
-                    {client.nom} {client.prenom}
-                  </Text>
+          <View style={s.duo}>
+            <View style={s.carte}>
+              <Text style={s.carteTitre}>Chauffeur</Text>
+              <View style={s.ligne}><Text style={s.label}>Nom</Text><Text style={s.valeur}>{or.chauffeurNom || "—"}</Text></View>
+              <View style={s.ligne}><Text style={s.label}>Téléphone</Text><Text style={s.valeur}>{or.chauffeurTel || "—"}</Text></View>
+              <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Service</Text><Text style={s.valeur}>{or.serviceDorigine || "—"}</Text></View>
+            </View>
+            <View style={s.carte}>
+              <Text style={s.carteTitre}>État à l&apos;entrée</Text>
+              <View style={s.ligne}><Text style={s.label}>Kilométrage</Text><Text style={s.valeur}>{or.kilometrage != null ? `${Number(or.kilometrage).toLocaleString("fr-FR")} km` : "—"}</Text></View>
+              <View style={s.ligne}><Text style={s.label}>Carburant</Text><Text style={s.valeur}>{or.niveauCarburant || "—"}</Text></View>
+              <View style={s.ligne}><Text style={s.label}>Pneus</Text><Text style={s.valeur}>{or.niveauUsurePneus || "—"}</Text></View>
+              {or.lotDeBord ? (
+                <View style={s.ligne}><Text style={s.label}>Lot de bord</Text><Text style={s.valeur}>{or.lotDeBord}</Text></View>
+              ) : null}
+              {or.prochaineVidange ? (
+                <View style={s.ligne}><Text style={s.label}>Prochaine vidange</Text><Text style={s.valeur}>{or.prochaineVidange}</Text></View>
+              ) : null}
+              <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Date d&apos;entrée</Text><Text style={s.valeur}>{or.dateEntree ? formatDate(or.dateEntree) : "—"}</Text></View>
+            </View>
+          </View>
+
+          {pannes.length > 0 ? (
+            <View>
+              <Text style={s.sectionTitre}>Pannes signalées</Text>
+              <View style={s.table}>
+                <View style={s.thead}>
+                  <Text style={[s.th, s.colNum]}>#</Text>
+                  <Text style={[s.th, s.colDesc]}>Description</Text>
+                  <Text style={[s.th, s.colSection]}>Section</Text>
+                  <Text style={[s.th, s.colMec]}>Mécanicien</Text>
+                  <Text style={[s.th, s.colStatut]}>Statut</Text>
                 </View>
-                <View style={local.compactRow}>
-                  <Text style={local.compactLabel}>Téléphone :</Text>
-                  <Text style={local.compactValue}>{client.telephone}</Text>
-                </View>
-                {client.adresse && (
-                  <View style={local.compactRow}>
-                    <Text style={local.compactLabel}>Adresse :</Text>
-                    <Text style={local.compactValue}>{client.adresse}</Text>
+                {pannes.map((panne: any, index: number) => (
+                  <View key={panne.id ?? index} style={styleTr} wrap={false}>
+                    <Text style={tdStyle(s.colNum)}>{index + 1}</Text>
+                    <Text style={tdStyle(s.colDesc)}>{panne.description || "—"}</Text>
+                    <Text style={tdStyle(s.colSection)}>{panne.section || "—"}</Text>
+                    <Text style={tdStyle(s.colMec)}>{panne.mecanicienNom || "—"}</Text>
+                    <Text style={tdStyle(s.colStatut)}>{panne.statut || "—"}</Text>
                   </View>
-                )}
-              </>
-            ) : (
-              <Text style={local.compactValue}>—</Text>
-            )}
-          </View>
-        </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
 
-        {/* Row 2: Chauffeur + État à l'entrée side by side */}
-        <View style={local.twoCol}>
-          {/* Chauffeur Info */}
-          <View style={local.colHalf}>
-            <Text style={local.compactSectionTitle}>Chauffeur</Text>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Nom :</Text>
-              <Text style={local.compactValue}>{or.chauffeurNom}</Text>
-            </View>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Téléphone :</Text>
-              <Text style={local.compactValue}>{or.chauffeurTel}</Text>
-            </View>
-            {or.serviceDorigine && (
-              <View style={local.compactRow}>
-                <Text style={local.compactLabel}>Service :</Text>
-                <Text style={local.compactValue}>{or.serviceDorigine}</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Intake Data */}
-          <View style={local.colHalf}>
-            <Text style={local.compactSectionTitle}>
-              État à l&apos;entrée
-            </Text>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Kilométrage :</Text>
-              <Text style={local.compactValue}>
-                {or.kilometrage.toLocaleString("fr-FR")} km
-              </Text>
-            </View>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Carburant :</Text>
-              <Text style={local.compactValue}>{or.niveauCarburant}</Text>
-            </View>
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Pneus :</Text>
-              <Text style={local.compactValue}>{or.niveauUsurePneus}</Text>
-            </View>
-            {or.lotDeBord && (
-              <View style={local.compactRow}>
-                <Text style={local.compactLabel}>Lot de bord :</Text>
-                <Text style={local.compactValue}>{or.lotDeBord}</Text>
-              </View>
-            )}
-            {or.prochaineVidange && (
-              <View style={local.compactRow}>
-                <Text style={local.compactLabel}>Proch. vidange :</Text>
-                <Text style={local.compactValue}>{or.prochaineVidange}</Text>
-              </View>
-            )}
-            <View style={local.compactRow}>
-              <Text style={local.compactLabel}>Date entrée :</Text>
-              <Text style={local.compactValue}>
-                {formatDate(or.dateEntree)}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Pannes */}
-        {or.pannes && or.pannes.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Pannes signalées</Text>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={styles.col1}>#</Text>
-                <Text style={styles.col2}>Description</Text>
-                <Text style={styles.col3}>Section</Text>
-                <Text style={styles.col4}>Mécanicien</Text>
-                <Text style={styles.col5}>Statut</Text>
-              </View>
-              {or.pannes.map((panne: any, index: number) => (
-                <View key={panne.id} style={styles.tableRow}>
-                  <Text style={styles.col1}>{index + 1}</Text>
-                  <Text style={styles.col2}>{panne.description}</Text>
-                  <Text style={styles.col3}>{panne.section || "-"}</Text>
-                  <Text style={styles.col4}>{panne.mecanicienNom || "-"}</Text>
-                  <Text style={styles.col5}>{panne.statut}</Text>
+          {interventions.length > 0 ? (
+            <View>
+              <Text style={s.sectionTitre}>Interventions</Text>
+              <View style={s.table}>
+                <View style={s.thead}>
+                  <Text style={[s.th, s.colNum]}>#</Text>
+                  <Text style={[s.th, s.colDesc]}>Description</Text>
+                  <Text style={[s.th, s.colMec]}>Mécanicien</Text>
+                  <Text style={[s.th, s.colHeures]}>Heures</Text>
+                  <Text style={[s.th, s.colStatut]}>Statut</Text>
                 </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* Interventions */}
-        {interventions.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Interventions</Text>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={styles.col1}>#</Text>
-                <Text style={styles.col2}>Description</Text>
-                <Text style={styles.col3}>Mécanicien</Text>
-                <Text style={styles.col4}>Heures</Text>
-                <Text style={styles.col5}>Statut</Text>
+                {interventions.map((int: any, index: number) => (
+                  <View key={int.id ?? index} style={styleTr} wrap={false}>
+                    <Text style={tdStyle(s.colNum)}>{index + 1}</Text>
+                    <Text style={tdStyle(s.colDesc)}>{int.description || "—"}</Text>
+                    <Text style={tdStyle(s.colMec)}>{int.mecanicienNom || "—"}</Text>
+                    <Text style={tdStyle(s.colHeures)}>{Number(int.heuresTravail) || 0} h</Text>
+                    <Text style={tdStyle(s.colStatut)}>{int.statut || "—"}</Text>
+                  </View>
+                ))}
               </View>
-              {interventions.map((int: any, index: number) => (
-                <View key={int.id} style={styles.tableRow}>
-                  <Text style={styles.col1}>{index + 1}</Text>
-                  <Text style={styles.col2}>{int.description}</Text>
-                  <Text style={styles.col3}>{int.mecanicienNom}</Text>
-                  <Text style={styles.col4}>{Number(int.heuresTravail)}h</Text>
-                  <Text style={styles.col5}>{int.statut}</Text>
-                </View>
-              ))}
-            </View>
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>
-                Total main d&apos;œuvre ({formatMontant(TAUX_HORAIRE_MAIN_OEUVRE)}/h) :
-              </Text>
-              <Text style={styles.totalValue}>
-                {formatMontant(totalMainOeuvre)}
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* Picklist / Parts */}
-        {allParts.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Pièces (Picklists)</Text>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={styles.col1}>#</Text>
-                <Text style={styles.col2}>Désignation</Text>
-                <Text style={styles.col3}>Quantité</Text>
-                <Text style={styles.col4}>Prix unitaire</Text>
-                <Text style={styles.col5}>Total</Text>
+              <View style={s.totalRow}>
+                <Text style={s.totalLabel}>
+                  Total main d&apos;œuvre ({formatMontant(TAUX_HORAIRE_MAIN_OEUVRE)}/h)
+                </Text>
+                <Text style={s.totalValeur}>{formatMontant(totalMainOeuvre)}</Text>
               </View>
-              {allParts.map((item: any, index: number) => (
-                <View key={`${item.id}-${index}`} style={styles.tableRow}>
-                  <Text style={styles.col1}>{index + 1}</Text>
-                  <Text style={styles.col2}>
-                    {item.piece?.designation || "-"}
-                  </Text>
-                  <Text style={styles.col3}>{item.quantite}</Text>
-                  <Text style={styles.col4}>
-                    {formatMontant(item.prixUnitaire)}
-                  </Text>
-                  <Text style={styles.col5}>
-                    {formatMontant(item.quantite * item.prixUnitaire)}
-                  </Text>
-                </View>
-              ))}
             </View>
-          </View>
-        )}
+          ) : null}
 
-        {/* Signatures */}
-        <View style={styles.signatureArea}>
-          <View style={styles.signatureBox}>
-            {or.signatureChauffeur && (
-              <Image src={or.signatureChauffeur} style={styles.signatureImage} />
-            )}
-            <Text>Signature Chauffeur</Text>
-          </View>
-          <View style={styles.signatureBox}>
-            {or.signatureControleur && (
-              <Image src={or.signatureControleur} style={styles.signatureImage} />
-            )}
-            <Text>Signature Contrôleur</Text>
+          {allParts.length > 0 ? (
+            <View>
+              <Text style={s.sectionTitre}>Pièces (picklists)</Text>
+              <View style={s.table}>
+                <View style={s.thead}>
+                  <Text style={[s.th, s.colNum]}>#</Text>
+                  <Text style={[s.th, s.colDesc]}>Désignation</Text>
+                  <Text style={[s.th, s.colQte]}>Qté</Text>
+                  <Text style={[s.th, s.colPu]}>Prix unitaire</Text>
+                  <Text style={[s.th, s.colTotal]}>Total</Text>
+                </View>
+                {allParts.map((item: any, index: number) => (
+                  <View key={`${item.id}-${index}`} style={styleTr} wrap={false}>
+                    <Text style={tdStyle(s.colNum)}>{index + 1}</Text>
+                    <Text style={tdStyle(s.colDesc)}>{item.piece?.designation || "—"}</Text>
+                    <Text style={tdStyle(s.colQte)}>{item.quantite}</Text>
+                    <Text style={tdStyle(s.colPu)}>{formatMontant(item.prixUnitaire)}</Text>
+                    <Text style={tdStyle(s.colTotal)}>{formatMontant(item.quantite * item.prixUnitaire)}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {rowCount === 0 ? (
+            <Text style={s.vide}>Aucune panne, intervention ou pièce enregistrée pour ce dossier.</Text>
+          ) : null}
+
+          <View style={s.signatures} wrap={false}>
+            <BlocSignature
+              titre="SIGNATURE CHAUFFEUR"
+              nom={or.chauffeurNom || "Nom & signature"}
+              signature={or.signatureChauffeur}
+              compact={compact}
+            />
+            <BlocSignature
+              titre="SIGNATURE CONTRÔLEUR"
+              nom="Le Contrôleur"
+              signature={or.signatureControleur}
+              compact={compact}
+            />
           </View>
         </View>
-
-        {/* Footer */}
-        <View style={styles.footerContainer} fixed>
-          <Image src={CPS2_PATH} style={styles.footerImage} />
-          <Text style={styles.footer}>
-            CPS MAROUA — Ordre de Réparation {or.numeroOR} — Généré le{" "}
-            {formatDate(new Date())}
-          </Text>
-        </View>
-      </Page>
-    </Document>
+      </CpsPage>
+    </DocumentCps>
   );
 }

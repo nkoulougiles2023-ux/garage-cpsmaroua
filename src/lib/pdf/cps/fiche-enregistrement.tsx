@@ -8,6 +8,7 @@ import {
   BlocSignature,
   cpsStyles,
   couleurs,
+  EnteteDocument,
 } from "./kit";
 import { formatDate } from "../shared-styles";
 
@@ -135,10 +136,11 @@ export function FicheEnregistrementPdf({ data }: { data: any }) {
   return (
     <DocumentCps>
       <CpsPage>
-        <Text style={cpsStyles.titre}>FICHE DE CONTRÔLE ENTRÉE VÉHICULE AU GARAGE</Text>
-        <Text style={{ fontSize: 7.6, color: couleurs.gris, textAlign: "center", marginBottom: 7 }}>
-          N° {fiche.numero} · OR {or.numeroOR ?? "—"} · Reçue le {formatDate(fiche.dateEntree)}
-        </Text>
+        <EnteteDocument
+          titre="FICHE DE CONTRÔLE ENTRÉE VÉHICULE AU GARAGE"
+          reference={`N° ${fiche.numero} · OR ${or.numeroOR ?? "—"} · Reçue le ${formatDate(fiche.dateEntree)}`}
+          date={formatDate(fiche.dateEntree)}
+        />
 
         {/* Ligne 1 */}
         <View style={s.metaTable}>

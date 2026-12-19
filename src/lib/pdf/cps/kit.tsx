@@ -59,11 +59,36 @@ export const cpsStyles = StyleSheet.create({
   },
   piedImage: { width: "100%" },
   titre: {
-    fontSize: 13,
+    fontSize: 16,
     fontFamily: "Helvetica-Bold",
     textAlign: "center",
-    marginBottom: 8,
-    letterSpacing: 0.4,
+    marginBottom: 0,
+    letterSpacing: 0.5,
+  },
+  enteteDoc: {
+    marginBottom: 10,
+  },
+  filetTitre: {
+    width: 44,
+    height: 2,
+    backgroundColor: "#2f4a3a",
+    alignSelf: "center",
+    marginTop: 4,
+    marginBottom: 5,
+  },
+  metaDoc: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    minHeight: 11,
+  },
+  metaDocTexte: {
+    fontSize: 8,
+    color: couleurs.gris,
+  },
+  corps: {
+    flexGrow: 1,
+    flexDirection: "column",
   },
   sousTitre: {
     fontSize: 9,
@@ -143,6 +168,8 @@ export const cpsStyles = StyleSheet.create({
   },
   signatureLabel: { fontSize: 8, fontFamily: "Helvetica-Bold" },
   signatureImage: { width: 100, height: 30, objectFit: "contain", marginTop: 2 },
+  signatureImageCompact: { width: 90, height: 22, objectFit: "contain", marginTop: 2 },
+  signatureLigneCompact: { marginTop: 12 },
   totalLigne: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -173,9 +200,35 @@ export function CpsPage({ children, paysage = false }: { children: React.ReactNo
   return (
     <Page size="A4" orientation={paysage ? "landscape" : "portrait"} style={paysage ? cpsStyles.pagePaysage : cpsStyles.page}>
       <CpsBanniere />
-      {children}
+      <View style={cpsStyles.corps}>{children}</View>
       <CpsPied />
     </Page>
+  );
+}
+
+/**
+ * En-tête documentaire unique : titre centré, filet, référence à gauche
+ * et lieu/date à droite. Utilisé par toutes les pièces CPS pour garantir
+ * le même rythme vertical et la même hiérarchie d'un document à l'autre.
+ */
+export function EnteteDocument({
+  titre,
+  reference,
+  date,
+}: {
+  titre: string;
+  reference?: string | null;
+  date?: string | null;
+}) {
+  return (
+    <View style={cpsStyles.enteteDoc}>
+      <Text style={cpsStyles.titre}>{titre}</Text>
+      <View style={cpsStyles.filetTitre} />
+      <View style={cpsStyles.metaDoc}>
+        <Text style={cpsStyles.metaDocTexte}>{reference || ""}</Text>
+        <Text style={cpsStyles.metaDocTexte}>{date ? `Maroua le ${date}` : ""}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -203,16 +256,30 @@ export function BlocSignature({
   titre,
   nom,
   signature,
+  largeur = 190,
+  compact = false,
 }: {
   titre: string;
   nom?: string | null;
   signature?: string | null;
+  largeur?: number;
+  compact?: boolean;
 }) {
   return (
-    <View style={{ width: 190 }}>
+    <View style={{ width: largeur }}>
       <Text style={cpsStyles.signatureLabel}>{titre}</Text>
-      {signature ? <Image src={signature} style={cpsStyles.signatureImage} /> : <View style={{ height: 34 }} />}
-      <View style={cpsStyles.signatureLigne} />
+      {signature ? (
+        <Image src={signature} style={compact ? cpsStyles.signatureImageCompact : cpsStyles.signatureImage} />
+      ) : (
+        <View style={{ height: compact ? 20 : 34 }} />
+      )}
+      <View
+        style={[
+          cpsStyles.signatureLigne,
+          { width: largeur - 20 },
+          compact ? cpsStyles.signatureLigneCompact : {},
+        ]}
+      />
       <Text style={{ fontSize: 8, marginTop: 2 }}>{nom || "Nom & signature"}</Text>
     </View>
   );

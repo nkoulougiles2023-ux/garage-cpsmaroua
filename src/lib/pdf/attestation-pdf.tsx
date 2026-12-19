@@ -1,28 +1,107 @@
 import React from "react";
-import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
-import { styles, formatDate, formatMontant, CPS1_PATH, CPS2_PATH } from "./shared-styles";
+import { Text, View, StyleSheet } from "@react-pdf/renderer";
+import { BlocSignature, CpsPage, DocumentCps, couleurs, EnteteDocument } from "./cps/kit";
+import { formatDate, formatMontant } from "./shared-styles";
 import { montantEnLettres } from "@/lib/utils/montant-lettres";
 import { calculerFacture } from "@/lib/utils/facture-calcul";
 
-const localStyles = StyleSheet.create({
-  reference: { fontSize: 10, color: "#374151", marginBottom: 10 },
-  paragraphe: { fontSize: 10.5, lineHeight: 1.55, marginBottom: 8, textAlign: "justify" },
-  encadre: {
-    border: "0.5 solid #cbd5d1",
-    backgroundColor: "#f8faf7",
-    padding: 8,
-    marginBottom: 8,
+const VERT_CPS = "#2f4a3a";
+
+const s = StyleSheet.create({
+  corps: { flexGrow: 1, justifyContent: "space-between" },
+  paragraphe: { fontSize: 9.4, lineHeight: 1.62, textAlign: "justify" },
+  carte: {
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+    paddingHorizontal: 10,
+    paddingTop: 7,
+    paddingBottom: 5,
+    backgroundColor: "#fafaf8",
   },
-  ligne: { flexDirection: "row", justifyContent: "space-between", fontSize: 9.6, marginBottom: 3 },
-  cle: { color: "#6b7280" },
-  valeur: { fontWeight: "bold" },
-  forte: { fontSize: 10.5, fontWeight: "bold", color: "#14532d", marginTop: 4, marginBottom: 6 },
-  signatureRow: { flexDirection: "row", justifyContent: "flex-end", marginTop: 20 },
-  signatureBox: { width: "38%", borderTop: "1 solid #000", paddingTop: 4, textAlign: "center" },
-  cachet: { alignItems: "flex-end", marginTop: 6 },
+  carteTitre: {
+    fontSize: 8.8,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    color: VERT_CPS,
+    borderBottomWidth: 0.6,
+    borderBottomColor: "#b8b5ac",
+    paddingBottom: 2.5,
+    marginBottom: 5,
+  },
+  infoGrille: { flexDirection: "row", columnGap: 20 },
+  infoCol: { flex: 1 },
+  ligne: { flexDirection: "row", marginBottom: 4, alignItems: "flex-start" },
+  label: { width: 108, fontSize: 7.9, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 8.7, fontFamily: "Helvetica-Bold" },
+  sectionTitre: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.35,
+    color: VERT_CPS,
+    borderBottomWidth: 0.8,
+    borderBottomColor: VERT_CPS,
+    paddingBottom: 3,
+    marginBottom: 5,
+  },
+  table: { borderWidth: 0.8, borderColor: couleurs.filet },
+  thead: {
+    flexDirection: "row",
+    backgroundColor: "#ececea",
+    borderBottomWidth: 0.8,
+    borderBottomColor: couleurs.filet,
+    paddingVertical: 5,
+    paddingHorizontal: 5,
+  },
+  tr: {
+    flexDirection: "row",
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#999999",
+    paddingVertical: 6,
+    paddingHorizontal: 5,
+    minHeight: 22,
+  },
+  trCompact: { paddingVertical: 3.5, minHeight: 16 },
+  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.2 },
+  td: { fontSize: 8.6, lineHeight: 1.3 },
+  tdCompact: { fontSize: 7.8 },
+  colNum: { width: "6%" },
+  colDes: { width: "48%" },
+  colQte: { width: "11%", textAlign: "center" },
+  colPu: { width: "17%", textAlign: "right" },
+  colTot: { width: "18%", textAlign: "right" },
+  totaux: {
+    alignSelf: "flex-end",
+    width: 280,
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+  },
+  totalLigne: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 4.5,
+    paddingHorizontal: 8,
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#bbbbbb",
+  },
+  totalLigneForte: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    backgroundColor: VERT_CPS,
+  },
+  totalLabel: { fontSize: 8.4, color: couleurs.gris },
+  totalValeur: { fontSize: 8.8, fontFamily: "Helvetica-Bold" },
+  totalLabelForte: { fontSize: 8.7, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.25 },
+  totalValeurForte: { fontSize: 10, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+  signature: { alignItems: "flex-end" },
+  montant: { fontFamily: "Helvetica-Bold" },
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function AttestationPdf({ data }: { data: any }) {
   const facture = data;
   const or = facture.ordreReparation;
@@ -44,124 +123,107 @@ export function AttestationPdf({ data }: { data: any }) {
   });
   const netAPayer = calcul.netAPayer;
   const nomClient = `${client.prenom ?? ""} ${client.nom ?? ""}`.trim();
+  const compact = pieces.length > 8;
+  const tdStyle = (...extra: any[]) => [s.td, ...(compact ? [s.tdCompact] : []), ...extra];
 
   return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        <Image src={CPS1_PATH} style={styles.headerImage} />
-        <Text style={styles.brandName}>GARAGES CPS MAROUA</Text>
-        <Text style={styles.brandLine}>Centre Polytechnique du Sahel (Sarl) - Maroua</Text>
-        <View style={styles.header}>
-          <Text style={styles.title}>Attestation de services faits</Text>
-          <Text style={styles.subtitle}>Référence facture N° {facture.numeroFacture}</Text>
-        </View>
+    <DocumentCps>
+      <CpsPage>
+        <View style={s.corps}>
+          <EnteteDocument
+            titre="ATTESTATION DE SERVICES FAITS"
+            reference={`Référence facture N° ${facture.numeroFacture}`}
+            date={facture.dateEmission ? formatDate(facture.dateEmission) : null}
+          />
 
-        <Text style={localStyles.reference}>
-          Maroua, le {formatDate(facture.dateEmission)}
-        </Text>
+          <Text style={s.paragraphe}>
+            Nous, <Text style={{ fontFamily: "Helvetica-Bold" }}>GARAGES CPS MAROUA</Text> — Centre
+            Polytechnique du Sahel (Sarl), BP 313 Maroua, face Stade Municipal, immatriculée sous le
+            RC/MVR/18/B/063 — attestons par la présente que la société / le client{" "}
+            <Text style={{ fontFamily: "Helvetica-Bold" }}>{nomClient}</Text>
+            {client.telephone ? `, contact ${client.telephone},` : ""} a fait effectuer dans nos
+            ateliers les prestations suivantes :
+          </Text>
 
-        <Text style={localStyles.paragraphe}>
-          Nous, <Text style={{ fontWeight: "bold" }}>GARAGES CPS MAROUA</Text> — Centre
-          Polytechnique du Sahel (Sarl), BP 313 Maroua, face Stade Municipal, immatriculée sous le
-          RC/MVR/18/B/063 — attestons par la présente que la société / le client{" "}
-          <Text style={{ fontWeight: "bold" }}>{nomClient}</Text>
-          {client.telephone ? `, contact ${client.telephone},` : ""} a fait effectuer dans nos
-          ateliers les prestations suivantes :
-        </Text>
+          <View style={s.carte}>
+            <Text style={s.carteTitre}>Véhicule et intervention</Text>
+            <View style={s.infoGrille}>
+              <View style={s.infoCol}>
+                <View style={s.ligne}><Text style={s.label}>Véhicule</Text><Text style={s.valeur}>{vehicle ? `${vehicle.marque} ${vehicle.modele}` : "—"}</Text></View>
+                <View style={s.ligne}><Text style={s.label}>Immatriculation</Text><Text style={s.valeur}>{vehicle?.matricule ?? "—"}</Text></View>
+                <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Ordre de réparation</Text><Text style={s.valeur}>{or?.numeroOR ?? "—"}</Text></View>
+              </View>
+              <View style={s.infoCol}>
+                <View style={s.ligne}><Text style={s.label}>Date d&apos;entrée</Text><Text style={s.valeur}>{or?.dateEntree ? formatDate(or.dateEntree) : "—"}</Text></View>
+                <View style={s.ligne}><Text style={s.label}>Date de sortie</Text><Text style={s.valeur}>{or?.dateSortie ? formatDate(or.dateSortie) : "—"}</Text></View>
+                <View style={[s.ligne, { marginBottom: 0 }]}><Text style={s.label}>Référence facture</Text><Text style={s.valeur}>{facture.numeroFacture}</Text></View>
+              </View>
+            </View>
+          </View>
 
-        <View style={localStyles.encadre}>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Véhicule</Text>
-            <Text style={localStyles.valeur}>
-              {vehicle ? `${vehicle.marque} ${vehicle.modele}` : "—"}
+          <View>
+            <Text style={s.sectionTitre}>Détail des prestations et pièces fournies</Text>
+            <View style={s.table}>
+              <View style={s.thead}>
+                <Text style={[s.th, s.colNum]}>#</Text>
+                <Text style={[s.th, s.colDes]}>Désignation</Text>
+                <Text style={[s.th, s.colQte]}>Quantité</Text>
+                <Text style={[s.th, s.colPu]}>Prix unitaire</Text>
+                <Text style={[s.th, s.colTot]}>Total</Text>
+              </View>
+              {pieces.map((item, index) => (
+                <View key={`att-${item.id}-${index}`} style={compact ? [s.tr, s.trCompact] : s.tr} wrap={false}>
+                  <Text style={tdStyle(s.colNum)}>{index + 1}</Text>
+                  <Text style={tdStyle(s.colDes)}>{item.piece?.designation || "—"}</Text>
+                  <Text style={tdStyle(s.colQte)}>{item.quantite}</Text>
+                  <Text style={tdStyle(s.colPu)}>{formatMontant(item.prixUnitaire)}</Text>
+                  <Text style={tdStyle(s.colTot)}>{formatMontant(Number(item.quantite) * Number(item.prixUnitaire))}</Text>
+                </View>
+              ))}
+              <View style={compact ? [s.tr, s.trCompact] : s.tr} wrap={false}>
+                <Text style={tdStyle(s.colNum)}></Text>
+                <Text style={tdStyle(s.colDes)}>Main-d&apos;œuvre</Text>
+                <Text style={tdStyle(s.colQte)}></Text>
+                <Text style={tdStyle(s.colPu)}></Text>
+                <Text style={tdStyle(s.colTot)}>{formatMontant(facture.montantMainOeuvre)}</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={s.totaux}>
+            {calcul.lignes.map((ligne, index) => (
+              <View key={`att-ligne-${index}`} style={ligne.forte ? s.totalLigneForte : s.totalLigne}>
+                <Text style={ligne.forte ? s.totalLabelForte : s.totalLabel}>{ligne.label}</Text>
+                <Text style={ligne.forte ? s.totalValeurForte : s.totalValeur}>
+                  {ligne.negatif ? "- " : ""}
+                  {formatMontant(ligne.montant)}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View>
+            <Text style={s.paragraphe}>
+              Arrêtée la présente attestation à la somme de{" "}
+              <Text style={s.montant}>{montantEnLettres(netAPayer)}</Text>.
+            </Text>
+            <Text style={[s.paragraphe, { marginTop: 5 }]}>
+              La présente attestation est délivrée à l&apos;intéressé(e) pour servir et valoir ce que de
+              droit.
             </Text>
           </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Immatriculation</Text>
-            <Text style={localStyles.valeur}>{vehicle?.matricule ?? "—"}</Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Ordre de réparation</Text>
-            <Text style={localStyles.valeur}>{or?.numeroOR ?? "—"}</Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Date d&apos;entrée</Text>
-            <Text style={localStyles.valeur}>{or?.dateEntree ? formatDate(or.dateEntree) : "—"}</Text>
-          </View>
-          <View style={localStyles.ligne}>
-            <Text style={localStyles.cle}>Date de sortie</Text>
-            <Text style={localStyles.valeur}>{or?.dateSortie ? formatDate(or.dateSortie) : "—"}</Text>
+
+          <View style={s.signature} wrap={false}>
+            <BlocSignature
+              titre="LE DIRECTEUR — GARAGES CPS MAROUA"
+              nom="GARAGES CPS MAROUA"
+              signature={or?.ficheCloture?.signatureAdmin}
+              largeur={230}
+              compact={compact}
+            />
           </View>
         </View>
-
-        <Text style={localStyles.forte}>Détail des prestations et pièces fournies</Text>
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <Text style={styles.col1}>#</Text>
-            <Text style={styles.col2}>Désignation</Text>
-            <Text style={styles.col3}>Quantité</Text>
-            <Text style={styles.col4}>Prix unitaire</Text>
-            <Text style={styles.col5}>Total</Text>
-          </View>
-          {pieces.map((item, index) => (
-            <View key={`att-${item.id}-${index}`} style={styles.tableRow}>
-              <Text style={styles.col1}>{index + 1}</Text>
-              <Text style={styles.col2}>{item.piece?.designation || "-"}</Text>
-              <Text style={styles.col3}>{item.quantite}</Text>
-              <Text style={styles.col4}>{formatMontant(item.prixUnitaire)}</Text>
-              <Text style={styles.col5}>{formatMontant(item.quantite * item.prixUnitaire)}</Text>
-            </View>
-          ))}
-          <View style={styles.tableRow}>
-            <Text style={styles.col1}></Text>
-            <Text style={styles.col2}>Main-d&apos;œuvre</Text>
-            <Text style={styles.col3}></Text>
-            <Text style={styles.col4}></Text>
-            <Text style={styles.col5}>{formatMontant(facture.montantMainOeuvre)}</Text>
-          </View>
-        </View>
-
-        <View style={localStyles.encadre}>
-          {calcul.lignes.map((ligne, index) => (
-            <View key={`att-ligne-${index}`} style={localStyles.ligne}>
-              <Text style={localStyles.cle}>{ligne.label}</Text>
-              <Text style={localStyles.valeur}>
-                {ligne.negatif ? "- " : ""}
-                {formatMontant(ligne.montant)}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <Text style={localStyles.paragraphe}>
-          Arrêtée la présente attestation à la somme de{" "}
-          <Text style={{ fontWeight: "bold" }}>{montantEnLettres(netAPayer)}</Text>.
-        </Text>
-        <Text style={localStyles.paragraphe}>
-          La présente attestation est délivrée à l&apos;intéressé(e) pour servir et valoir ce que de
-          droit.
-        </Text>
-
-        <View style={localStyles.signatureRow}>
-          <View style={localStyles.signatureBox}>
-            <Text>Le Directeur — GARAGES CPS MAROUA</Text>
-            {or?.ficheCloture?.signatureAdmin && (
-              <Image
-                src={or.ficheCloture.signatureAdmin}
-                style={{ height: 40, marginTop: 4, objectFit: "contain" }}
-              />
-            )}
-          </View>
-        </View>
-
-        <View style={styles.footerContainer} fixed>
-          <Image src={CPS2_PATH} style={styles.footerImage} />
-          <Text style={styles.footer}>
-            CPS MAROUA — Attestation de services faits — Facture {facture.numeroFacture} — Généré le{" "}
-            {formatDate(new Date())}
-          </Text>
-        </View>
-      </Page>
-    </Document>
+      </CpsPage>
+    </DocumentCps>
   );
 }

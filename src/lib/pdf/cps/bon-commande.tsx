@@ -1,23 +1,23 @@
 import React from "react";
 import { Text, View, StyleSheet } from "@react-pdf/renderer";
-import { CpsPage, DocumentCps, cpsStyles, couleurs, BlocSignature } from "./kit";
+import { CpsPage, DocumentCps, cpsStyles, couleurs, BlocSignature, EnteteDocument } from "./kit";
 import { formatDate } from "../shared-styles";
 
 const s = StyleSheet.create({
-  date: { textAlign: "right", fontSize: 8.6, marginBottom: 10 },
-  bloc: { borderWidth: 0.8, borderColor: couleurs.filet, padding: 6, marginBottom: 8 },
-  titreBloc: { fontSize: 8.2, fontFamily: "Helvetica-Bold", marginBottom: 4, textTransform: "uppercase" },
-  ligne: { flexDirection: "row", marginBottom: 3 },
-  label: { width: 145, fontSize: 8, color: couleurs.gris },
-  valeur: { flex: 1, fontSize: 8.4, fontFamily: "Helvetica-Bold" },
-  table: { borderWidth: 0.8, borderColor: couleurs.filet, marginTop: 4, marginBottom: 8 },
-  head: { flexDirection: "row", backgroundColor: "#ececea", borderBottomWidth: 0.8, borderBottomColor: couleurs.filet, paddingVertical: 4, paddingHorizontal: 3 },
-  row: { flexDirection: "row", borderBottomWidth: 0.4, borderBottomColor: "#999999", paddingVertical: 3.5, paddingHorizontal: 3 },
-  th: { fontSize: 7.2, fontFamily: "Helvetica-Bold" },
-  td: { fontSize: 7.8 },
-  total: { flexDirection: "row", justifyContent: "flex-end", paddingVertical: 2 },
-  totalLabel: { width: 150, textAlign: "right", paddingRight: 8, fontSize: 8.2 },
-  totalValue: { width: 100, textAlign: "right", fontSize: 8.5, fontFamily: "Helvetica-Bold" },
+  corps: { flexGrow: 1, justifyContent: "space-between" },
+  bloc: { borderWidth: 0.8, borderColor: couleurs.filet, padding: 9 },
+  titreBloc: { fontSize: 9, fontFamily: "Helvetica-Bold", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.3 },
+  ligne: { flexDirection: "row", marginBottom: 4.5 },
+  label: { width: 150, fontSize: 8.4, color: couleurs.gris },
+  valeur: { flex: 1, fontSize: 8.8, fontFamily: "Helvetica-Bold" },
+  table: { borderWidth: 0.8, borderColor: couleurs.filet, marginTop: 6 },
+  head: { flexDirection: "row", backgroundColor: "#ececea", borderBottomWidth: 0.8, borderBottomColor: couleurs.filet, paddingVertical: 5, paddingHorizontal: 4 },
+  row: { flexDirection: "row", borderBottomWidth: 0.4, borderBottomColor: "#999999", paddingVertical: 5, paddingHorizontal: 4, minHeight: 22 },
+  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold" },
+  td: { fontSize: 8.3 },
+  total: { flexDirection: "row", justifyContent: "flex-end", paddingVertical: 3 },
+  totalLabel: { width: 150, textAlign: "right", paddingRight: 8, fontSize: 8.6 },
+  totalValue: { width: 105, textAlign: "right", fontSize: 8.9, fontFamily: "Helvetica-Bold" },
 });
 
 function formater(n: number) {
@@ -41,11 +41,12 @@ export function BonCommandePdf({ data }: { data: any }) {
   return (
     <DocumentCps>
       <CpsPage>
-        <Text style={s.date}>Maroua le {formatDate(bon.dateReception)}</Text>
-        <Text style={cpsStyles.titre}>ACCUSÉ DE RÉCEPTION DE BON DE COMMANDE</Text>
-        <Text style={{ fontSize: 7.5, color: couleurs.gris, textAlign: "center", marginBottom: 10 }}>
-          Référence interne {bon.numero} · Dossier {or.numeroOR ?? "—"} · Devis {devis.numero ?? "—"}
-        </Text>
+        <View style={s.corps}>
+        <EnteteDocument
+          titre="ACCUSÉ DE RÉCEPTION DE BON DE COMMANDE"
+          reference={`Réf. ${bon.numero} · Dossier ${or.numeroOR ?? "—"} · Devis ${devis.numero ?? "—"}`}
+          date={formatDate(bon.dateReception)}
+        />
 
         <View style={s.bloc}>
           <Text style={s.titreBloc}>Bon de commande client</Text>
@@ -68,6 +69,7 @@ export function BonCommandePdf({ data }: { data: any }) {
           <View style={s.ligne}><Text style={s.label}>Objet</Text><Text style={s.valeur}>{bon.objet || devis.objet || "—"}</Text></View>
         </View>
 
+        <View>
         <Text style={s.titreBloc}>Détail de la commande</Text>
         <View style={s.table}>
           <View style={s.head}>
@@ -87,6 +89,7 @@ export function BonCommandePdf({ data }: { data: any }) {
             <Text style={[s.td, { width: "11%", textAlign: "right" }]}>{formater(montantHT)}</Text>
           </View>
         </View>
+        </View>
 
         <View style={{ alignSelf: "flex-end", width: 280 }}>
           <View style={s.total}><Text style={s.totalLabel}>Total HT</Text><Text style={s.totalValue}>{formater(montantHT)} FCFA</Text></View>
@@ -97,12 +100,12 @@ export function BonCommandePdf({ data }: { data: any }) {
           </View>
         </View>
 
-        <Text style={[cpsStyles.texte, { marginTop: 12, marginBottom: 6 }]}>
+        <Text style={[cpsStyles.texte, { fontSize: 9, lineHeight: 1.5 }]}>
           Nous accusons réception du bon de commande ci-dessus. Les travaux démarreront après validation de la facture
           proforma correspondante et conformément aux conditions du devis.
         </Text>
 
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 10 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <View>
             <BlocSignature titre="LE CLIENT" nom={`${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "Nom & signature"} />
             {bon.dateSignature ? (
@@ -110,6 +113,7 @@ export function BonCommandePdf({ data }: { data: any }) {
             ) : null}
           </View>
           <BlocSignature titre="POUR GARAGES CPS MAROUA" nom="Le Directeur" />
+        </View>
         </View>
       </CpsPage>
     </DocumentCps>

@@ -1,35 +1,94 @@
 import React from "react";
 import { Text, View, StyleSheet } from "@react-pdf/renderer";
-import { BlocSignature, CpsPage, DocumentCps, cpsStyles } from "./kit";
+import { BlocSignature, CpsPage, DocumentCps, couleurs, EnteteDocument } from "./kit";
 import { formatDate } from "../shared-styles";
 
+const VERT_CPS = "#2f4a3a";
+
 const s = StyleSheet.create({
-  colRef: { width: "32%" },
-  colDes: { width: "48%" },
+  corps: { flexGrow: 1, justifyContent: "space-between" },
+  intro: {
+    fontSize: 9.3,
+    lineHeight: 1.62,
+    textAlign: "justify",
+  },
+  introCompact: { fontSize: 8.7, lineHeight: 1.48 },
+  infoBox: {
+    borderWidth: 0.8,
+    borderColor: couleurs.filet,
+    backgroundColor: "#fafaf8",
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+  },
+  infoGrid: { flexDirection: "row", columnGap: 22 },
+  infoCol: { flex: 1 },
+  infoLigne: { flexDirection: "row", marginBottom: 4.5, alignItems: "flex-start" },
+  infoLabel: { width: 95, fontSize: 7.6, color: couleurs.gris, textTransform: "uppercase", letterSpacing: 0.25, paddingTop: 1 },
+  infoValeur: { flex: 1, fontSize: 8.7, fontFamily: "Helvetica-Bold" },
+  sectionTitre: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.35,
+    color: VERT_CPS,
+    borderBottomWidth: 0.8,
+    borderBottomColor: VERT_CPS,
+    paddingBottom: 3,
+    marginBottom: 6,
+  },
+  colRef: { width: "30%" },
+  colDes: { width: "50%" },
   colQte: { width: "20%", textAlign: "center" },
-  paragraphe: { fontSize: 9.2, lineHeight: 1.55, marginBottom: 10 },
   tableLigne: {
     flexDirection: "row",
-    borderBottomWidth: 0.8,
-    borderBottomColor: "#111111",
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-    minHeight: 18,
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#999999",
+    paddingVertical: 6,
+    paddingHorizontal: 5,
+    minHeight: 22,
   },
+  tableLigneCompact: { paddingVertical: 3.5, minHeight: 16 },
   entete: {
     flexDirection: "row",
+    backgroundColor: "#ececea",
     borderWidth: 0.8,
-    borderColor: "#111111",
-    backgroundColor: "#f0f0ee",
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+    borderColor: couleurs.filet,
+    paddingVertical: 5,
+    paddingHorizontal: 5,
   },
+  enteteCompact: { paddingVertical: 3.5 },
+  th: { fontSize: 7.8, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.25 },
+  td: { fontSize: 8.5, lineHeight: 1.3 },
+  dernier: { borderBottomWidth: 0.8, borderBottomColor: couleurs.filet },
+  observation: {
+    borderLeftWidth: 2,
+    borderLeftColor: VERT_CPS,
+    paddingLeft: 9,
+    paddingVertical: 2,
+  },
+  observationLabel: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    color: VERT_CPS,
+    marginBottom: 3,
+  },
+  observationTexte: { fontSize: 9, lineHeight: 1.55 },
+  politesse: { fontSize: 9, lineHeight: 1.55, color: "#333333" },
+  signatures: { flexDirection: "row", justifyContent: "space-between" },
 });
 
 function normaliserLignes(value: unknown): any[] {
   if (!Array.isArray(value)) return [];
   return value;
 }
+
+const STATUTS: Record<string, string> = {
+  BROUILLON: "Brouillon",
+  SIGNE: "Signé",
+  LIVRE: "Livré",
+};
 
 export function BordereauLivraisonPdf({ data }: { data: any }) {
   const bordereau = data;
@@ -38,69 +97,126 @@ export function BordereauLivraisonPdf({ data }: { data: any }) {
   const client = vehicle.client ?? {};
   const lignes = normaliserLignes(bordereau.lignes);
   const service = bordereau.service || or.serviceDorigine || "—";
+  const compact = lignes.length > 8;
+  const nomClient =
+    bordereau.clientNom || `${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "—";
 
   return (
     <DocumentCps>
       <CpsPage>
-        <Text style={{ textAlign: "right", fontSize: 9, marginBottom: 12 }}>
-          Maroua le {formatDate(bordereau.dateLivraison)}
-        </Text>
-        <Text style={[cpsStyles.titre, { fontSize: 14 }]}>BORDEREAU DE LIVRAISON</Text>
-        <Text style={{ textAlign: "center", fontSize: 8, color: "#555555", marginBottom: 16 }}>
-          N° {bordereau.numero} · Dossier {or.numeroOR ?? "—"}
-        </Text>
-
-        <Text style={s.paragraphe}>
-          Le véhicule, marque {vehicle.marque || "—"} IMM : {vehicle.matricule || "—"} CH :{" "}
-          {vehicle.numeroChassis || "—"} était dans notre garage pour {service}. À cet effet nous
-          avons réparé et acheté les pièces suivantes :
-        </Text>
-
-        <View>
-          <View style={s.entete}>
-            <Text style={[s.colRef, { fontFamily: "Helvetica-Bold", fontSize: 8.6 }]}>RÉFÉRENCES</Text>
-            <Text style={[s.colDes, { fontFamily: "Helvetica-Bold", fontSize: 8.6 }]}>DÉSIGNATIONS</Text>
-            <Text style={[s.colQte, { fontFamily: "Helvetica-Bold", fontSize: 8.6 }]}>Qté</Text>
-          </View>
-          {lignes.length === 0 ? (
-            <View style={s.tableLigne}>
-              <Text style={[s.colRef, { fontSize: 8.4 }]}>—</Text>
-              <Text style={[s.colDes, { fontSize: 8.4 }]}>Aucune pièce enregistrée</Text>
-              <Text style={[s.colQte, { fontSize: 8.4 }]}>—</Text>
-            </View>
-          ) : (
-            lignes.map((ligne, index) => (
-              <View key={`${ligne.reference ?? "ligne"}-${index}`} style={s.tableLigne}>
-                <Text style={[s.colRef, { fontSize: 8.4 }]}>{ligne.reference || "//"}</Text>
-                <Text style={[s.colDes, { fontSize: 8.4 }]}>{ligne.designation || "—"}</Text>
-                <Text style={[s.colQte, { fontSize: 8.4 }]}>{ligne.quantite ?? "//"}</Text>
-              </View>
-            ))
-          )}
-          <View style={[s.tableLigne, { borderBottomWidth: 0.8 }]}>
-            <Text style={[s.colRef, { fontSize: 8.4 }]}>//</Text>
-            <Text style={[s.colDes, { fontSize: 8.4 }]}>MAIN D&apos;ŒUVRE</Text>
-            <Text style={[s.colQte, { fontSize: 8.4 }]}>//</Text>
-          </View>
-        </View>
-
-        <View style={{ marginTop: 20 }}>
-          <Text style={s.paragraphe}>
-            {bordereau.observation || "Après réparation nous avons rien remarqué comme défaut."}
-          </Text>
-          <Text style={s.paragraphe}>
-            Nous restons ouverts à toutes vos préoccupations. Dans l&apos;attente d&apos;une suite
-            favorable recevez nos salutations les plus distinguées.
-          </Text>
-        </View>
-
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20 }}>
-          <BlocSignature
-            titre="LE CLIENT"
-            nom={bordereau.clientNom || `${client.prenom ?? ""} ${client.nom ?? ""}`.trim()}
-            signature={bordereau.signatureClient}
+        <View style={s.corps}>
+          <EnteteDocument
+            titre="BORDEREAU DE LIVRAISON"
+            reference={`N° ${bordereau.numero} · Dossier ${or.numeroOR ?? "—"}`}
+            date={formatDate(bordereau.dateLivraison)}
           />
-          <BlocSignature titre="LE VIGILE" nom={bordereau.livrePar} signature={bordereau.signatureVigile} />
+
+          <Text style={compact ? [s.intro, s.introCompact] : s.intro}>
+            Le véhicule, marque {vehicle.marque || "—"} IMM : {vehicle.matricule || "—"} CH :{" "}
+            {vehicle.numeroChassis || "—"} était dans notre garage pour {service}. À cet effet nous
+            avons réparé et acheté les pièces suivantes :
+          </Text>
+
+          <View style={s.infoBox}>
+            <View style={s.infoGrid}>
+              <View style={s.infoCol}>
+                <View style={s.infoLigne}>
+                  <Text style={s.infoLabel}>Client</Text>
+                  <Text style={s.infoValeur}>{nomClient}</Text>
+                </View>
+                <View style={s.infoLigne}>
+                  <Text style={s.infoLabel}>Téléphone</Text>
+                  <Text style={s.infoValeur}>{client.telephone || "—"}</Text>
+                </View>
+                <View style={s.infoLigne}>
+                  <Text style={s.infoLabel}>Véhicule</Text>
+                  <Text style={s.infoValeur}>
+                    {[vehicle.marque, vehicle.modele].filter(Boolean).join(" ") || "—"}
+                  </Text>
+                </View>
+                <View style={[s.infoLigne, { marginBottom: 0 }]}>
+                  <Text style={s.infoLabel}>Immatriculation</Text>
+                  <Text style={s.infoValeur}>{vehicle.matricule || "—"}</Text>
+                </View>
+              </View>
+              <View style={s.infoCol}>
+                <View style={s.infoLigne}>
+                  <Text style={s.infoLabel}>Service</Text>
+                  <Text style={s.infoValeur}>{service}</Text>
+                </View>
+                <View style={s.infoLigne}>
+                  <Text style={s.infoLabel}>Date de livraison</Text>
+                  <Text style={s.infoValeur}>{formatDate(bordereau.dateLivraison)}</Text>
+                </View>
+                <View style={s.infoLigne}>
+                  <Text style={s.infoLabel}>Livré par</Text>
+                  <Text style={s.infoValeur}>{bordereau.livrePar || "—"}</Text>
+                </View>
+                <View style={[s.infoLigne, { marginBottom: 0 }]}>
+                  <Text style={s.infoLabel}>Statut</Text>
+                  <Text style={s.infoValeur}>
+                    {STATUTS[bordereau.statut as string] ?? bordereau.statut ?? "—"}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View>
+            <Text style={s.sectionTitre}>Travaux effectués et pièces remises</Text>
+            <View>
+              <View style={compact ? [s.entete, s.enteteCompact] : s.entete}>
+                <Text style={[s.colRef, s.th]}>Références</Text>
+                <Text style={[s.colDes, s.th]}>Désignations</Text>
+                <Text style={[s.colQte, s.th]}>Qté</Text>
+              </View>
+              {lignes.length === 0 ? (
+                <View style={compact ? [s.tableLigne, s.tableLigneCompact] : s.tableLigne}>
+                  <Text style={[s.colRef, s.td]}>—</Text>
+                  <Text style={[s.colDes, s.td]}>Aucune pièce enregistrée</Text>
+                  <Text style={[s.colQte, s.td]}>—</Text>
+                </View>
+              ) : (
+                lignes.map((ligne, index) => (
+                  <View
+                    key={`${ligne.reference ?? "ligne"}-${index}`}
+                    style={compact ? [s.tableLigne, s.tableLigneCompact] : s.tableLigne}
+                  >
+                    <Text style={[s.colRef, s.td]}>{ligne.reference || "//"}</Text>
+                    <Text style={[s.colDes, s.td]}>{ligne.designation || "—"}</Text>
+                    <Text style={[s.colQte, s.td]}>{ligne.quantite ?? "//"}</Text>
+                  </View>
+                ))
+              )}
+              <View style={compact ? [s.tableLigne, s.tableLigneCompact, s.dernier] : [s.tableLigne, s.dernier]}>
+                <Text style={[s.colRef, s.td]}>//</Text>
+                <Text style={[s.colDes, s.td]}>MAIN D&apos;ŒUVRE</Text>
+                <Text style={[s.colQte, s.td]}>//</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={s.observation}>
+            <Text style={s.observationLabel}>Observation après réparation</Text>
+            <Text style={s.observationTexte}>
+              {bordereau.observation || "Après réparation nous n’avons rien remarqué comme défaut."}
+            </Text>
+          </View>
+
+          <Text style={s.politesse}>
+            Nous restons ouverts à toutes vos préoccupations. Dans l&apos;attente d&apos;une suite
+            favorable, recevez nos salutations les plus distinguées.
+          </Text>
+
+          <View style={s.signatures}>
+            <BlocSignature titre="LE CLIENT" nom={nomClient} signature={bordereau.signatureClient} compact={compact} />
+            <BlocSignature
+              titre="LE VIGILE"
+              nom={bordereau.livrePar || "Nom & signature"}
+              signature={bordereau.signatureVigile}
+              compact={compact}
+            />
+          </View>
         </View>
       </CpsPage>
     </DocumentCps>
