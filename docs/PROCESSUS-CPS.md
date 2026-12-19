@@ -1,228 +1,228 @@
-﻿# Processus CPS Maroua â€” Blueprint de refonte
+# Processus CPS Maroua — Blueprint de refonte
 
-Document de rÃ©fÃ©rence construit Ã  partir de `CPS01.pdf` (15 pages) et `CPS02.pdf` (3 pages), remis le 02/12/2026. Objectif : remplacer la saisie manuelle par un flux numÃ©rique continu, en conservant la structure et l'identitÃ© des documents officiels CPS.
+Document de référence construit à partir de `CPS01.pdf` (15 pages) et `CPS02.pdf` (3 pages), remis le 02/12/2026. Objectif : remplacer la saisie manuelle par un flux numérique continu, en conservant la structure et l'identité des documents officiels CPS.
 
-## 1. Sources analysÃ©es
+## 1. Sources analysées
 
-Les deux PDF sont des scans CamScanner (images, sans texte sÃ©lectionnable). Les 18 pages ont Ã©tÃ© rendues en haute rÃ©solution et analysÃ©es visuellement.
+Les deux PDF sont des scans CamScanner (images, sans texte sélectionnable). Les 18 pages ont été rendues en haute résolution et analysées visuellement.
 
 | Source | Pages | Contenu |
 |---|---|---|
-| `CPS01.pdf` | 1 | Facture NÂ°005/CPS/26 â€” SOLDARITES INTERNATIONAL (rotÃ©e 90Â°) |
-| | 2 | Facture NÂ°001/CPS/26 â€” CICR MAROUA, tÃ´lerie/peinture partielle cÃ´tÃ© gauche, Toyota LC |
-| | 3 | Facture NÂ°004/OLAM/CPS/26 â€” OLAM CAMEROUN, achat batterie 75Ah, Isuzu |
-| | 4 | Facture proforma NÂ°25000100/OIM/CPS/2026 â€” OIM, piÃ¨ces + rÃ©paration Toyota Hilux |
-| | 5 | Facture proforma NÂ°002/CPS/1126 â€” PAM, pneus + montage/Ã©quilibrage |
-| | 6 | Facture proforma NÂ°0020/ACTION/CPS/26 â€” ACTION CONTRE LA FAIM, rÃ©paration + batterie |
-| | 7 | Facture NÂ°0033/CPS/526 â€” SOLEIL TECHNOLOGIES CONSEIL-LUXAN, vidange Toyota Hilux |
-| | 8 | Facture proforma NÂ°002/ACMS/CPS/626 â€” ACMS, freins Toyota Hilux |
-| | 9 | Facture proforma NÂ°0020/OCHA/CPS/526 â€” OCHA, rÃ©paration Toyota Hard Top, avec infos services |
-| | 10 | Facture NÂ°001/CFAO/CPS/1126 â€” CFAO Mobility Cameroun, vidange Pick-up, avec infos services |
-| | 11 | Facture NÂ°005/CPS/26 â€” CIMA INTERNATIONAL, vidange Toyota Hilux |
-| | 12 | Facture proforma NÂ°002/CPS/726 â€” Association JHIPIEGO Corporation, embrayage Pick-up |
-| | 13 | Facture proforma NÂ°0020/CPS/1026 â€” FEICOM, embrayage Toyota Hilux, avec TVA + AIR |
-| | 14 | Facture proforma NÂ°0001/CPS/FNE/26 â€” FNE, location vÃ©hicule avec chauffeur |
-| | 15 | Facture proforma NÂ°004/PNUD/CPS/1126 â€” PNUD, piÃ¨ces + rÃ©paration Hart Top |
-| `CPS02.pdf` | 1 | Fiche de contrÃ´le entrÃ©e vÃ©hicule au garage (manuscrite) |
+| `CPS01.pdf` | 1 | Facture N°005/CPS/26 — SOLDARITES INTERNATIONAL (rotée 90°) |
+| | 2 | Facture N°001/CPS/26 — CICR MAROUA, tôlerie/peinture partielle côté gauche, Toyota LC |
+| | 3 | Facture N°004/OLAM/CPS/26 — OLAM CAMEROUN, achat batterie 75Ah, Isuzu |
+| | 4 | Facture proforma N°25000100/OIM/CPS/2026 — OIM, pièces + réparation Toyota Hilux |
+| | 5 | Facture proforma N°002/CPS/1126 — PAM, pneus + montage/équilibrage |
+| | 6 | Facture proforma N°0020/ACTION/CPS/26 — ACTION CONTRE LA FAIM, réparation + batterie |
+| | 7 | Facture N°0033/CPS/526 — SOLEIL TECHNOLOGIES CONSEIL-LUXAN, vidange Toyota Hilux |
+| | 8 | Facture proforma N°002/ACMS/CPS/626 — ACMS, freins Toyota Hilux |
+| | 9 | Facture proforma N°0020/OCHA/CPS/526 — OCHA, réparation Toyota Hard Top, avec infos services |
+| | 10 | Facture N°001/CFAO/CPS/1126 — CFAO Mobility Cameroun, vidange Pick-up, avec infos services |
+| | 11 | Facture N°005/CPS/26 — CIMA INTERNATIONAL, vidange Toyota Hilux |
+| | 12 | Facture proforma N°002/CPS/726 — Association JHIPIEGO Corporation, embrayage Pick-up |
+| | 13 | Facture proforma N°0020/CPS/1026 — FEICOM, embrayage Toyota Hilux, avec TVA + AIR |
+| | 14 | Facture proforma N°0001/CPS/FNE/26 — FNE, location véhicule avec chauffeur |
+| | 15 | Facture proforma N°004/PNUD/CPS/1126 — PNUD, pièces + réparation Hart Top |
+| `CPS02.pdf` | 1 | Fiche de contrôle entrée véhicule au garage (manuscrite) |
 | | 2 | Bordereau de livraison (HART TOP, service B) |
-| | 3 | Rapport d'expertise technique du vÃ©hicule (FEICOM, Toyota Hilux) |
+| | 3 | Rapport d'expertise technique du véhicule (FEICOM, Toyota Hilux) |
 
-**Absents des piÃ¨ces jointes** : devis client, bon de commande client, facture finale d'un dossier suivi de bout en bout, cachet/signature numÃ©riques. Ces documents sont modÃ©lisÃ©s d'aprÃ¨s la structure des factures/proformas et le processus dÃ©crit par le client.
+**Absents des pièces jointes** : devis client, bon de commande client, facture finale d'un dossier suivi de bout en bout, cachet/signature numériques. Ces documents sont modélisés d'après la structure des factures/proformas et le processus décrit par le client.
 
-## 2. IdentitÃ© officielle (en-tÃªte et pied)
+## 2. Identité officielle (en-tête et pied)
 
-### En-tÃªte (banniÃ¨re noire `public/CPS1.png`)
+### En-tête (bannière noire `public/CPS1.png`)
 
 - CENTRE POLYTECHNIQUE DU SAHEL (Sarl)
 - GARAGES CPS MAROUA
-- PRESTATION DE SERVICES ; FORMATION PROFESSIONNELLE ; COMMERCE GÃ‰NÃ‰RAL ; RÃ‰PARATION AUTOMOBILE
+- PRESTATION DE SERVICES ; FORMATION PROFESSIONNELLE ; COMMERCE GÉNÉRAL ; RÉPARATION AUTOMOBILE
 - Logos Toyota et Isuzu + marques automobiles
-- BP 313 Maroua-Cameroun â€” TÃ©l. +237 694 44 49 35 / 677 51 43 38
+- BP 313 Maroua-Cameroun — Tél. +237 694 44 49 35 / 677 51 43 38
 - Email : centrepolytechniquesahel@yahoo.com
 
-### Pied de page lÃ©gal (texte des factures)
+### Pied de page légal (texte des factures)
 
-> SiÃ¨ge : situÃ© face Stade Municipal BP.131 Maroua-Cameroun - RC/MVR/18/B/063 - Cont : M021812675810Z
-> TÃ©l : +237 694 44 49 35 / 677 51 43 38 â€” E-mail : centrepolytechniquesahel@yahoo.com
-> NÂ° Compte bancaire : 06 08 0265039 08 SGBC Agence de Maroua
-> DÃ©cision NÂ°0031/DT/MINT/SG/DTR/SDPSR/SFCAM du 01/01/13 â€” ArrÃªtÃ© NÂ°009/MINEFOP/SG/DFOP/SDGS/SACD du 24 fÃ©vrier 2011
+> Siège : situé face Stade Municipal BP.131 Maroua-Cameroun - RC/MVR/18/B/063 - Cont : M021812675810Z
+> Tél : +237 694 44 49 35 / 677 51 43 38 — E-mail : centrepolytechniquesahel@yahoo.com
+> N° Compte bancaire : 06 08 0265039 08 SGBC Agence de Maroua
+> Décision N°0031/DT/MINT/SG/DTR/SDPSR/SFCAM du 01/01/13 — Arrêté N°009/MINEFOP/SG/DFOP/SDGS/SACD du 24 février 2011
 
-Certains formulaires (fiche d'entrÃ©e, bordereau) portent ce pied sur une bande noire pleine largeur.
+Certains formulaires (fiche d'entrée, bordereau) portent ce pied sur une bande noire pleine largeur.
 
 ### Bloc signature
 
-- Factures / proformas / devis : Â« J'approuve que toutes ces informations soient exactes : Nom & signature : Â» + signature client.
-- Cachet CPS : Â« DIRECTEUR â€” SAIDOU HAMAN Â» (ou Â« LE DIRECTEUR Â»).
-- Bordereau de livraison : Â« LE CLIENT Â» (nom + signature) et Â« LE VIGILE Â».
+- Factures / proformas / devis : « J'approuve que toutes ces informations soient exactes : Nom & signature : » + signature client.
+- Cachet CPS : « DIRECTEUR — SAIDOU HAMAN » (ou « LE DIRECTEUR »).
+- Bordereau de livraison : « LE CLIENT » (nom + signature) et « LE VIGILE ».
 
-## 3. Flux cible en 7 Ã©tapes
+## 3. Flux cible en 7 étapes
 
 ```
 1. FICHE D'ENREGISTREMENT
-   client + vÃ©hicule + pannes dÃ©clarÃ©es + Ã©tat + accessoires + signatures
-        â†“
+   client + véhicule + pannes déclarées + état + accessoires + signatures
+        ↓
 2. FICHE DE DIAGNOSTIC / EXPERTISE
-   identitÃ© vÃ©hicule + mission + pannes constatÃ©es + analyse + recommandations + mÃ©canicien
-        â†“
+   identité véhicule + mission + pannes constatées + analyse + recommandations + mécanicien
+        ↓
 3. DEVIS
-   lignes piÃ¨ces / main-d'Å“uvre / fournitures, totaux HT/TVA/retenue, validitÃ©, conditions
-        â†“  (client accepte)
+   lignes pièces / main-d'œuvre / fournitures, totaux HT/TVA/retenue, validité, conditions
+        ↓  (client accepte)
 4. BON DE COMMANDE
-   reÃ§u par email ou en prÃ©sentiel : nÂ°, date, montant, scan, source, validation
-        â†“
+   reçu par email ou en présentiel : n°, date, montant, scan, source, validation
+        ↓
 5. PROFORMA
-   facture proforma gÃ©nÃ©rÃ©e depuis le devis validÃ©, infos services rendus
-        â†“  (proforma validÃ©e)
+   facture proforma générée depuis le devis validé, infos services rendus
+        ↓  (proforma validée)
 6. TRAVAUX
-   picklists, piÃ¨ces, interventions ; contrÃ´les qualitÃ© et signatures
-        â†“
+   picklists, pièces, interventions ; contrôles qualité et signatures
+        ↓
 7. FACTURE + BORDEREAU DE LIVRAISON
-   facture finale et BL signÃ© client + vigile ; sortie du vÃ©hicule
+   facture finale et BL signé client + vigile ; sortie du véhicule
 ```
 
-### RÃ¨gles de transition
+### Règles de transition
 
-| Ã‰tape | Condition d'entrÃ©e | Condition de sortie | RÃ´les |
+| Étape | Condition d'entrée | Condition de sortie | Rôles |
 |---|---|---|---|
-| Enregistrement | client + vÃ©hicule identifiÃ©s | fiche complÃ¨te et signÃ©e | RÃ©ception, Admin |
-| Expertise | fiche d'enregistrement | rapport d'expertise validÃ© | ContrÃ´leur, Admin, MÃ©canicien |
-| Devis | expertise | devis acceptÃ© par le client | Admin, ContrÃ´leur |
-| Bon de commande | devis acceptÃ© | BC reÃ§u et rapprochÃ© du devis | Admin, RÃ©ception |
-| Proforma | BC reÃ§u | proforma validÃ©e par le client | Admin, ContrÃ´leur |
-| Travaux | proforma validÃ©e | piÃ¨ces posÃ©es, travaux terminÃ©s | ContrÃ´leur, Magasinier, Admin |
-| Facture + BL | travaux terminÃ©s | facture rÃ©glÃ©e (ou crÃ©ance autorisÃ©e) et BL signÃ© | Admin, ContrÃ´leur |
+| Enregistrement | client + véhicule identifiés | fiche complète et signée | Réception, Admin |
+| Expertise | fiche d'enregistrement | rapport d'expertise validé | Contrôleur, Admin, Mécanicien |
+| Devis | expertise | devis accepté par le client | Admin, Contrôleur |
+| Bon de commande | devis accepté | BC reçu et rapproché du devis | Admin, Réception |
+| Proforma | BC reçu | proforma validée par le client | Admin, Contrôleur |
+| Travaux | proforma validée | pièces posées, travaux terminés | Contrôleur, Magasinier, Admin |
+| Facture + BL | travaux terminés | facture réglée (ou créance autorisée) et BL signé | Admin, Contrôleur |
 
-### NumÃ©rotation proposÃ©e
+### Numérotation proposée
 
 - Fiche d'enregistrement : `ENR-AAAA-NNN`
 - Expertise : `EXP-AAAA-NNN`
 - Devis : `DEV-AAAA-NNN`
-- Bon de commande : numÃ©ro client conservÃ© (ex. `2400031737`) + rÃ©fÃ©rence interne
-- Proforma : format client existant (ex. `NÂ°25000100/OIM/CPS/2026`, `NÂ°001/CPS/CFAO/126`)
+- Bon de commande : numéro client conservé (ex. `2400031737`) + référence interne
+- Proforma : format client existant (ex. `N°25000100/OIM/CPS/2026`, `N°001/CPS/CFAO/126`)
 - Facture : format client existant
 - Bordereau de livraison : `BL-AAAA-NNN`
-- Ordre de rÃ©paration : `OR-AAAA-NNN` (existant)
+- Ordre de réparation : `OR-AAAA-NNN` (existant)
 
-Les formats de facture/proforma doivent rester ceux des profils de facturation dÃ©jÃ  configurÃ©s par client (OLAM, CFAO, FNE, FEICOM, OCHA, PAM, OIM, PNUD, ACMS, JHPIEGO, ACF, CICR, CIMA, autres = standard).
+Les formats de facture/proforma doivent rester ceux des profils de facturation déjà configurés par client (OLAM, CFAO, FNE, FEICOM, OCHA, PAM, OIM, PNUD, ACMS, JHPIEGO, ACF, CICR, CIMA, autres = standard).
 
-## 4. SpÃ©cification des documents
+## 4. Spécification des documents
 
-### 4.1 Fiche d'enregistrement (d'aprÃ¨s CPS02 p.1)
+### 4.1 Fiche d'enregistrement (d'après CPS02 p.1)
 
-Titre : **FICHE DE CONTRÃ”LE ENTRÃ‰E VÃ‰HICULE AU GARAGE** (corriger Â« ENTRER Â» en Â« ENTRÃ‰E Â»).
+Titre : **FICHE DE CONTRÔLE ENTRÉE VÉHICULE AU GARAGE** (corriger « ENTRER » en « ENTRÉE »).
 
-En-tÃªte de fiche :
+En-tête de fiche :
 - Date
 - Immatriculation
 - Marque
-- KilomÃ©trage
+- Kilométrage
 - Client
-- NÂ° DS (dossier/service)
+- N° DS (dossier/service)
 
-Ã‰tat du vÃ©hicule :
+État du véhicule :
 - Pneus AVG / AVD / ARG / ARD : Mauvais / Moyen / Neuf
-- Jantes AVG / AVD / ARD / ARG : OK / AbÃ®mÃ©e
-- Documents et Ã©quipements : carte grise, assurance, carnet d'entretien, livre de bord, kit de secours, double des clÃ©s, roue de secours (OK / manquant)
-- IntÃ©rieur : siÃ¨ge AVG, siÃ¨ge AVD, siÃ¨ge ARG, siÃ¨ge ARD, banquette, moquette, ciel de toit : Propre / RÃ©parer / Nettoyer
-- Ã‰lÃ©ments abÃ®mÃ©s (cases Ã  cocher) :
-  - PC AV, PC AR, capot, aile AVG, porte AVG, porte ARG, aile ARG, aile ARD, aile AVD, bas de caisse, rÃ©troviseur G, rÃ©troviseur D, lunette ARR
+- Jantes AVG / AVD / ARD / ARG : OK / Abîmée
+- Documents et équipements : carte grise, assurance, carnet d'entretien, livre de bord, kit de secours, double des clés, roue de secours (OK / manquant)
+- Intérieur : siège AVG, siège AVD, siège ARG, siège ARD, banquette, moquette, ciel de toit : Propre / Réparer / Nettoyer
+- Éléments abîmés (cases à cocher) :
+  - PC AV, PC AR, capot, aile AVG, porte AVG, porte ARG, aile ARG, aile ARD, aile AVD, bas de caisse, rétroviseur G, rétroviseur D, lunette ARR
   - coffre, porte AVD, porte ARD, calandre, toit ouvrant, balais essuie-glace, toit panoramique, phare AV, antibrouillard, optique AR, vitre AV, vitre AR
-- Commentaire / objet de valeur dans le vÃ©hicule
-- Niveau de carburant : RÃ©serve / 1/4 / 1/2 / 3/4 / Plein
-- RÃ©ceptionniste (nom + signature), Chauffeur (nom + signature), Responsable garage (nom + signature)
+- Commentaire / objet de valeur dans le véhicule
+- Niveau de carburant : Réserve / 1/4 / 1/2 / 3/4 / Plein
+- Réceptionniste (nom + signature), Chauffeur (nom + signature), Responsable garage (nom + signature)
 
-Champs ajoutÃ©s (exigÃ©s par le client) :
-- CivilitÃ©, nom/prÃ©nom, tÃ©lÃ©phone, email, adresse du client
-- Type de vÃ©hicule, modÃ¨le, NÂ° chÃ¢ssis, date de 1re mise en circulation, carburant
-- **Pannes dÃ©clarÃ©es par le client** (texte libre)
-- **Autres informations complÃ©mentaires** (texte libre)
-- Service / section d'atelier concernÃ©
-- KilomÃ©trage, niveau de carburant
+Champs ajoutés (exigés par le client) :
+- Civilité, nom/prénom, téléphone, email, adresse du client
+- Type de véhicule, modèle, N° châssis, date de 1re mise en circulation, carburant
+- **Pannes déclarées par le client** (texte libre)
+- **Autres informations complémentaires** (texte libre)
+- Service / section d'atelier concerné
+- Kilométrage, niveau de carburant
 
-### 4.2 Fiche de diagnostic / expertise (d'aprÃ¨s CPS02 p.3)
+### 4.2 Fiche de diagnostic / expertise (d'après CPS02 p.3)
 
-Titre : **RAPPORT D'EXPERTISE TECHNIQUE DU VÃ‰HICULE**
+Titre : **RAPPORT D'EXPERTISE TECHNIQUE DU VÉHICULE**
 
 - Date, client
-- Formule d'introduction : Â« Nous avons l'honneur de vous rendre compte de nos opÃ©rations d'expertise menÃ©es dans le cadre de la mission que vous nous avez confiÃ©e et qui concerne le vÃ©hicule dont les caractÃ©ristiques suivent. Â»
-- IdentitÃ© du vÃ©hicule : Marque, ModÃ¨le, Immatriculation, Date 1re mise en circulation, KilomÃ©trage compteur, NumÃ©ro chÃ¢ssis, Carburant
-- **MISSION** : expertise du vÃ©hicule ; problÃ¨me(s) constatÃ©(s) (liste)
+- Formule d'introduction : « Nous avons l'honneur de vous rendre compte de nos opérations d'expertise menées dans le cadre de la mission que vous nous avez confiée et qui concerne le véhicule dont les caractéristiques suivent. »
+- Identité du véhicule : Marque, Modèle, Immatriculation, Date 1re mise en circulation, Kilométrage compteur, Numéro châssis, Carburant
+- **MISSION** : expertise du véhicule ; problème(s) constaté(s) (liste)
 - **Analyse et commentaires**
-- **Recommandations** : remplacer et rÃ©parer les piÃ¨ces dÃ©fectueusesâ€¦
-- MÃ©canicien (nom + signature), Chef de garage (signature/cachet)
-- Champs ajoutÃ©s : diagnostic par section (tÃ´lerie, soudure, Ã©lectricitÃ©, poids lourds, poids lÃ©gers), piÃ¨ces Ã  remplacer proposÃ©es, main-d'Å“uvre estimÃ©e (heures), prioritÃ©, date de validation.
+- **Recommandations** : remplacer et réparer les pièces défectueuses…
+- Mécanicien (nom + signature), Chef de garage (signature/cachet)
+- Champs ajoutés : diagnostic par section (tôlerie, soudure, électricité, poids lourds, poids légers), pièces à remplacer proposées, main-d'œuvre estimée (heures), priorité, date de validation.
 
-### 4.3 Devis (modÃ¨le commercial unique, d'aprÃ¨s structure facture)
+### 4.3 Devis (modèle commercial unique, d'après structure facture)
 
-Titre : **DEVIS NÂ° DEV-AAAA-NNN** â€” mÃªme modÃ¨le PDF que la facture (voir [`docs/MODELE-DEVIS-FACTURE.md`](MODELE-DEVIS-FACTURE.md)).
-- Date, validitÃ© (ex. 30 jours), client, tÃ©lÃ©phone, email
-- VÃ©hicule : marque, immatriculation, chÃ¢ssis, kilomÃ©trage
+Titre : **DEVIS N° DEV-AAAA-NNN** — même modèle PDF que la facture (voir [`docs/MODELE-DEVIS-FACTURE.md`](MODELE-DEVIS-FACTURE.md)).
+- Date, validité (ex. 30 jours), client, téléphone, email
+- Véhicule : marque, immatriculation, châssis, kilométrage
 - Objet / motif
-- Tableau : NÂ°, DÃ©signation, RÃ©fÃ©rences, QtÃ©, PU, Remise %, Prix total
-- Totaux : Montant HT, TVA 19,25 %, AIR 5,5 % / IR 2,2 % / IR 5,5 % selon formule client, TTC, Net Ã  payer
+- Tableau : N°, Désignation, Références, Qté, PU, Remise %, Prix total
+- Totaux : Montant HT, TVA 19,25 %, AIR 5,5 % / IR 2,2 % / IR 5,5 % selon formule client, TTC, Net à payer
 - Montant en lettres
-- Conditions : validitÃ©, dÃ©lai d'exÃ©cution, garantie, mode de paiement, piÃ¨ces d'origine
-- Signature client Â« Bon pour accord Â» + date + signature
+- Conditions : validité, délai d'exécution, garantie, mode de paiement, pièces d'origine
+- Signature client « Bon pour accord » + date + signature
 - Cachet et signature CPS
 
 ### 4.4 Bon de commande
 
-Les trois bons de commande CFAO Mobility transmis par la responsable (07/10, 13/10 et 28/10/2026) sont analysÃ©s dans [`docs/EXEMPLES-BC-CFAO.md`](EXEMPLES-BC-CFAO.md).
+Les trois bons de commande CFAO Mobility transmis par la responsable (07/10, 13/10 et 28/10/2026) sont analysés dans [`docs/EXEMPLES-BC-CFAO.md`](EXEMPLES-BC-CFAO.md).
 
-L'application reprend dÃ©sormais leur structure :
-- nÂ° de commande client, date de commande, source (e-mail / prÃ©sentiel) ;
+L'application reprend désormais leur structure :
+- n° de commande client, date de commande, source (e-mail / présentiel) ;
 - code fournisseur, code magasin, utilisateur/demandeur ;
-- **NÂ° d'OR client** distinct de notre `OR-AAAA-NNN` ;
+- **N° d'OR client** distinct de notre `OR-AAAA-NNN` ;
 - VIN et immatriculation ;
 - adresse de livraison ;
-- ligne unique : rÃ©fÃ©rence, dÃ©signation, quantitÃ©, unitÃ©, coÃ»t unitaire, montant HT ;
+- ligne unique : référence, désignation, quantité, unité, coût unitaire, montant HT ;
 - TVA et total TTC ;
 - date de signature et scan/PDF du BC joint ;
-- un **accusÃ© de rÃ©ception CPS** reprend ces champs dans le PDF.
+- un **accusé de réception CPS** reprend ces champs dans le PDF.
 
-Le BC client reste le document source (scan joint). L'accusÃ© CPS est gÃ©nÃ©rÃ© pour tracer la rÃ©ception et le rapprochement avec le devis.
+Le BC client reste le document source (scan joint). L'accusé CPS est généré pour tracer la réception et le rapprochement avec le devis.
 
 
-### 4.5 Proforma (mÃªme modÃ¨le que devis/facture)
+### 4.5 Proforma (même modèle que devis/facture)
 
-Titre : **FACTURE PROFORMA NÂ° â€¦**
-- MÃªme structure que la facture : client, DOIT, vÃ©hicule, lignes, totaux, montant en lettres, signature.
-- Mention Â« ArrÃªtÃ© la prÃ©sente facture PROFORMA Ã  la somme de â€¦ Â».
-- Deux variantes observÃ©es :
-  - **Tableau simple** : RÃ©fÃ©rence / DÃ©signation / QtÃ© / PU / Prix total (OLAM, OIM, PNUD, JHPIEGO)
-  - **Avec informations services rendus** : Net Ã  payer, mode de paiement, date limite, date d'entrÃ©e, date de sortie, total heures (PAM, OCHA, CFAO)
-- Les totaux dÃ©pendent de la formule client : STANDARD, IR_NET, TTC_AIR, TVA_IR, TVA_AIR_NET, HT_SERVICES.
+Titre : **FACTURE PROFORMA N° …**
+- Même structure que la facture : client, DOIT, véhicule, lignes, totaux, montant en lettres, signature.
+- Mention « Arrêté la présente facture PROFORMA à la somme de … ».
+- Deux variantes observées :
+  - **Tableau simple** : Référence / Désignation / Qté / PU / Prix total (OLAM, OIM, PNUD, JHPIEGO)
+  - **Avec informations services rendus** : Net à payer, mode de paiement, date limite, date d'entrée, date de sortie, total heures (PAM, OCHA, CFAO)
+- Les totaux dépendent de la formule client : STANDARD, IR_NET, TTC_AIR, TVA_IR, TVA_AIR_NET, HT_SERVICES.
 
-### 4.6 Facture (mÃªme modÃ¨le que devis/proforma)
+### 4.6 Facture (même modèle que devis/proforma)
 
-Titre : **FACTURE NÂ° â€¦**
-- Client / DOIT (pour les sociÃ©tÃ©s : raison sociale, RC, NIU, etc.)
-- VÃ©hicule : marque, immatriculation, chÃ¢ssis, kilomÃ©trage
+Titre : **FACTURE N° …**
+- Client / DOIT (pour les sociétés : raison sociale, RC, NIU, etc.)
+- Véhicule : marque, immatriculation, châssis, kilométrage
 - Objet / prestation
-- NumÃ©ro de bon de commande (ex. Â« NÂ°BC 2400031737 Â»)
-- Tableau des lignes (piÃ¨ces, main-d'Å“uvre, remise, heures)
+- Numéro de bon de commande (ex. « N°BC 2400031737 »)
+- Tableau des lignes (pièces, main-d'œuvre, remise, heures)
 - Totaux selon formule client
-- Montant en lettres : Â« ArrÃªtÃ© la prÃ©sente facture Ã  la somme de : â€¦ CFA Â»
-- Â« J'approuve que toutes ces informations soient exactes : Nom & signature : Â»
+- Montant en lettres : « Arrêté la présente facture à la somme de : … CFA »
+- « J'approuve que toutes ces informations soient exactes : Nom & signature : »
 - Cachet/signature du directeur
-- Pied de page lÃ©gal
+- Pied de page légal
 
-### 4.7 Bordereau de livraison (d'aprÃ¨s CPS02 p.2)
+### 4.7 Bordereau de livraison (d'après CPS02 p.2)
 
 Titre : **BORDEREAU DE LIVRAISON**
-- Date (Ã  droite)
-- Paragraphe : Â« Le vÃ©hicule, marque [MARQUE] IMM : [IMMATRICULATION] CH : [CHÃ‚SSIS] Ã©tait dans notre garage pour [SERVICE]. Ã€ cet effet nous avons rÃ©parÃ© et achetÃ© les piÃ¨ces suivantes : Â»
-- Tableau : RÃ©fÃ©rences | DÃ©signations | QtÃ© (sans prix)
-- Ligne Â« MAIN D'Å’UVRE Â» avec rÃ©fÃ©rence Â« // Â»
-- Â« AprÃ¨s rÃ©paration nous avons rien remarquÃ© comme dÃ©faut. Â» (ou observations)
+- Date (à droite)
+- Paragraphe : « Le véhicule, marque [MARQUE] IMM : [IMMATRICULATION] CH : [CHÂSSIS] était dans notre garage pour [SERVICE]. À cet effet nous avons réparé et acheté les pièces suivantes : »
+- Tableau : Références | Désignations | Qté (sans prix)
+- Ligne « MAIN D'ŒUVRE » avec référence « // »
+- « Après réparation nous avons rien remarqué comme défaut. » (ou observations)
 - Formule de courtoisie
 - Signatures : LE CLIENT (nom + signature), LE VIGILE
 - Cachet CPS
 - Pied de page noir
 
-## 5. ModÃ¨le de donnÃ©es cible (Prisma)
+## 5. Modèle de données cible (Prisma)
 
-Ã€ ajouter / Ã©tendre sans casser l'existant :
+À ajouter / étendre sans casser l'existant :
 
 ```
 enum EtapeProcessus {
@@ -264,7 +264,7 @@ DevisLigne
   ordre, type (PIECE, MAIN_OEUVRE, FOURNITURE, SERVICE), designation,
   reference, quantite, unite, prixUnitaire, remisePourcent, heures, montant
 
-BonCommande (existant, Ã©tendu)
+BonCommande (existant, étendu)
   + dateBon, source, objet, devisId
   conserve fichier scan/PDF et statut
 
@@ -273,61 +273,61 @@ BordereauLivraison (1:1 OR)
   signatureClient, signatureVigile, statut, createdById
 ```
 
-## 6. RÃ¨gles mÃ©tier
+## 6. Règles métier
 
-- Un dossier ne passe Ã  l'Ã©tape suivante que si la prÃ©cÃ©dente est complÃ¨te et validÃ©e.
-- Le devis doit Ãªtre acceptÃ© avant le bon de commande ; le BC doit Ãªtre reÃ§u et rapprochÃ© du devis avant la proforma.
-- La proforma doit Ãªtre validÃ©e avant le dÃ©marrage des travaux.
-- La facture reprend les lignes du devis/proforma et les piÃ¨ces rÃ©ellement posÃ©es ; tout Ã©cart doit Ãªtre justifiÃ©.
-- Le bordereau de livraison liste uniquement les piÃ¨ces et la main-d'Å“uvre rÃ©ellement livrÃ©es, sans prix.
-- Les signatures (client, rÃ©ceptionniste, chauffeur, responsable, mÃ©canicien, chef de garage, vigile) sont capturÃ©es ou tÃ©lÃ©versÃ©es et horodatÃ©es.
-- Aucune donnÃ©e client ou vÃ©hicule ne doit Ãªtre ressaisie : le dossier est la source unique, les documents se prÃ©remplissent.
-- Les documents gÃ©nÃ©rÃ©s sont archivÃ©s et numÃ©rotÃ©s ; toute rÃ©gÃ©nÃ©ration conserve la version prÃ©cÃ©dente (historique).
-- RÃ´les :
-  - RÃ©ceptionniste : enregistrement, BC, BL.
-  - ContrÃ´leur : expertise, validation devis/proforma, qualitÃ©.
-  - Magasinier : piÃ¨ces, stock, BL.
-  - Admin : toutes Ã©tapes, tarifs, profils de facturation.
+- Un dossier ne passe à l'étape suivante que si la précédente est complète et validée.
+- Le devis doit être accepté avant le bon de commande ; le BC doit être reçu et rapproché du devis avant la proforma.
+- La proforma doit être validée avant le démarrage des travaux.
+- La facture reprend les lignes du devis/proforma et les pièces réellement posées ; tout écart doit être justifié.
+- Le bordereau de livraison liste uniquement les pièces et la main-d'œuvre réellement livrées, sans prix.
+- Les signatures (client, réceptionniste, chauffeur, responsable, mécanicien, chef de garage, vigile) sont capturées ou téléversées et horodatées.
+- Aucune donnée client ou véhicule ne doit être ressaisie : le dossier est la source unique, les documents se préremplissent.
+- Les documents générés sont archivés et numérotés ; toute régénération conserve la version précédente (historique).
+- Rôles :
+  - Réceptionniste : enregistrement, BC, BL.
+  - Contrôleur : expertise, validation devis/proforma, qualité.
+  - Magasinier : pièces, stock, BL.
+  - Admin : toutes étapes, tarifs, profils de facturation.
   - Client : consultation, signature, paiement.
 
-## 7. Ã‰carts et questions Ã  confirmer avec le client
+## 7. Écarts et questions à confirmer avec le client
 
-1. Le **devis** doit-il porter la mention TVA/retenue de la sociÃ©tÃ© ou rester un document interne ? (le modÃ¨le proposÃ© reprend les totaux du profil client)
-2. Le **bon de commande** doit-il Ãªtre un document gÃ©nÃ©rÃ© par CPS ou uniquement un scan du BC client ? (proposÃ© : scan + fiche de rÃ©ception)
-3. Le **bordereau de livraison** doit-il inclure la main-d'Å“uvre sans prix (comme CPS02) ou seulement les piÃ¨ces ? (proposÃ© : piÃ¨ces + main-d'Å“uvre, sans prix)
-4. Les **signatures** doivent-elles Ãªtre capturÃ©es Ã  l'Ã©cran (tactile) ou tÃ©lÃ©versÃ©es depuis un scan ? (proposÃ© : les deux)
-5. Faut-il conserver les **cartes grises** et piÃ¨ces jointes client dans le dossier ? (proposÃ© : oui, piÃ¨ces jointes)
-6. Les **profils de facturation** existants (OLAM, CFAO, FNE, FEICOM, OCHA, PAM, OIM, PNUD, ACMS, JHPIEGO, ACF, CICR, CIMA, standard) restent la rÃ©fÃ©rence pour les proformas/factures.
+1. Le **devis** doit-il porter la mention TVA/retenue de la société ou rester un document interne ? (le modèle proposé reprend les totaux du profil client)
+2. Le **bon de commande** doit-il être un document généré par CPS ou uniquement un scan du BC client ? (proposé : scan + fiche de réception)
+3. Le **bordereau de livraison** doit-il inclure la main-d'œuvre sans prix (comme CPS02) ou seulement les pièces ? (proposé : pièces + main-d'œuvre, sans prix)
+4. Les **signatures** doivent-elles être capturées à l'écran (tactile) ou téléversées depuis un scan ? (proposé : les deux)
+5. Faut-il conserver les **cartes grises** et pièces jointes client dans le dossier ? (proposé : oui, pièces jointes)
+6. Les **profils de facturation** existants (OLAM, CFAO, FNE, FEICOM, OCHA, PAM, OIM, PNUD, ACMS, JHPIEGO, ACF, CICR, CIMA, standard) restent la référence pour les proformas/factures.
 
-## 8. Plan de rÃ©alisation
+## 8. Plan de réalisation
 
-| Ã‰tape | Livrable |
+| Étape | Livrable |
 |---|---|
 | 1 | Blueprint + analyse des 18 pages (ce document) |
-| 2 | SchÃ©ma Prisma + migration (dossier, fiches, devis, BL, Ã©tapes) |
-| 3 | Moteur documents CPS : en-tÃªte/pied + fiches + devis + BC + proforma + facture + BL |
-| 4 | Server actions + rÃ¨gles de transition + gardes de rÃ´le |
-| 5 | Espace Â« Dossiers Â» : stepper 7 Ã©tapes, formulaires, aperÃ§u et impression |
-| 6 | Reprise des dossiers existants, tests Playwright, recette avec le client, dÃ©ploiement |
+| 2 | Schéma Prisma + migration (dossier, fiches, devis, BL, étapes) |
+| 3 | Moteur documents CPS : en-tête/pied + fiches + devis + BC + proforma + facture + BL |
+| 4 | Server actions + règles de transition + gardes de rôle |
+| 5 | Espace « Dossiers » : stepper 7 étapes, formulaires, aperçu et impression |
+| 6 | Reprise des dossiers existants, tests Playwright, recette avec le client, déploiement |
 
 ### Interface du dossier : onglets par document
 
-Lâ€™espace dossier est organisÃ© en onglets reprenant le flow officiel :
+L’espace dossier est organisé en onglets reprenant le flow officiel :
 
-`Fiche de renseignement â†’ Diagnostic / expertise â†’ Devis â†’ Bon de commande â†’ Proforma â†’ Travaux / facture â†’ Livraison`.
+`Fiche de renseignement → Diagnostic / expertise → Devis → Bon de commande → Proforma → Travaux / facture → Livraison`.
 
-- Chaque onglet affiche uniquement le formulaire ou le document de lâ€™Ã©tape.
-- La fiche de renseignement peut Ãªtre complÃ©tÃ©e ou corrigÃ©e via **Modifier la fiche** ; les informations alimentent lâ€™expertise et les documents suivants.
-- Les tÃ¢ches autorisÃ©es contrÃ´lent lâ€™affichage des boutons dâ€™action dans chaque onglet.
-- Le stepper supÃ©rieur reste visible pour situer le dossier dans le processus.
+- Chaque onglet affiche uniquement le formulaire ou le document de l’étape.
+- La fiche de renseignement peut être complétée ou corrigée via **Modifier la fiche** ; les informations alimentent l’expertise et les documents suivants.
+- Les tâches autorisées contrôlent l’affichage des boutons d’action dans chaque onglet.
+- Le stepper supérieur reste visible pour situer le dossier dans le processus.
+
 ---
 
-## 9. IntÃ©gration de lâ€™archive BASE et expertise structurÃ©e (19/12/2026)
+## 9. Intégration de l’archive BASE et expertise structurée (19/12/2026)
 
-- **Clients & historique** : `/clients` et `/clients/[id]` donnent accÃ¨s aux 54 clients importÃ©s de lâ€™archive, 109 vÃ©hicules, 261 factures historiques (74 400 521 FCFA) et 27 tarifs de rÃ©fÃ©rence. Lâ€™archive est isolÃ©e dans `ArchiveFacture` (hors comptabilitÃ© courante). Voir `docs/base/INTEGRATION-BASE.md` et `docs/base/ANALYSE-CLIENTS.md`.
-- **Onglet 2 â€” Expertise technique** : le rapport dâ€™expertise est dÃ©sormais distinct de la fiche de renseignement et structurÃ© par organe (carrosserie, intÃ©rieur, Ã©clairage, pneumatiques, freinage, suspension, transmission, moteur, essai routier, conclusion, signatures). PDF : `/api/pdf/processus/expertise/[id]`.
-- **Fiche de diagnostic atelier** : document sÃ©parÃ© (type dâ€™intervention, tÃ¢ches et heures, accessoires entrÃ©e/sortie, outils, contrÃ´le final, rÃ©ception finale). PDF : `/api/pdf/processus/diagnostic/[id]`.
-- **NumÃ©rotation** : placeholders `{mm}` / `{m}` ajoutÃ©s ; ex. `{seq4}/{prefixe}/CPS/{mm}{yy}` â†’ `0044/CFAO/CPS/526`.
-- **Profils de facturation** : presets UNHCR, SolidaritÃ©s ; CFAO passÃ© en STANDARD (majoritÃ© NET = HT dans lâ€™archive) ; FEICOM en TVA 19,25 % + AIR 5,5 % ; guide `/facturation-modeles` actualisÃ©.
-- **Tarifs** : 27 lignes de `FINANCIER.docx` importÃ©es (`TarifReference`) et visibles dans `/clients`.
-
+- **Clients & historique** : `/clients` et `/clients/[id]` donnent accès aux 54 clients importés de l’archive, 109 véhicules, 261 factures historiques (74 400 521 FCFA) et 27 tarifs de référence. L’archive est isolée dans `ArchiveFacture` (hors comptabilité courante). Voir `docs/base/INTEGRATION-BASE.md` et `docs/base/ANALYSE-CLIENTS.md`.
+- **Onglet 2 — Expertise technique** : le rapport d’expertise est désormais distinct de la fiche de renseignement et structuré par organe (carrosserie, intérieur, éclairage, pneumatiques, freinage, suspension, transmission, moteur, essai routier, conclusion, signatures). PDF : `/api/pdf/processus/expertise/[id]`.
+- **Fiche de diagnostic atelier** : document séparé (type d’intervention, tâches et heures, accessoires entrée/sortie, outils, contrôle final, réception finale). PDF : `/api/pdf/processus/diagnostic/[id]`.
+- **Numérotation** : placeholders `{mm}` / `{m}` ajoutés ; ex. `{seq4}/{prefixe}/CPS/{mm}{yy}` → `0044/CFAO/CPS/526`.
+- **Profils de facturation** : presets UNHCR, Solidarités ; CFAO passé en STANDARD (majorité NET = HT dans l’archive) ; FEICOM en TVA 19,25 % + AIR 5,5 % ; guide `/facturation-modeles` actualisé.
+- **Tarifs** : 27 lignes de `FINANCIER.docx` importées (`TarifReference`) et visibles dans `/clients`.
