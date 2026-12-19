@@ -15,7 +15,7 @@ Un skill local a été créé, documenté et installé :
 | `.agents/skills/cps-motion-design/` | Source versionnée dans le dépôt |
 | `~/.dsh/skills/cps-motion-design/` | Copie installée globalement pour les agents |
 | `~/.dsh/skills/cps-motion-design/SKILL.md` | Déclencheurs, principes, mapping, tokens |
-| `references/01…10-*.md` | Une fiche par signature : quand, où, recette, garde-fous |
+| `references/*.md` | Une fiche par signature (`floating-pill.md`, `sliding-dot.md`, etc.) |
 
 Le skill est enregistré dans le catalogue DSH (`cps-motion-design`) et complète `impeccable`, `design-taste-frontend` et `make-interfaces-feel-better` déjà présents.
 
