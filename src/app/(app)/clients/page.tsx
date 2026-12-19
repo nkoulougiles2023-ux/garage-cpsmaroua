@@ -44,22 +44,26 @@ export default async function ClientsBasePage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          Archive BASE · factures 2024–2026
-        </p>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold">
-          <Building2 className="h-6 w-6" /> Clients & historique
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Répertoire importé du dossier BASE : {clients.length} client(s), leurs véhicules, leurs
-          habitudes de facturation et {nbFactures} factures historiques. Les montants sont ceux des
-          factures sources, hors circuit comptable courant.
-        </p>
+      <div className="relative isolate overflow-hidden rounded-[1.6rem] px-1 py-3 sm:px-3">
+        <div className="morph-blob morph-blob--sage" aria-hidden="true" />
+        <div className="morph-blob morph-blob--sun" aria-hidden="true" />
+        <div className="relative z-10">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Archive BASE · factures 2024–2026
+          </p>
+          <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold">
+            <Building2 className="h-6 w-6" /> Clients & historique
+          </h1>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
+            Répertoire importé du dossier BASE : {clients.length} client(s), leurs véhicules, leurs
+            habitudes de facturation et {nbFactures} factures historiques. Les montants sont ceux des
+            factures sources, hors circuit comptable courant.
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card><CardContent className="flex items-center gap-3 p-4"><Wallet className="h-8 w-8 text-emerald-700" /><div><p className="text-xs text-muted-foreground">CA archivé</p><p className="text-xl font-bold">{fcfa(caTotal)}</p></div></CardContent></Card>
+        <Card><CardContent className="flex items-center gap-3 p-4"><Wallet className="h-8 w-8 text-emerald-700" /><div><p className="text-xs text-muted-foreground">CA archivé <span className="emoji-bounce" aria-hidden="true">✨</span></p><p className="text-xl font-bold">{fcfa(caTotal)}</p></div></CardContent></Card>
         <Card><CardContent className="flex items-center gap-3 p-4"><FileText className="h-8 w-8 text-blue-700" /><div><p className="text-xs text-muted-foreground">Factures uniques</p><p className="text-xl font-bold">{nbFactures}</p><p className="text-[11px] text-muted-foreground">dont {nbProformas} proformas</p></div></CardContent></Card>
         <Card><CardContent className="flex items-center gap-3 p-4"><Building2 className="h-8 w-8 text-amber-700" /><div><p className="text-xs text-muted-foreground">Clients</p><p className="text-xl font-bold">{clients.length}</p></div></CardContent></Card>
         <Card><CardContent className="flex items-center gap-3 p-4"><Car className="h-8 w-8 text-purple-700" /><div><p className="text-xs text-muted-foreground">Véhicules</p><p className="text-xl font-bold">{nbVehicules}</p></div></CardContent></Card>
@@ -70,7 +74,7 @@ export default async function ClientsBasePage({
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input name="q" defaultValue={q ?? ""} placeholder="Rechercher un client, un téléphone, une adresse…" className="pl-9" />
         </div>
-        <Button type="submit">Rechercher</Button>
+        <Button type="submit" className="neon-cta">Rechercher</Button>
         {q ? <Button variant="outline" nativeButton={false} render={<Link href="/clients" />}>Effacer</Button> : null}
       </form>
 

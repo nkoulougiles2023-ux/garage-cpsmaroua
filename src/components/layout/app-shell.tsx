@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { ChatPanel } from "./chat-panel";
+import { MobileDock } from "./mobile-dock";
 import { cn } from "@/lib/utils";
 import type { PermissionsEffectives } from "@/lib/permissions";
 
@@ -48,10 +49,11 @@ export function AppShell({
           notificationCount={notificationCount}
         />
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1520px] p-4 md:p-6 lg:p-8">{children}</div>
+          <div className="mx-auto w-full max-w-[1520px] p-4 pb-28 md:p-6 md:pb-8 lg:p-8">{children}</div>
         </main>
       </div>
       {role !== "CLIENT" && <ChatPanel currentUserId={userId} />}
+      <MobileDock role={role} permissions={permissions} notificationCount={notificationCount} />
     </div>
   );
 }

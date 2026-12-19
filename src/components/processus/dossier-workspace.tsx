@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -58,9 +58,34 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
                 : "fiche";
   const [ongletActif, setOngletActif] = useState<string>(ongletInitial);
   const etapeIndex = Math.max(0, ETAPES.findIndex((e) => e.cle === dossier.etape));
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [dotLeft, setDotLeft] = useState<number | null>(null);
   const fiche = dossier.ficheEnregistrement;
   const expertise = dossier.ficheExpertise;
   const client = dossier.vehicle?.client;
+
+  // Le point glissant est mesuré sur l'onglet actif : les libellés ont des
+  // largeurs différentes, un simple calcul en % dériverait.
+  useEffect(() => {
+    const positionner = () => {
+      const onglet = tabRefs.current[ongletActif];
+      const rail = tabsRef.current;
+      if (!onglet || !rail) return;
+      const r = onglet.getBoundingClientRect();
+      const rr = rail.getBoundingClientRect();
+      setDotLeft(r.left - rr.left + r.width / 2);
+    };
+    positionner();
+    const observer = new ResizeObserver(positionner);
+    if (tabsRef.current) observer.observe(tabsRef.current);
+    window.addEventListener("resize", positionner);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", positionner);
+    };
+  }, [ongletActif]);
+
   return (
     <div className="space-y-6">
       {/* En-tête dossier */}
@@ -82,7 +107,7 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="text-sm">{ETAPES[etapeIndex]?.label ?? "Enregistrement"}</Badge>
+          <Badge variant="outline" className="floating-pill text-sm">{ETAPES[etapeIndex]?.label ?? "Enregistrement"}</Badge>
           <Button variant="outline" nativeButton={false} render={<Link href={`/ordres/${dossier.id}`} />}>
             <Wrench className="mr-1 h-4 w-4" />
             Vue atelier
@@ -106,7 +131,7 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
                         : actuelle
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-background text-muted-foreground"
-                    }`}
+                    } ${actuelle ? "step-active-glow" : ""}`}
                   >
                     {complete ? <Check className="h-3.5 w-3.5" /> : index + 1}
                   </span>
@@ -124,8 +149,11 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
       </div>
 
       {/* Onglets des documents du processus — même logique que le dossier papier */}
-      <div className="overflow-x-auto rounded-xl border bg-card p-1.5">
-        <div className="flex min-w-[820px] gap-1">
+      <div className="dossier-tabrail overflow-x-auto">
+        <div
+          className="dossier-tabs"
+          ref={tabsRef}
+        >
           {ONGLETS.map((onglet) => {
             const actif = onglet.cle === ongletActif;
             const etapeOnglet = ETAPES.findIndex((e) => {
@@ -143,11 +171,9 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
                 key={onglet.cle}
                 type="button"
                 onClick={() => setOngletActif(onglet.cle)}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                  actif
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+                className={`dossier-tab ${actif ? "dossier-tab--active" : ""}`}
+                aria-current={actif ? "step" : undefined}
+                ref={(el) => { tabRefs.current[onglet.cle] = el; }}
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
@@ -164,6 +190,11 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
               </button>
             );
           })}
+          <span
+            className="tab-sliding-dot"
+            aria-hidden="true"
+            style={{ left: dotLeft != null ? `${dotLeft}px` : undefined, opacity: dotLeft != null ? 1 : 0 }}
+          />
         </div>
       </div>
 

@@ -1,0 +1,555 @@
+/* ==========================================================================
+   CPS Motion Kit — 10 signatures de micro-interaction (19/12/2026)
+   Floating Pill · Sliding Dot · Glass Bar · Center Button · Label Reveal
+   Curved Notch · Neon Glow · Emoji Bounce · Badge Count · Morph Blob
+   Skill source : .agents/skills/cps-motion-design
+   Périmètre : application interne uniquement (le site public « papeterie » garde
+   ses rayons ≤ 4 px, son encre et son papier os).
+   ========================================================================== */
+
+:root {
+  --motion-quick: 150ms;
+  --motion-fast: 250ms;
+  --motion-slow: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --motion-glow: color-mix(in oklab, var(--primary) 58%, transparent);
+  --motion-glow-strong: color-mix(in oklab, var(--primary) 78%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   1. NEON GLOW — halo sage localisé, jamais de texte néon
+   -------------------------------------------------------------------------- */
+.neon-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent),
+    0 8px 26px -10px var(--motion-glow-strong),
+    inset 0 1px 0 color-mix(in oklab, white 28%, transparent);
+}
+
+.neon-cta {
+  transition:
+    box-shadow var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.neon-cta:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent),
+    0 8px 24px -10px var(--motion-glow-strong);
+}
+
+.neon-cta:active {
+  transform: translateY(0.5px);
+}
+
+.step-active-glow {
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--primary) 16%, transparent),
+    0 0 20px -2px var(--motion-glow-strong);
+  animation: step-breathe 3.4s var(--ease-out) infinite;
+}
+
+@keyframes step-breathe {
+  0%, 100% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 16%, transparent), 0 0 16px -3px var(--motion-glow); }
+  50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 9%, transparent), 0 0 24px 0 var(--motion-glow-strong); }
+}
+
+/* --------------------------------------------------------------------------
+   2. MORPH BLOB — deux formes organiques en fond de bandeau
+   -------------------------------------------------------------------------- */
+.morph-blob {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 58% 42% 63% 37% / 43% 56% 44% 57%;
+  filter: blur(44px);
+  opacity: 0.48;
+  animation: morph-blob 16s ease-in-out infinite alternate;
+  will-change: border-radius, transform;
+}
+
+.morph-blob--sage {
+  width: 280px;
+  height: 210px;
+  right: -36px;
+  top: -58px;
+  background: radial-gradient(circle at 35% 35%, color-mix(in oklab, var(--primary) 48%, transparent), transparent 70%);
+}
+
+.morph-blob--sun {
+  width: 180px;
+  height: 160px;
+  right: 170px;
+  top: -26px;
+  background: radial-gradient(circle at 60% 40%, color-mix(in oklab, var(--signal) 46%, transparent), transparent 70%);
+  animation-duration: 19s;
+  animation-direction: alternate-reverse;
+  opacity: 0.34;
+}
+
+@keyframes morph-blob {
+  0% { border-radius: 58% 42% 63% 37% / 43% 56% 44% 57%; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { border-radius: 42% 58% 38% 62% / 57% 41% 59% 43%; transform: translate3d(-12px, 8px, 0) rotate(8deg) scale(1.06); }
+  100% { border-radius: 65% 35% 52% 48% / 38% 62% 38% 62%; transform: translate3d(8px, -6px, 0) rotate(-7deg) scale(0.98); }
+}
+
+/* --------------------------------------------------------------------------
+   3. EMOJI BOUNCE — salut humain, 90 % de repos
+   -------------------------------------------------------------------------- */
+.emoji-bounce {
+  display: inline-block;
+  transform-origin: 70% 85%;
+  animation: emoji-bounce 5.6s var(--ease-out) infinite;
+}
+
+.emoji-bounce:hover {
+  animation-duration: 1.8s;
+}
+
+@keyframes emoji-bounce {
+  0%, 82%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  86% { transform: translateY(-5px) rotate(-12deg) scale(1.08); }
+  90% { transform: translateY(1px) rotate(7deg) scale(0.98); }
+  94% { transform: translateY(-2px) rotate(-4deg) scale(1.02); }
+  97% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   4. BADGE COUNT — rebond au changement de valeur
+   -------------------------------------------------------------------------- */
+.badge-count {
+  animation: badge-count-pop 360ms var(--ease-spring) both;
+}
+
+@keyframes badge-count-pop {
+  0% { transform: scale(0.55); opacity: 0.4; }
+  55% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   5. LABEL REVEAL — libellé d'icône au survol / focus clavier
+   -------------------------------------------------------------------------- */
+.has-label-reveal {
+  position: relative;
+}
+
+.has-label-reveal::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 70;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  clip-path: inset(0 100% 0 0 round 8px);
+  transition:
+    clip-path var(--motion-quick) var(--ease-out),
+    opacity var(--motion-quick) var(--ease-out),
+    transform var(--motion-quick) var(--ease-out);
+}
+
+.has-label-reveal:hover::after,
+.has-label-reveal:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0 0 round 8px);
+}
+
+@media (hover: none) {
+  .has-label-reveal:hover::after { opacity: 0; }
+  .has-label-reveal:focus-visible::after { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0 round 8px); }
+}
+
+/* --------------------------------------------------------------------------
+   6. FLOATING PILL + GLASS BAR + SLIDING DOT — rail des onglets dossier
+   -------------------------------------------------------------------------- */
+.dossier-tabrail {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--border) 58%, transparent);
+  border-radius: 999px;
+  padding: 6px;
+  background: color-mix(in oklab, var(--card) 66%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  backdrop-filter: blur(20px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 56%, transparent),
+    0 14px 30px -26px oklch(0.2 0.04 150 / 0.55);
+}
+
+.dossier-tabs {
+  position: relative;
+  display: flex;
+  min-width: 820px;
+  gap: 0;
+}
+
+.dossier-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  transition:
+    color var(--motion-quick) var(--ease-out),
+    background-color var(--motion-quick) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.dossier-tab:hover {
+  background: color-mix(in oklab, var(--muted) 72%, transparent);
+  color: var(--foreground);
+}
+
+.dossier-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.dossier-tab--active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, white 16%, transparent),
+    0 8px 22px -12px var(--motion-glow-strong),
+    inset 0 1px 0 color-mix(in oklab, white 22%, transparent);
+}
+
+.dossier-tab--active:hover {
+  background: color-mix(in oklab, var(--primary) 92%, black 8%);
+  color: var(--primary-foreground);
+}
+
+.tab-sliding-dot {
+  position: absolute;
+  bottom: 1px;
+  left: calc((var(--tab-index, 0) + 0.5) * (100% / 7));
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--signal);
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: 0 0 10px color-mix(in oklab, var(--signal) 80%, transparent);
+  transition: left var(--motion-fast) var(--ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   7. FLOATING PILL — badge d'étape courante du dossier
+   -------------------------------------------------------------------------- */
+.floating-pill {
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 60%, transparent),
+    0 8px 20px -16px oklch(0.2 0.04 150 / 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   8. MOBILE DOCK — glass bar + encoche + bouton central + dot glissant
+   -------------------------------------------------------------------------- */
+.mobile-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.65rem, env(safe-area-inset-bottom));
+  z-index: 55;
+  width: min(94vw, 440px);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 18px 22px oklch(0.16 0.03 150 / 0.24));
+}
+
+.mobile-dock__bar {
+  position: relative;
+  isolation: isolate;
+  height: 68px;
+  padding: 0 8px;
+}
+
+.mobile-dock__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid color-mix(in oklab, white 42%, transparent);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 82%, transparent), color-mix(in oklab, var(--card) 62%, transparent));
+  -webkit-backdrop-filter: blur(26px) saturate(1.55);
+  backdrop-filter: blur(26px) saturate(1.55);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 65%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--primary) 12%, transparent);
+  /* Curved Notch : demi-cercle à 50 % en haut, pour le bouton central. */
+  -webkit-mask: radial-gradient(circle 31px at 50% 0, transparent 30px, #000 31px);
+  mask: radial-gradient(circle 31px at 50% 0, transparent 30px, #000 31px);
+}
+
+.mobile-dock__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  height: 100%;
+  padding-bottom: 4px;
+}
+
+.mobile-dock__pill {
+  position: absolute;
+  top: 9px;
+  left: calc(var(--active-index, 0) * 20% + 4px);
+  width: calc(20% - 8px);
+  height: 44px;
+  z-index: 1;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 13%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  opacity: var(--pill-opacity, 0);
+  transition:
+    left var(--motion-fast) var(--ease-out),
+    opacity var(--motion-quick) var(--ease-out);
+  pointer-events: none;
+}
+
+.mobile-dock__dot {
+  position: absolute;
+  bottom: 5px;
+  left: calc(var(--active-index, 0) * 20% + 10%);
+  width: 5px;
+  height: 5px;
+  z-index: 3;
+  border-radius: 999px;
+  background: var(--primary);
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px var(--motion-glow-strong);
+  opacity: var(--dot-opacity, 0);
+  transition:
+    left var(--motion-fast) var(--ease-out),
+    opacity var(--motion-quick) var(--ease-out);
+  pointer-events: none;
+}
+
+.dock-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 52px;
+  padding: 0 2px 5px;
+  border-radius: 14px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.1;
+  transition: color var(--motion-quick) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.dock-item:hover { color: var(--foreground); }
+.dock-item:active { transform: scale(0.96); }
+.dock-item--active { color: var(--primary); font-weight: 600; }
+.dark .dock-item--active { color: #c6d8c9; }
+
+.dock-item__icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.dock-alert {
+  position: relative;
+}
+
+.dock-badge {
+  position: absolute;
+  top: -4px;
+  right: calc(50% - 22px);
+  display: flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0 4px;
+  background: var(--destructive);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--card), 0 0 12px color-mix(in oklab, var(--destructive) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: start;
+  height: 100%;
+  margin-top: -25px;
+  outline: none;
+}
+
+.dock-center__button {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 3px solid color-mix(in oklab, var(--background) 92%, white 8%);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transition:
+    transform var(--motion-fast) var(--ease-spring),
+    background-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.dock-center:hover .dock-center__button,
+.dock-center:focus-visible .dock-center__button {
+  transform: translateY(-2px) scale(1.04);
+  background: color-mix(in oklab, var(--primary) 88%, black 12%);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, white 22%, transparent),
+    0 10px 30px -8px var(--motion-glow-strong),
+    inset 0 1px 0 color-mix(in oklab, white 25%, transparent);
+}
+
+.dock-center:focus-visible .dock-center__button {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.dock-center:active .dock-center__button {
+  transform: scale(0.96);
+}
+
+.dock-center__label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  z-index: 5;
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 5px) scale(0.96);
+  clip-path: inset(0 100% 0 0 round 9px);
+  transition:
+    opacity var(--motion-quick) var(--ease-out),
+    transform var(--motion-quick) var(--ease-out),
+    clip-path var(--motion-quick) var(--ease-out);
+}
+
+.dock-center:hover .dock-center__label,
+.dock-center:focus-visible .dock-center__label {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  clip-path: inset(0 0 0 0 round 9px);
+}
+
+@media (min-width: 768px) {
+  .mobile-dock { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   9. MODE SOMBRE & TRANSPARENCE RÉDUITE
+   -------------------------------------------------------------------------- */
+.dark .dossier-tabrail,
+.dark .floating-pill {
+  border-color: color-mix(in oklab, white 14%, transparent);
+  background: color-mix(in oklab, var(--card) 76%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 10%, transparent),
+    0 14px 30px -26px black;
+}
+
+.dark .mobile-dock__bar::before {
+  border-color: color-mix(in oklab, white 16%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 82%, transparent), color-mix(in oklab, var(--card) 68%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.dark .morph-blob { opacity: 0.3; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .dossier-tabrail,
+  .mobile-dock__bar::before,
+  .floating-pill {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .mobile-dock { filter: none; }
+}
+
+/* --------------------------------------------------------------------------
+   10. PREFERS-REDUCED-MOTION — aucun déplacement, aucun rebond
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .morph-blob,
+  .emoji-bounce,
+  .badge-count,
+  .step-active-glow {
+    animation: none !important;
+  }
+  .morph-blob { opacity: 0.26; }
+
+  .dossier-tab,
+  .dossier-tab--active,
+  .tab-sliding-dot,
+  .mobile-dock__pill,
+  .mobile-dock__dot,
+  .dock-item,
+  .dock-center__button,
+  .dock-center__label,
+  .has-label-reveal::after,
+  .neon-cta {
+    transition: none !important;
+  }
+
+  .dock-center:hover .dock-center__button,
+  .dock-center:focus-visible .dock-center__button,
+  .dock-center:active .dock-center__button {
+    transform: none;
+  }
+  .dock-center__label {
+    clip-path: none;
+    transform: translate(-50%, 0);
+  }
+  .has-label-reveal::after {
+    clip-path: none;
+    transform: none;
+  }
+}

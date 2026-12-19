@@ -87,3 +87,8 @@ En complément du thème, le composant **Admin Dashboard Cards** de **WRAPCODERS
 - Thème clair et sombre appliqués, contrastes vérifiés.
 - Graphique et cartes KPI rendus sans erreur console côté client.
 - Build Next.js et déploiement production validés.
+---
+
+## Finitions 19/12/2026 â€” CPS Motion Kit (10 signatures)
+
+Le thÃ¨me Sage Garden / Liquid Glass est prolongÃ© par le skill local **`cps-motion-design`** (`.agents/skills/cps-motion-design`, copie globale `~/.dsh/skills/`) : Floating Pill, Sliding Dot, Glass Bar, Center Button, Label Reveal, Curved Notch, Neon Glow, Emoji Bounce, Badge Count et Morph Blob. Les recettes sont dans `src/app/motion-kit.css` et le dÃ©tail dans [`DESIGN-MOTION.md`](DESIGN-MOTION.md). Le dock mobile (`src/components/layout/mobile-dock.tsx`) concentre glass bar, encoche courbe, bouton central, pastille active et point glissant ; le site public Â« papeterie Â» reste hors pÃ©rimÃ¨tre.

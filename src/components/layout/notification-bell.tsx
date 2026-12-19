@@ -29,6 +29,13 @@ export function NotificationBell({ initialCount }: { initialCount: number }) {
     }
   }, [open]);
 
+  // La cloche du dock mobile ouvre ce panneau sans dupliquer la logique.
+  useEffect(() => {
+    const ouvrir = () => setOpen(true);
+    window.addEventListener("cps:open-notifications", ouvrir);
+    return () => window.removeEventListener("cps:open-notifications", ouvrir);
+  }, []);
+
   // Poll for new notifications every 30 seconds
   useEffect(() => {
     const interval = setInterval(async () => {
@@ -64,11 +71,21 @@ export function NotificationBell({ initialCount }: { initialCount: number }) {
         variant="ghost"
         size="icon"
         onClick={() => setOpen(!open)}
-        className="relative"
+        className="has-label-reveal relative"
+        data-tip="Notifications"
+        aria-label={
+          unreadCount > 0
+            ? `Notifications, ${unreadCount} non lue${unreadCount > 1 ? "s" : ""}`
+            : "Notifications"
+        }
+        aria-expanded={open}
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+          <span
+            key={unreadCount}
+            className="badge-count absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white shadow-[0_0_0_2px_var(--card),0_0_10px_rgba(185,28,28,0.35)]"
+          >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}

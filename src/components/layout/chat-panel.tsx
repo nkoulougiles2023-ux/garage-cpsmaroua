@@ -79,7 +79,7 @@ export function ChatPanel({ currentUserId }: { currentUserId: string }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors"
+        className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors"
       >
         <MessageCircle className="h-6 w-6" />
       </button>
@@ -88,7 +88,7 @@ export function ChatPanel({ currentUserId }: { currentUserId: string }) {
 
   if (minimized) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50">
         <button
           onClick={() => setMinimized(false)}
           className="flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors"
@@ -101,7 +101,7 @@ export function ChatPanel({ currentUserId }: { currentUserId: string }) {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex w-80 flex-col rounded-lg border bg-card shadow-xl sm:w-96">
+    <div className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 flex w-80 flex-col rounded-lg border bg-card shadow-xl sm:w-96">
       {/* Header */}
       <div className="flex items-center justify-between border-b bg-primary px-4 py-3 rounded-t-lg">
         <div className="flex items-center gap-2 text-primary-foreground">

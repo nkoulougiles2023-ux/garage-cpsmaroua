@@ -42,8 +42,8 @@ const statutStyles: Record<StatutOR, { classe: string; point: string; label: str
 
 const ACTIONS_RAPIDES = [
   {
-    href: "/reception/nouveau",
-    label: "Nouvelle réception",
+    href: "/dossiers/nouveau",
+    label: "Nouvelle fiche",
     description: "Client, véhicule, pannes et signature",
     icon: Car,
   },
@@ -124,26 +124,33 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* En-tête de page */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {dateDuJour}
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Bonjour, {nomAffiche}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Vue d’ensemble de l’atelier, du magasin et de la caisse.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button nativeButton={false} render={<Link href="/reception/nouveau" />}>
-            <Plus className="mr-1 h-4 w-4" />
-            Nouvelle réception
-          </Button>
-          <Button nativeButton={false} variant="outline" render={<Link href="/ordres" />}>
-            Voir les dossiers
-            <ArrowRight className="ml-1 h-4 w-4" />
-          </Button>
+      {/* En-tête de page — fond organique lent, contenu au-dessus */}
+      <div className="relative isolate overflow-hidden rounded-[1.6rem] px-1 py-3 sm:px-3">
+        <div className="morph-blob morph-blob--sage" aria-hidden="true" />
+        <div className="morph-blob morph-blob--sun" aria-hidden="true" />
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              {dateDuJour}
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+              Bonjour, {nomAffiche}{" "}
+              <span className="emoji-bounce" aria-hidden="true">👋</span>
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Vue d’ensemble de l’atelier, du magasin et de la caisse.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button nativeButton={false} className="neon-cta" render={<Link href="/dossiers/nouveau" />}>
+              <Plus className="mr-1 h-4 w-4" />
+              Nouvelle fiche
+            </Button>
+            <Button nativeButton={false} variant="outline" render={<Link href="/ordres" />}>
+              Voir les dossiers
+              <ArrowRight className="ml-1 h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -207,9 +214,9 @@ export default async function DashboardPage() {
                   nativeButton={false}
                   size="sm"
                   className="mt-4"
-                  render={<Link href="/reception/nouveau" />}
+                  render={<Link href="/dossiers/nouveau" />}
                 >
-                  Nouvelle réception
+                  Nouvelle fiche
                 </Button>
               </div>
             ) : (

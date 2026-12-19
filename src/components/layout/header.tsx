@@ -79,7 +79,13 @@ export function Header({
   return (
     <header className="app-topbar sticky top-0 z-30 border-b">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
-        <Button variant="ghost" size="icon" className="md:hidden" onClick={onToggleSidebar}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden has-label-reveal"
+          data-tip="Menu"
+          onClick={onToggleSidebar}
+        >
           <Menu className="h-5 w-5" />
           <span className="sr-only">Ouvrir le menu</span>
         </Button>
@@ -105,7 +111,7 @@ export function Header({
             <Button
               nativeButton={false}
               size="sm"
-              className="mr-1 hidden sm:inline-flex"
+              className="neon-cta mr-1 hidden sm:inline-flex"
               render={<Link href="/dossiers/nouveau" />}
             >
               <Plus className="mr-1 h-4 w-4" />
@@ -116,6 +122,8 @@ export function Header({
           <Button
             variant="ghost"
             size="icon"
+            className="has-label-reveal"
+            data-tip="Changer de thème"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -133,7 +141,14 @@ export function Header({
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={() => signOut()} title="Se déconnecter">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="has-label-reveal"
+            data-tip="Se déconnecter"
+            onClick={() => signOut()}
+            title="Se déconnecter"
+          >
             <LogOut className="h-4 w-4" />
             <span className="sr-only">Se déconnecter</span>
           </Button>
