@@ -11,7 +11,7 @@
 | Objet | Quantité | Détail |
 |---|---:|---|
 | Clients importés | **54** | Comptes clients créés ou enrichis (CFAO existait déjà) ; le total base est de 65 comptes avec les comptes historiques/test. |
-| Véhicules | **109** | Parmi 122 véhicules en base ; 120 regroupements de plaques/châssis, 10 doublons de plaque fusionnés. |
+| Véhicules | **109 importés** | Parmi 122 véhicules en base ; les fiches clients affichent 112 véhicules (109 importés + 3 véhicules CFAO déjà présents). 120 regroupements de plaques/châssis, 10 doublons de plaque fusionnés. |
 | Factures historiques | **261** | Archive dédupliquée et nettoyée : 136 factures + 125 proformas. Montant retenu : **74 400 521 FCFA**. |
 | Tarifs de référence | **27** | Extraits de `FINANCIER.docx` (entretien A/B/C et pièces courantes). |
 | Lignes d’articles | ~1 400 | Désignation, référence, quantité, PU, remise, total, heures, tâche associée. |
