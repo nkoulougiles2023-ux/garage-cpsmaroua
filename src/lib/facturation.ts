@@ -159,7 +159,10 @@ export async function genererNumeroFacturePourClient(clientId: string): Promise<
     .replace(/\{seq\}/g, String(seq))
     .replace(/\{prefixe\}/g, client.prefixeFacture ?? "")
     .replace(/\{yyyy\}/g, String(maintenant.getFullYear()))
-    .replace(/\{yy\}/g, String(maintenant.getFullYear()).slice(-2));
+    .replace(/\{yy\}/g, String(maintenant.getFullYear()).slice(-2))
+    // Les factures réelles CPS utilisent un suffixe mois + année : 526 = mai 2026, 1026 = octobre 2026.
+    .replace(/\{mm\}/g, String(maintenant.getMonth() + 1).padStart(2, "0"))
+    .replace(/\{m\}/g, String(maintenant.getMonth() + 1));
 }
 
 /**

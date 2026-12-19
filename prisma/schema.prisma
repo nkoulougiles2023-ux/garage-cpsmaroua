@@ -176,10 +176,11 @@ model Client {
   user      User?    @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
 
-  vehicles     Vehicle[]
-  factures     Facture[]
-  bonsCommande BonCommande[]
-  creances     Creance[]
+  vehicles        Vehicle[]
+  factures        Facture[]
+  bonsCommande    BonCommande[]
+  creances        Creance[]
+  archiveFactures ArchiveFacture[]
 
   // Profil de facturation (modèles différents selon le type de client)
   typeClient               TypeClientFacturation @default(PARTICULIER)
@@ -198,6 +199,11 @@ model Client {
   attestationServicesFaits Boolean               @default(false)
   afficherDetail           Boolean               @default(true)
   formuleFacturation       String?
+
+  // Client importé depuis l'archive BASE (factures 2024–2026)
+  importeBase      Boolean @default(false)
+  sourceBase       String?
+  informationsBase Json?
 }
 
 model Vehicle {
@@ -212,6 +218,7 @@ model Vehicle {
   createdAt     DateTime     @default(now())
 
   ordresReparation OrdreReparation[]
+  archiveFactures  ArchiveFacture[]
 }
 
 model OrdreReparation {
@@ -706,6 +713,10 @@ model FicheExpertise {
   datePremiereMiseCirculation DateTime?
   kilometrage                 Int?
   carburant                   String?
+  puissanceFiscale            String?
+  numeroMoteur                String?
+  typeVehicule                String?
+  couleur                     String?
 
   mission            String
   problemesConstates String?
@@ -718,6 +729,34 @@ model FicheExpertise {
   mecanicienNom       String?
   signatureMecanicien String?
   signatureChefGarage String?
+
+  // ===== Diagnostic atelier (fiche de travail CPS) =====
+  typeIntervention         String?
+  accessoiresVehicule      String?
+  outils                   String?
+  radioVhf                 Boolean?
+  cric                     Boolean?
+  autoRadio                Boolean?
+  cleMoteur                Boolean?
+  taches                   Json?
+  accessoiresEntree        String?
+  accessoiresSortie        String?
+  prochainControle         DateTime?
+  receptionFinaleNom       String?
+  receptionFinaleDate      DateTime?
+  signatureReceptionFinale String?
+
+  // ===== Rapport d'expertise technique =====
+  etatCarrosserie      String?
+  equipementsInterieur String?
+  eclairage            String?
+  pneumatiques         String?
+  freinage             String?
+  suspension           String?
+  transmission         String?
+  compartimentMoteur   String?
+  essaiRoutier         String?
+  conclusion           String?
 
   createdById String
   createdBy   User     @relation("fichesExpertiseCrees", fields: [createdById], references: [id])
@@ -796,4 +835,57 @@ model BordereauLivraison {
   createdBy   User     @relation("bordereauxLivraisonCrees", fields: [createdById], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ============================================================
+// Archive BASE : factures historiques importées (2024–2026)
+// Ne se mélange pas à la comptabilité courante (Facture/Paiement).
+// ============================================================
+model ArchiveFacture {
+  id        String   @id @default(cuid())
+  reference String   @unique
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  vehicleId String?
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+
+  numeroSource String?
+  dateFacture  DateTime
+  dateSource   String   @default("document")
+  montant      Int
+  montantHT    Int?
+  montantTVA   Int?
+  montantAIR   Int?
+  montantIR    Int?
+  mainOeuvre   Int      @default(0)
+  objet        String?
+  isProforma   Boolean  @default(false)
+
+  vehiculeImmat   String?
+  vehiculeMarque  String?
+  vehiculeChassis String?
+
+  lignes      Json
+  sourceFiles Json
+  doublons    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([clientId, dateFacture])
+  @@index([vehicleId])
+  @@index([dateFacture])
+}
+
+// Tarifs de référence extraits de FINANCIER.docx (entretien A/B/C et pièces).
+model TarifReference {
+  id           String   @id @default(cuid())
+  categorie    String   @default("Entretien")
+  designation  String
+  reference    String?
+  quantite     Float?
+  prixUnitaire Int
+  source       String?
+  createdAt    DateTime @default(now())
+
+  @@index([designation])
+  @@index([categorie])
 }

@@ -18,6 +18,7 @@ import {
   ReceiptText,
   HandCoins,
   UserCircle,
+  Building2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PermissionsEffectives } from "@/lib/permissions";
@@ -30,7 +31,9 @@ type NavItem = {
 
 const extraNav: NavItem[] = [
   { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
+  { label: "Clients & historique", href: "/clients", icon: Building2 },
   { label: "Picklists", href: "/picklists", icon: FileText },
+  { label: "Clients & historique", href: "/clients", icon: Building2 },
   { label: "Véhicules", href: "/vehicules", icon: Car },
   { label: "Factures", href: "/factures", icon: FileText },
   { label: "Paiements", href: "/paiements", icon: CreditCard },
@@ -55,6 +58,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
     { label: "Fiche de renseignement", href: "/dossiers/nouveau", icon: Car },
     { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
+    { label: "Clients & historique", href: "/clients", icon: Building2 },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Véhicules", href: "/vehicules", icon: Car },
     { label: "Magasin", href: "/magasin", icon: Package },
@@ -72,6 +76,7 @@ const navByRole: Record<string, NavItem[]> = {
   CONTROLEUR: [
     { label: "Panneau de commandes", href: "/controleur", icon: Gauge },
     { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
+    { label: "Clients & historique", href: "/clients", icon: Building2 },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
@@ -84,6 +89,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Tableau de bord", href: "/reception/dashboard", icon: LayoutDashboard },
     { label: "Fiche de renseignement", href: "/dossiers/nouveau", icon: Car },
     { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
+    { label: "Clients & historique", href: "/clients", icon: Building2 },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
     { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },

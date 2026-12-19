@@ -64,3 +64,12 @@ Pilotage, réception, dossiers processus, ordres de réparation, véhicules, pic
 - Garde des actions : `src/lib/actions/guard.ts`
 - Interface d’administration : `src/components/admin/user-permissions-dialog.tsx`
 - Enregistrement : `src/lib/actions/permissions.ts`
+
+---
+
+## 7. Page Clients & historique (19/12/2026)
+
+- Nouvelle page `/clients` (groupe « Dossiers ») : ADMIN, CONTRÔLEUR, RECEPTIONNISTE par défaut ; attribuable aux autres employés.
+- `/clients` et `/clients/[id]` : répertoire importé de l’archive BASE, profils de facturation, véhicules, historique et tarifs de référence.
+- Garde : `exigerPage("/clients")` dans `src/lib/actions/clients-base.ts` ; ajout à `PAGE_DEFINITIONS` (`src/lib/permissions.ts`).
+- Les données de l’archive sont dans `ArchiveFacture` (hors créances/factures courantes) ; voir `docs/base/INTEGRATION-BASE.md`.

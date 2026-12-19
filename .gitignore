@@ -71,3 +71,6 @@ tmp-*.py
 .tokens.tmp.json
 
 docs/formation/apercus/
+
+# archive client fournie par le gérant (données sources, non versionnées)
+/BASE/

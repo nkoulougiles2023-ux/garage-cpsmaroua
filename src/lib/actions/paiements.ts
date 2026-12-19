@@ -50,7 +50,9 @@ export async function createPaiement(data: {
     where: { ordreReparationId: data.ordreReparationId },
     select: { statut: true },
   });
-  if (factureDuDossier?.statut === "PROFORMA") {
+  // Un acompte sur picklist peut être encaissé avant la facture finale :
+  // la facture finale n'est générée qu'après livraison du picklist.
+  if (factureDuDossier?.statut === "PROFORMA" && data.type !== TypePaiement.PICKLIST) {
     return {
       error:
         "Facture proforma non finalisée : clôturez le dossier (ou finalisez la facture) avant d'encaisser.",

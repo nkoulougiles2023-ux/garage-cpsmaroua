@@ -31,6 +31,7 @@ export const PAGE_DEFINITIONS: PermissionDefinition[] = [
   { key: "/dossiers/nouveau", label: "Créer un dossier", group: "Dossiers", description: "Formulaire d’enregistrement d’un nouveau véhicule.", defaultRoles: ["ADMIN", "RECEPTIONNISTE"] },
   { key: "/ordres", label: "Ordres de réparation", group: "Dossiers", defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR", "MAGASINIER"] },
   { key: "/vehicules", label: "Véhicules", group: "Dossiers", defaultRoles: ["ADMIN"] },
+  { key: "/clients", label: "Clients & historique BASE", group: "Dossiers", description: "Répertoire clients, flotte et historique des factures importées de l’archive BASE.", defaultRoles: ["ADMIN", "CONTROLEUR", "RECEPTIONNISTE"] },
   { key: "/picklists", label: "Picklists", group: "Atelier & stock", defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR", "MAGASINIER"] },
   { key: "/picklists/nouveau", label: "Créer une picklist", group: "Atelier & stock", defaultRoles: ["ADMIN", "CONTROLEUR"] },
   { key: "/magasin", label: "Inventaire magasin", group: "Atelier & stock", defaultRoles: ["ADMIN", "MAGASINIER"] },

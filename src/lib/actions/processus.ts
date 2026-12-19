@@ -341,6 +341,46 @@ export async function enregistrerExpertise(ordreId: string, data: unknown) {
     mecanicienNom: texte(d.mecanicienNom),
     signatureMecanicien: texte(d.signatureMecanicien),
     signatureChefGarage: texte(d.signatureChefGarage),
+    // Identité complémentaire du véhicule
+    puissanceFiscale: texte(d.puissanceFiscale),
+    numeroMoteur: texte(d.numeroMoteur),
+    typeVehicule: texte(d.typeVehicule),
+    couleur: texte(d.couleur),
+    // Rapport d'expertise technique — examen par organe
+    etatCarrosserie: texte(d.etatCarrosserie),
+    equipementsInterieur: texte(d.equipementsInterieur),
+    eclairage: texte(d.eclairage),
+    pneumatiques: texte(d.pneumatiques),
+    freinage: texte(d.freinage),
+    suspension: texte(d.suspension),
+    transmission: texte(d.transmission),
+    compartimentMoteur: texte(d.compartimentMoteur),
+    essaiRoutier: texte(d.essaiRoutier),
+    conclusion: texte(d.conclusion),
+    // Fiche de diagnostic atelier (fiche de travail CPS)
+    typeIntervention: texte(d.typeIntervention),
+    accessoiresVehicule: texte(d.accessoiresVehicule),
+    outils: texte(d.outils),
+    radioVhf: typeof d.radioVhf === "boolean" ? d.radioVhf : undefined,
+    cric: typeof d.cric === "boolean" ? d.cric : undefined,
+    autoRadio: typeof d.autoRadio === "boolean" ? d.autoRadio : undefined,
+    cleMoteur: typeof d.cleMoteur === "boolean" ? d.cleMoteur : undefined,
+    taches:
+      Array.isArray(d.taches) && d.taches.length
+        ? d.taches
+            .filter((t: any) => t && String(t.description ?? "").trim())
+            .slice(0, 80)
+            .map((t: any) => ({
+              description: String(t.description).trim().slice(0, 300),
+              heures: Number.isFinite(Number(t.heures)) && t.heures !== null && t.heures !== "" ? Number(t.heures) : null,
+            }))
+        : undefined,
+    accessoiresEntree: texte(d.accessoiresEntree),
+    accessoiresSortie: texte(d.accessoiresSortie),
+    prochainControle: dateOuNull(d.prochainControle),
+    receptionFinaleNom: texte(d.receptionFinaleNom),
+    receptionFinaleDate: dateOuNull(d.receptionFinaleDate),
+    signatureReceptionFinale: texte(d.signatureReceptionFinale),
   };
 
   const fiche = ficheExistante
@@ -354,10 +394,14 @@ export async function enregistrerExpertise(ordreId: string, data: unknown) {
         },
       });
 
-  await db.ordreReparation.update({
-    where: { id: ordreId },
-    data: { etape: EtapeProcessus.DEVIS },
-  });
+  // Ne jamais faire régresser un dossier déjà avancé (devis, travaux…) :
+  // l'expertise peut être modifiée après coup sans changer l'étape.
+  if (ordre.etape === EtapeProcessus.ENREGISTREMENT || ordre.etape === EtapeProcessus.EXPERTISE) {
+    await db.ordreReparation.update({
+      where: { id: ordreId },
+      data: { etape: EtapeProcessus.DEVIS },
+    });
+  }
 
   revalidatePath(`/dossiers/${ordreId}`);
   revalidatePath("/dossiers");

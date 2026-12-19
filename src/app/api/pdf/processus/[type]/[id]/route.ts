@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { FicheEnregistrementPdf } from "@/lib/pdf/cps/fiche-enregistrement";
 import { FicheExpertisePdf } from "@/lib/pdf/cps/fiche-expertise";
+import { FicheDiagnosticPdf } from "@/lib/pdf/cps/fiche-diagnostic";
 import { BordereauLivraisonPdf } from "@/lib/pdf/cps/bordereau-livraison";
 import { DevisPdf } from "@/lib/pdf/cps/devis";
 import { FactureProcessusPdf } from "@/lib/pdf/cps/facture";
@@ -63,6 +64,17 @@ export async function GET(
       }
       document = React.createElement(FicheExpertisePdf, { data: fiche });
       filename = `Rapport-expertise-${fiche.numero}.pdf`;
+    } else if (type === "diagnostic") {
+      const fiche = await db.ficheExpertise.findUnique({
+        where: { id },
+        include: { ordreReparation: { include: { vehicle: { include: { client: true } } } } },
+      });
+      if (!fiche) return NextResponse.json({ error: "Fiche de diagnostic introuvable" }, { status: 404 });
+      if (!personnel && !estMonDossier(fiche.ordreReparation.vehicle.clientId)) {
+        return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+      }
+      document = React.createElement(FicheDiagnosticPdf, { data: fiche });
+      filename = `Fiche-diagnostic-${fiche.numero}.pdf`;
     } else if (type === "bordereau-livraison") {
       const bordereau = await db.bordereauLivraison.findUnique({
         where: { id },
