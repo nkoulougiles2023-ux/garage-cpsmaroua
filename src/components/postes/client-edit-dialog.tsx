@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Pencil } from "lucide-react";
 
@@ -36,7 +35,6 @@ export function ClientEditDialog({
   client: ClientEditable;
   onUpdated?: (client: ClientEditable) => void;
 }) {
-  const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreurs, setErreurs] = useState<Record<string, string[]>>({});
@@ -76,7 +74,9 @@ export function ClientEditDialog({
         adresse: form.adresse || null,
       });
       setOuvert(false);
-      router.refresh();
+      // La ligne est mise à jour immédiatement par le parent (onUpdated).
+      // Pas de router.refresh ici : il pouvait remonter la liste avec les props
+      // serveur encore anciennes et écraser la mise à jour locale.
     } catch {
       toast.error("Mise à jour du client impossible.");
     } finally {
