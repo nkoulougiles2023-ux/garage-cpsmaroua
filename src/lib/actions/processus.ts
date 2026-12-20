@@ -652,20 +652,97 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
   const d = (data ?? {}) as Record<string, unknown>;
   const ordre = await db.ordreReparation.findUnique({
     where: { id: ordreId },
-    include: { vehicle: { include: { client: true } }, devis: true, bonsCommande: true },
+    include: {
+      vehicle: { include: { client: true } },
+      devis: { include: { lignes: { orderBy: { ordre: "asc" } } } },
+      bonsCommande: true,
+    },
   });
   if (!ordre) return { error: "Dossier introuvable." };
-  if (!ordre.devis) return { error: "Le devis doit exister avant le bon de commande." };
-  if (ordre.devis.statut !== "ACCEPTE") return { error: "Le devis doit être accepté avant le bon de commande." };
-
-  const numero = texte(d.numero);
-  if (!numero) return { error: "Le numéro du bon de commande est obligatoire." };
-  const montant = Math.round(nombre(d.montantTTC ?? d.montant, ordre.devis.netAPayer));
-  const source = texte(d.source) === "EMAIL" ? SourceBonCommande.EMAIL : SourceBonCommande.PRESENTIEL;
   const existant = ordre.bonsCommande[0];
 
-  // Le BC client (ex. CFAO Mobility) est conservé comme document source :
-  // numéro, OR client, VIN, immatriculation, ligne et montants HT/TVA/TTC.
+  /**
+   * Le bon de commande est le document qui formalise le périmètre validé par le
+   * client (travaux + pièces) et autorise la suite. Le contrôleur peut le produire
+   * directement : sans devis préalable, un devis accepté est créé depuis les lignes
+   * du BC ; avec un devis existant, il est mis à jour et marqué accepté.
+   */
+  type LigneBc = {
+    type: TypeLigneDevis;
+    designation: string;
+    reference: string | null;
+    quantite: number;
+    unite: string | null;
+    prixUnitaire: number;
+    heures: number | null;
+    montant: number;
+  };
+
+  const typesValides = new Set<string>(Object.values(TypeLigneDevis));
+  const lignesSource = Array.isArray(d.lignes) ? d.lignes : [];
+  const lignesCalculees: (LigneBc | null)[] = lignesSource.map((brute): LigneBc | null => {
+      const l = (brute ?? {}) as Record<string, unknown>;
+      const designation = texte(l.designation);
+      if (!designation) return null;
+      const typeBrut = String(l.type ?? "PIECE").toUpperCase();
+      const type = (typesValides.has(typeBrut) ? typeBrut : "PIECE") as TypeLigneDevis;
+      const quantite = Math.max(0, Math.round(nombre(l.quantite ?? l.qte, 1) * 100) / 100);
+      const prixUnitaire = Math.max(0, Math.round(nombre(l.prixUnitaire ?? l.pu, 0)));
+      const heuresBrutes = l.heures === "" || l.heures == null ? null : nombre(l.heures, 0);
+      return {
+        type,
+        designation: designation.slice(0, 300),
+        reference: texte(l.reference)?.slice(0, 100) ?? null,
+        quantite,
+        unite: texte(l.unite) ?? (type === TypeLigneDevis.MAIN_OEUVRE ? "H" : "UNIT"),
+        prixUnitaire,
+        heures: heuresBrutes != null && Number.isFinite(heuresBrutes) ? heuresBrutes : null,
+        montant: Math.round(quantite * prixUnitaire),
+      };
+  });
+  let lignes: LigneBc[] = lignesCalculees.filter((l): l is LigneBc => l !== null);
+
+  // Compatibilité avec l’ancien formulaire mono-ligne.
+  if (lignes.length === 0) {
+    const designation = texte(d.designation) ?? texte(d.objet) ?? ordre.devis?.objet ?? "Travaux de réparation";
+    const quantite = Math.max(0, nombre(d.quantite, 1));
+    const prixUnitaire = Math.max(0, Math.round(nombre(d.coutUnitaire, 0)));
+    lignes = [
+      {
+        type: TypeLigneDevis.PIECE,
+        designation: designation.slice(0, 300),
+        reference: texte(d.reference),
+        quantite,
+        unite: texte(d.unite) ?? "UNIT",
+        prixUnitaire,
+        heures: null,
+        montant: Math.round(quantite * prixUnitaire),
+      },
+    ];
+  }
+  if (lignes.length > 12) {
+    return { error: "Le bon de commande accepte 12 lignes maximum. Regroupez les petites prestations." };
+  }
+  if (lignes.every((l) => l.montant === 0) && lignes.every((l) => l.designation.trim().length === 0)) {
+    return { error: "Ajoutez au moins une ligne de travaux ou de pièce." };
+  }
+
+  const totalLignes = lignes.reduce((somme, l) => somme + l.montant, 0);
+  const montantHT = d.montantHT !== undefined && d.montantHT !== ""
+    ? Math.round(nombre(d.montantHT, totalLignes))
+    : totalLignes;
+  const montantTVA = Math.max(0, Math.round(nombre(d.montantTVA, 0)));
+  const montantTTC = d.montantTTC !== undefined && d.montantTTC !== ""
+    ? Math.max(montantHT + montantTVA, Math.round(nombre(d.montantTTC, montantHT + montantTVA)))
+    : montantHT + montantTVA;
+  const montant = montantTTC;
+  const tvaPourcent = montantHT > 0 ? Math.round((montantTVA / montantHT) * 10000) / 100 : 0;
+
+  const numero = texte(d.numero) ?? existant?.numero ?? `BC-${ordre.numeroOR.replace(/^OR-/, "")}`;
+  const source = texte(d.source) === "EMAIL" ? SourceBonCommande.EMAIL : SourceBonCommande.PRESENTIEL;
+  const objet = texte(d.objet) ?? texte(d.designation) ?? ordre.devis?.objet ?? "Réparation du véhicule";
+  const dateCommande = dateOuNull(d.dateCommande) ?? dateOuNull(d.dateBon) ?? new Date();
+
   let fichierData: Uint8Array<ArrayBuffer> | undefined;
   const fichierNom = texte(d.fichierNom);
   const fichierType = texte(d.fichierType);
@@ -680,31 +757,57 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
     }
   }
 
-  const donnees = {
+  const lignesDevis = lignes.map((l, index) => ({
+    ordre: index,
+    type: l.type,
+    designation: l.designation,
+    reference: l.reference,
+    quantite: l.quantite,
+    unite: l.unite,
+    prixUnitaire: l.prixUnitaire,
+    heures: l.heures,
+    montant: l.montant,
+  }));
+  const donneesDevis = {
+    objet,
+    statut: "ACCEPTE" as const,
+    decisionAt: ordre.devis?.decisionAt ?? new Date(),
+    dateDevis: ordre.devis?.dateDevis ?? dateCommande,
+    tvaPourcent,
+    montantHT,
+    montantTVA,
+    montantRetenue: 0,
+    montantTTC,
+    netAPayer: montantTTC,
+    conditions: ordre.devis?.conditions ?? "Bon de commande validé par le client : périmètre des travaux et pièces.",
+  };
+  const numeroDevis = ordre.devis ? null : await generateNumeroDevis();
+
+  const donneesBon = {
     numero,
-    dateBon: dateOuNull(d.dateCommande) ?? dateOuNull(d.dateBon) ?? new Date(),
-    dateCommande: dateOuNull(d.dateCommande) ?? dateOuNull(d.dateBon) ?? new Date(),
+    dateBon: dateCommande,
+    dateCommande,
     source,
-    objet: texte(d.objet) ?? texte(d.designation) ?? ordre.devis.objet,
+    objet,
     codeFournisseur: texte(d.codeFournisseur),
     codeMagasin: texte(d.codeMagasin),
     utilisateur: texte(d.utilisateur),
     numeroORClient: texte(d.numeroORClient),
     vin: texte(d.vin) ?? ordre.vehicle.numeroChassis,
     immatriculation: texte(d.immatriculation) ?? ordre.vehicle.matricule,
-    adresseLivraison: texte(d.adresseLivraison),
-    reference: texte(d.reference),
-    designation: texte(d.designation),
-    quantite: d.quantite === undefined || d.quantite === "" ? null : nombre(d.quantite, 1),
-    unite: texte(d.unite),
-    coutUnitaire: d.coutUnitaire === undefined || d.coutUnitaire === "" ? null : Math.round(nombre(d.coutUnitaire)),
-    montantHT: d.montantHT === undefined || d.montantHT === "" ? null : Math.round(nombre(d.montantHT)),
-    montantTVA: d.montantTVA === undefined || d.montantTVA === "" ? null : Math.round(nombre(d.montantTVA)),
-    montantTTC: d.montantTTC === undefined || d.montantTTC === "" ? montant : Math.round(nombre(d.montantTTC)),
+    adresseLivraison: texte(d.adresseLivraison) ?? ordre.vehicle.client.adresse,
+    reference: lignes[0]?.reference ?? texte(d.reference),
+    designation: lignes.map((l) => l.designation).join(" ; ").slice(0, 700),
+    quantite: lignes.reduce((s, l) => s + l.quantite, 0),
+    unite: lignes[0]?.unite ?? "UNIT",
+    coutUnitaire: lignes[0]?.prixUnitaire ?? null,
+    montantHT,
+    montantTVA,
+    montantTTC,
     montant,
-    dateReception: new Date(),
-    dateSignature: dateOuNull(d.dateSignature),
-    signatureClient: texte(d.signatureClient),
+    lignes: lignes as unknown as Prisma.InputJsonValue,
+    dateSignature: dateOuNull(d.dateSignature) ?? new Date(),
+    signatureClient: null,
     notes: texte(d.notes),
     statut: "RECU" as const,
     fichierNom,
@@ -712,20 +815,74 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
     fichierTaille,
     fichierData,
   };
-  const bon = existant
-    ? await db.bonCommande.update({ where: { id: existant.id }, data: donnees })
-    : await db.bonCommande.create({
-        data: {
-          ...donnees,
-          clientId: ordre.vehicle.client.id,
-          ordreReparationId: ordreId,
-          devisId: ordre.devis.id,
-          createdById: acces.userId,
-        },
+
+  try {
+    const resultat = await db.$transaction(async (tx) => {
+      let devisId = ordre.devis?.id ?? null;
+      let devisNumero = ordre.devis?.numero ?? null;
+
+      if (ordre.devis) {
+        await tx.devis.update({
+          where: { id: ordre.devis.id },
+          data: {
+            ...donneesDevis,
+            lignes: { deleteMany: {}, create: lignesDevis },
+          },
+        });
+      } else {
+        const nouveauDevis = await tx.devis.create({
+          data: {
+            ...donneesDevis,
+            numero: numeroDevis!,
+            ordreReparationId: ordreId,
+            createdById: acces.userId,
+            lignes: { create: lignesDevis },
+          },
+          select: { id: true, numero: true },
+        });
+        devisId = nouveauDevis.id;
+        devisNumero = nouveauDevis.numero;
+      }
+
+      const bon = existant
+        ? await tx.bonCommande.update({
+            where: { id: existant.id },
+            data: { ...donneesBon, devisId },
+          })
+        : await tx.bonCommande.create({
+            data: {
+              ...donneesBon,
+              clientId: ordre.vehicle.client.id,
+              ordreReparationId: ordreId,
+              devisId,
+              createdById: acces.userId,
+            },
+          });
+
+      await tx.ordreReparation.update({
+        where: { id: ordreId },
+        data: { etape: EtapeProcessus.PROFORMA },
       });
-  await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.PROFORMA } });
-  revalidatePath(`/dossiers/${ordreId}`);
-  return { data: { bonCommandeId: bon.id, numero: bon.numero } };
+
+      return { bonCommandeId: bon.id, numero: bon.numero, devisId, devisNumero, devisCree: !ordre.devis };
+    });
+
+    revalidatePath(`/dossiers/${ordreId}`);
+    revalidatePath(`/ordres/${ordreId}`);
+    revalidatePath("/dossiers");
+    revalidatePath("/controleur");
+    revalidatePath("/dashboard");
+    return { data: { ...resultat, lignes: lignes.length } };
+  } catch (erreur) {
+    console.error("Enregistrement du bon de commande impossible:", erreur);
+    const code = erreur instanceof Prisma.PrismaClientKnownRequestError ? erreur.code : null;
+    return {
+      error:
+        code === "P2002"
+          ? "Ce numéro de bon de commande est déjà utilisé. Choisissez un autre numéro."
+          : "Enregistrement du bon de commande impossible (base de données).",
+    };
+  }
 }
 
 export async function genererProforma(ordreId: string) {

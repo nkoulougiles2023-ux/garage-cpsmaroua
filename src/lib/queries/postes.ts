@@ -242,11 +242,11 @@ export async function getPosteControle() {
     }),
   ]);
 
-  const devisAExaminer = ordresActifs.filter(
-    (o) => o.etape === "DEVIS" || (o.devis && o.devis.statut === "BROUILLON"),
-  );
+  const devisAExaminer = ordresActifs.filter((o) => !o.devis && o.etape === "DEVIS");
   const bonsAEnregistrer = ordresActifs.filter(
-    (o) => o.devis?.statut === "ACCEPTE" && o.bonsCommande.length === 0,
+    (o) =>
+      o.bonsCommande.length === 0 &&
+      (Boolean(o.devis) || ["DEVIS", "BON_COMMANDE", "PROFORMA"].includes(o.etape)),
   );
   const proformasAValider = factures.filter((f) => f.statut === "PROFORMA");
   const facturesAEmettre = ordresActifs.filter(

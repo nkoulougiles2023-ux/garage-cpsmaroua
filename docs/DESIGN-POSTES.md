@@ -14,7 +14,7 @@
 | **02** | Rapport d’expertise technique | **Réception** | Dossier → onglet 02 · PDF `expertise` |
 | **03** | Fiche de diagnostic atelier | **Réception** | Dossier → onglet 02 (carte 03) · PDF `diagnostic` |
 | **04** | Devis client | **Contrôle** | Dossier → onglet 04 · PDF `devis` |
-| **05** | Accusé de réception bon de commande | **Contrôle** | Dossier → onglet 05 · PDF `bon-commande` |
+| **05** | Bon de commande client (produit par le contrôleur ou reçu du client) | **Contrôle** | Dossier → onglet 05 · PDF `bon-commande` |
 | **06** | Facture proforma | **Contrôle** | Dossier → onglet 06 · PDF `proforma` |
 | **07** | Facture du processus | **Contrôle** | Dossier → onglet 07 · PDF `processus/facture` |
 | **08** | Bordereau de livraison | **Contrôle** | Dossier → onglet 08 · PDF `bordereau-livraison` |
@@ -76,7 +76,28 @@ Dans `/dossiers/nouveau` et `/dossiers/[id]/fiche` (mode création/édition de l
 
 ---
 
-## 4. Signatures retirées (réceptionniste, client, chauffeur)
+## 4. Bon de commande flexible (fiche 05)
+
+Le bon de commande fixe **ce que le client veut faire réparer** et vaut validation de son devis : il donne le feu vert à la suite. Il est produit par le contrôleur (ou enregistré s’il vient du client) et n’est plus bloqué par un devis préalable.
+
+- **Aucun prérequis de devis** : le contrôleur ouvre l’onglet **05 · Bon de commande** et peut le produire directement, même si aucun devis n’existe. Le bouton indique « Produire le BC et le devis validé ».
+- **Lignes de travaux et pièces** : jusqu’à **12 lignes** (type Pièce / Main-d’œuvre / Fourniture / Service, désignation, référence, quantité, unité, prix unitaire), total HT calculé, TVA facultative, total TTC.
+- **Validation client** : date de validation, canal (présentiel / e-mail), objet, notes internes, scan facultatif ; références client repliées dans « Références du bon de commande client ».
+- **Numérotation automatique** : si le numéro est laissé vide → `BC-<séquence OR>` (ex. `BC-2026-999`). Un numéro client reste possible.
+- **Effet de l’enregistrement** :
+  1. sans devis : un **devis accepté** est créé avec les lignes, montants et objet du BC ;
+  2. avec un devis (brouillon ou accepté) : il est **mis à jour et marqué accepté** avec les lignes du BC, et le BC y est rattaché ;
+  3. l’OR passe à l’étape **PROFORMA** ; la proforma et la facture reprennent le devis validé.
+- **BC déjà présents** (imports CFAO, anciens dossiers) : badge « BC reçu — devis à régulariser » et bouton **Régulariser le BC** ; enregistrer crée le devis accepté à partir de ses lignes.
+- **PDF** : titre **BON DE COMMANDE**, toutes les lignes, les totaux et la mention « Le présent bon de commande vaut validation du devis par le client… ». Signature client = ligne vierge à apposer manuellement.
+- **Schéma** : ajout additif `BonCommande.lignes Json?` (migration `20261220134500_bon_commande_lignes`). Sur cette base, la colonne a été ajoutée directement car `prisma migrate deploy` bute sur une dérive antérieure (`importeBase` déjà présent) ; `prisma generate` et le build passent.
+- **File contrôle** : la fiche 05 est décrite comme « BC produit par le contrôleur ou reçu du client » ; une fiche 05 est proposée dès qu’un dossier est en devis / bon de commande / proforma sans BC. Un devis en brouillon n’est plus une priorité séparée : le BC peut le valider directement.
+
+Test réel : BC de 2 lignes (25 000 + 10 000 = 35 000 FCFA) produit par le contrôleur sur un dossier sans devis → BC `BC-2026-999`, devis `DEV-2026-005` accepté avec 2 lignes, OR en `PROFORMA`, PDF BC 200, proforma `FAC-2026-012` à 35 000 FCFA. Données temporaires supprimées après test.
+
+---
+
+## 5. Signatures retirées (réceptionniste, client, chauffeur)
 
 **Principe :** la signature est apposée **à la main sur l’exemplaire imprimé**. L’application ne capture plus et n’imprime plus d’image de signature pour ces trois rôles. Les blocs de signature restent présents sur les PDF **sans image** (filet + nom), pour servir de zone de signature manuscrite.
 
@@ -101,7 +122,7 @@ Autres effets :
 
 ---
 
-## 5. Permissions et navigation ajustées
+## 6. Permissions et navigation ajustées
 
 | Clé | Avant | Après |
 |---|---|---|
@@ -121,7 +142,7 @@ Autres effets :
 
 ---
 
-## 6. Preuves de vérification
+## 7. Preuves de vérification
 
 - `npx tsc --noEmit` : OK.
 - Playwright desktop 1440×1050 et mobile 390×844 :
@@ -131,15 +152,16 @@ Autres effets :
 - E2E sur données temporaires **supprimées après test** : création `TEST AUTOCOMPLETE` → suggestions → fiche 01 + OR-2026-015 + pannes → véhicule rattaché au bon client (adresse modifiée) → modification client via le dialogue → suppression de la fiche → recréation de la fiche 01 depuis le dossier. Toutes les données de test ont été supprimées (OR, véhicule, client, fiche).
 - PDF : `/api/pdf/or/OR-014` et fiche 01 OR-014 répondent 200, `application/pdf`. Impression OR accessible sans signature chauffeur.
 - Accès : réceptionniste → `/picklists/nouveau` OK ; `/reception/nouveau` → `/dossiers/nouveau` ; onglet expertise accessible via `?onglet=expertise`.
+- BC flexible : formulaire accessible sans devis, 2 lignes enregistrées → BC `BC-2026-999`, devis accepté `DEV-2026-005`, OR `PROFORMA`, PDF BC 200, proforma `FAC-2026-012` ; BC importé OR-2026-009 ouvrable en mode « Régulariser » sans enregistrement.
 - Voir aussi le scan anti-slop et le triage : [`docs/AUDIT-UNSLOP.md`](AUDIT-UNSLOP.md).
 
 ### Captures
 
-`docs/dashboard/apercus/` : `poste-reception-fold.png`, `poste-reception-fiches.png`, `poste-controleur-fold.png`, `poste-controleur-fiches.png`, `poste-reception-mobile.png`, `poste-controleur-mobile.png`, `autocomplete-clients.png`, `autocomplete-vehicule.png`, `fiche-01-a-etablir.png`. Captures de la version en production : `prod-poste-reception-fold.png`, `prod-poste-controleur-fold.png`, `prod-poste-reception-fiches.png`, `prod-poste-controleur-fiches.png`, `prod-poste-reception-mobile.png`.
+`docs/dashboard/apercus/` : `poste-reception-fold.png`, `poste-reception-fiches.png`, `poste-controleur-fold.png`, `poste-controleur-fiches.png`, `poste-reception-mobile.png`, `poste-controleur-mobile.png`, `autocomplete-clients.png`, `autocomplete-vehicule.png`, `fiche-01-a-etablir.png`, `bc-flexible-form.png`, `bc-flexible-imported-form.png`. Captures de la version en production : `prod-poste-reception-fold.png`, `prod-poste-controleur-fold.png`, `prod-poste-reception-fiches.png`, `prod-poste-controleur-fiches.png`, `prod-poste-reception-mobile.png`.
 
 ---
 
-## 7. Fichiers touchés
+## 8. Fichiers touchés
 
 | Fichier | Rôle |
 |---|---|
@@ -155,7 +177,10 @@ Autres effets :
 | `src/components/processus/nouveau-dossier-form.tsx` | Autocomplétion client / plaque, signatures retirées, fiche 01 pour OR existant |
 | `src/lib/actions/reception-suggestions.ts` | Actions serveur de suggestions (clients, véhicules) |
 | `src/lib/actions/clients.ts` | `modifierClient`, synchronisation des fiches |
-| `src/lib/actions/processus.ts` | `clientId`, fiche 01 si absente, signatures retirées, BL `LIVRE` |
+| `src/lib/actions/processus.ts` | `clientId`, fiche 01 si absente, signatures retirées, BL `LIVRE`, production flexible du BC et devis validé |
+| `src/components/processus/dossier-etapes.tsx` | Formulaire BC multi-lignes, régularisation des BC importés, suppression du blocage par le devis |
+| `src/lib/pdf/cps/bon-commande.tsx` | PDF BON DE COMMANDE multi-lignes, totaux, mention de validation client |
+| `prisma/schema.prisma`, `prisma/migrations/20261220134500_bon_commande_lignes` | Colonne additive `BonCommande.lignes Json?` |
 | `src/lib/actions/picklists.ts`, `src/lib/permissions.ts` | Accès réception aux fiches 02/03/10 |
 | `src/lib/pdf/**` | Lignes de signature manuelles (plus d’images pour réceptionniste/client/chauffeur) |
 | `src/components/processus/**`, `src/app/(app)/ordres/[id]/page.tsx` | Numérotation des fiches, onglet par URL, signatures chauffeur retirées |
@@ -164,10 +189,12 @@ Autres effets :
 
 ---
 
-## 8. Limites et suite
+## 9. Limites et suite
 
 - Les fiches 02/03 restent saisies dans le dossier (pas de formulaire autonome) ; les liens `?onglet=expertise` ouvrent directement la bonne zone.
 - La création de la fiche 01 pour un OR existant est accessible via le dossier ; les 6 dossiers concernés peuvent ainsi être complétés sans attendre.
 - L’ancien composant `OrdreActions` (signature chauffeur) et `StepClient/StepVehicle` ne sont plus utilisés ; ils restent dans le dépôt pour référence, sans route active.
 - Les statuts de BL historiques `BROUILLON` restent visibles tels quels ; seuls les nouveaux enregistrements passent à `LIVRE`.
+- Un BC est limité à 12 lignes (regrouper les petites prestations) afin de viser une page A4 ; le PDF multi-lignes a été testé avec 2 lignes.
+- La colonne `lignes` a été appliquée directement sur Supabase ; la migration est fournie pour une base propre. La dérive de l’historique `migrate deploy` est antérieure à cette modification.
 - Le scan unslop n’est pas un audit complet de performance ; aucun profilage n’a été fait.

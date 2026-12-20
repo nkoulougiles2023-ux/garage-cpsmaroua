@@ -53,7 +53,7 @@ export default async function ControleurPage() {
     const d = stats.bonsAEnregistrer[0];
     priorites.push({
       numero: "05",
-      titre: `${stats.bonsAEnregistrer.length} bon${stats.bonsAEnregistrer.length > 1 ? "s" : ""} de commande à enregistrer`,
+      titre: `${stats.bonsAEnregistrer.length} bon${stats.bonsAEnregistrer.length > 1 ? "s" : ""} de commande à produire`,
       sousTitre: `${d.numeroOR} — ${d.vehicle.matricule}, ${nomComplet(d.vehicle.client)}.`,
       href: `/dossiers/${d.id}?onglet=bc`,
     });
@@ -217,11 +217,11 @@ export default async function ControleurPage() {
 
           <FicheLigne
             numero="05"
-            titre="Accusé de réception bon de commande"
-            description="Bon de commande du client (e-mail ou présentiel), avec numéro, montant, VIN, immatriculation et pièce jointe éventuelle."
+            titre="Bon de commande client"
+            description="Produit par le contrôleur ou reçu du client : le périmètre des travaux et pièces validé par le client, qui autorise la suite. Un devis validé est créé ou mis à jour à partir de ses lignes."
             stats={[
-              { value: stats.bonsTotal, label: "BC client enregistrés" },
-              { value: stats.bonsAEnregistrer.length, label: "à enregistrer", ton: stats.bonsAEnregistrer.length > 0 ? "attention" : "ok" },
+              { value: stats.bonsTotal, label: "bons de commande" },
+              { value: stats.bonsAEnregistrer.length, label: "à produire", ton: stats.bonsAEnregistrer.length > 0 ? "attention" : "ok" },
             ]}
             attention={stats.bonsAEnregistrer.length > 0}
             recents={stats.bonsRecents.slice(0, 2).map((b) => ({
@@ -232,7 +232,7 @@ export default async function ControleurPage() {
             }))}
             actions={[
               premierBon
-                ? { label: "Enregistrer le BC", href: `/dossiers/${premierBon.id}?onglet=bc`, primaire: true }
+                ? { label: "Produire le BC", href: `/dossiers/${premierBon.id}?onglet=bc`, primaire: true }
                 : { label: "Ouvrir les dossiers", href: "/dossiers", primaire: true },
             ]}
           />

@@ -619,6 +619,8 @@ model BonCommande {
   montantHT         Int?
   montantTVA        Int?
   montantTTC        Int?
+  /// Lignes de travaux / pièces validées par le client (BC produit par le garage).
+  lignes            Json?
   dateSignature     DateTime?
   signatureClient   String?
   devisId           String?           @unique
