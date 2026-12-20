@@ -66,6 +66,7 @@ Dans `/dossiers/nouveau` et `/dossiers/[id]/fiche` (mode création/édition de l
 - Bouton **Modifier** sur chaque client récent du poste réception → dialogue (nom, prénom, téléphone, e-mail, adresse).
 - Action serveur `modifierClient` (permission **`client.modifier`**, nouvelle clé du catalogue, rôles par défaut ADMIN / RECEPTIONNISTE / CONTROLEUR) ; téléphone unique contrôlé ; erreurs par champ.
 - La mise à jour synchronise le client, **les fiches 01 et les rapports d’expertise** du client (téléphone, e-mail, adresse pour la fiche 01 ; nom pour l’expertise). Les documents déjà imprimés ne sont pas modifiés.
+- Après enregistrement, le poste se recharge sur la section clients (`#clients`) pour relire les données serveur ; la ligne n’est jamais servie depuis un cache local.
 - La fiche 01 reste aussi modifiable par le réceptionniste via **Modifier la fiche** dans le dossier ; les deux chemins écrivent dans les mêmes tables.
 
 ### Fiche 01 manquante sur un dossier existant
@@ -134,7 +135,7 @@ Autres effets :
 
 ### Captures
 
-`docs/dashboard/apercus/` : `poste-reception-fold.png`, `poste-reception-fiches.png`, `poste-controleur-fold.png`, `poste-controleur-fiches.png`, `poste-reception-mobile.png`, `poste-controleur-mobile.png`, `autocomplete-clients.png`, `autocomplete-vehicule.png`, `fiche-01-a-etablir.png`.
+`docs/dashboard/apercus/` : `poste-reception-fold.png`, `poste-reception-fiches.png`, `poste-controleur-fold.png`, `poste-controleur-fiches.png`, `poste-reception-mobile.png`, `poste-controleur-mobile.png`, `autocomplete-clients.png`, `autocomplete-vehicule.png`, `fiche-01-a-etablir.png`. Captures de la version en production : `prod-poste-reception-fold.png`, `prod-poste-controleur-fold.png`, `prod-poste-reception-fiches.png`, `prod-poste-controleur-fiches.png`, `prod-poste-reception-mobile.png`.
 
 ---
 
@@ -149,6 +150,8 @@ Autres effets :
 | `src/components/postes/poste-hero.tsx` | Horloge, actualisation, repères |
 | `src/components/postes/fiche-registre.tsx` | Ligne de fiche, actions, documents récents |
 | `src/components/postes/client-edit-dialog.tsx` | Mise à jour client |
+| `src/components/postes/clients-recents.tsx` | Liste clients du poste, mise à jour de la ligne |
+| `src/lib/utils/nom-client.ts` | Nom lisible sans répétition prénom/nom |
 | `src/components/processus/nouveau-dossier-form.tsx` | Autocomplétion client / plaque, signatures retirées, fiche 01 pour OR existant |
 | `src/lib/actions/reception-suggestions.ts` | Actions serveur de suggestions (clients, véhicules) |
 | `src/lib/actions/clients.ts` | `modifierClient`, synchronisation des fiches |
