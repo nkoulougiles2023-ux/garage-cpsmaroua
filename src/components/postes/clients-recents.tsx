@@ -38,6 +38,7 @@ export function ClientsRecents({ clients }: { clients: ClientRecent[] }) {
           </div>
           <ClientEditDialog
             client={client}
+            redirectAfterSave="/reception/dashboard#clients"
             onUpdated={(maj) =>
               setListe((precedente) =>
                 precedente.map((c) => (c.id === maj.id ? { ...c, ...maj } : c)),

@@ -31,9 +31,11 @@ export type ClientEditable = {
 export function ClientEditDialog({
   client,
   onUpdated,
+  redirectAfterSave,
 }: {
   client: ClientEditable;
   onUpdated?: (client: ClientEditable) => void;
+  redirectAfterSave?: string;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -74,9 +76,11 @@ export function ClientEditDialog({
         adresse: form.adresse || null,
       });
       setOuvert(false);
-      // La ligne est mise à jour immédiatement par le parent (onUpdated).
-      // Pas de router.refresh ici : il pouvait remonter la liste avec les props
-      // serveur encore anciennes et écraser la mise à jour locale.
+      if (redirectAfterSave) {
+        // Recharge le poste sur la section clients : les données serveur sont
+        // relues après la transaction, sans risque de liste en cache.
+        window.location.assign(redirectAfterSave);
+      }
     } catch {
       toast.error("Mise à jour du client impossible.");
     } finally {
