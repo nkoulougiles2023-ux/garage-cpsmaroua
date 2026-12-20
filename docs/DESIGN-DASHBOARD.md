@@ -10,6 +10,7 @@ Aperçus : `docs/dashboard/apercus/`
 - `dashboard-v2-desktop-bottom.png` — flux, stock, raccourcis  
 - `dashboard-v2-dark-fold.png` / `dashboard-v2-dark-mid.png` — mode sombre  
 - `dashboard-v2-mobile*.png` — mobile 390 px, section par section
+- `prod-dashboard-fold.png`, `prod-dashboard-mid.png`, `prod-dashboard-bottom.png`, `prod-dashboard-mobile.png` — captures de la version en production (20/12/2026)
 
 ---
 
