@@ -93,7 +93,7 @@ Le bon de commande fixe **ce que le client veut faire réparer** et vaut validat
 - **Schéma** : ajout additif `BonCommande.lignes Json?` (migration `20261220134500_bon_commande_lignes`). Sur cette base, la colonne a été ajoutée directement car `prisma migrate deploy` bute sur une dérive antérieure (`importeBase` déjà présent) ; `prisma generate` et le build passent.
 - **File contrôle** : la fiche 05 est décrite comme « BC produit par le contrôleur ou reçu du client » ; une fiche 05 est proposée dès qu’un dossier est en devis / bon de commande / proforma sans BC. Un devis en brouillon n’est plus une priorité séparée : le BC peut le valider directement.
 
-Test réel : BC de 2 lignes (25 000 + 10 000 = 35 000 FCFA) produit par le contrôleur sur un dossier sans devis → BC `BC-2026-999`, devis `DEV-2026-005` accepté avec 2 lignes, OR en `PROFORMA`, PDF BC 200, proforma `FAC-2026-012` à 35 000 FCFA. Données temporaires supprimées après test.
+Test local (dev) : BC de 2 lignes (25 000 + 10 000 = 35 000 FCFA) produit par le contrôleur sur un dossier sans devis → BC `BC-2026-999`, devis `DEV-2026-005` accepté avec 2 lignes, OR en `PROFORMA`, PDF BC 200, proforma `FAC-2026-012` à 35 000 FCFA. En production, un BC d’une ligne a été produit, validé, imprimé et converti en proforma `FAC-2026-012` (10 000 FCFA). Données temporaires supprimées après chaque test.
 
 ---
 
