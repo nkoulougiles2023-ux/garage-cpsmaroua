@@ -542,13 +542,12 @@ export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) 
         <BlocSignature
           titre="LE CLIENT"
           nom={doc.signatureClientNom || doc.client.nom || "Nom & signature"}
-          signature={doc.signatureClient}
           compact={compact}
         />
         <BlocSignature titre="POUR GARAGES CPS MAROUA" nom="Le Directeur" compact={compact} />
       </View>
       {doc.mode === "DEVIS" ? (
-        <Text style={[s.signatureDate, { marginTop: 5 }]}>Bon pour accord — date et signature du client.</Text>
+        <Text style={[s.signatureDate, { marginTop: 5 }]}>Bon pour accord — signature du client à apposer manuellement après impression.</Text>
       ) : null}
       </View>
     </CpsPage>

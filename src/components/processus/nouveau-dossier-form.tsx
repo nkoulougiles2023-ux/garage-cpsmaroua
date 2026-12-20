@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { creerDossier, modifierFicheEnregistrement } from "@/lib/actions/processus";
+import {
+  suggererClients,
+  suggererVehicules,
+  type SuggestionClient,
+  type SuggestionVehicule,
+} from "@/lib/actions/reception-suggestions";
 import { SignaturePad } from "@/components/ordres/signature-pad";
-import { cn } from "@/lib/utils";
+import { nomClient } from "@/lib/utils/nom-client";
+import { Check, Search, UserRound, X } from "lucide-react";
 
 const PNEUS = ["AVG", "AVD", "ARG", "ARD"] as const;
 const JANTES = ["AVG", "AVD", "ARG", "ARD"] as const;
@@ -52,11 +59,20 @@ const selectClass = "h-9 w-full rounded-lg border border-input bg-transparent px
 
 type Etat = Record<string, string>;
 
+function normaliserPlaque(valeur: string) {
+  return valeur
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase();
+}
+
 export function NouveauDossierForm({ dossier }: { dossier?: any }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const edition = Boolean(dossier?.id);
+  const aDejaUneFiche = Boolean(dossier?.ficheEnregistrement);
   const fiche = dossier?.ficheEnregistrement;
   const clientExistant = dossier?.vehicle?.client;
   const vehiculeExistant = dossier?.vehicle;
@@ -100,9 +116,16 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
     kitSecours: false, doubleCles: true, roueSecours: true, ...(fiche?.documents ?? {}),
   });
   const [elements, setElements] = useState<string[]>(Array.isArray(fiche?.elementsAbimes) ? fiche.elementsAbimes : []);
-  const [signatureReceptionniste, setSignatureReceptionniste] = useState<string | null>(fiche?.signatureReceptionniste ?? null);
-  const [signatureChauffeur, setSignatureChauffeur] = useState<string | null>(fiche?.signatureChauffeur ?? null);
   const [signatureResponsable, setSignatureResponsable] = useState<string | null>(fiche?.signatureResponsable ?? null);
+  const [clientId, setClientId] = useState<string | null>(clientExistant?.id ?? null);
+  const [rechercheClient, setRechercheClient] = useState("");
+  const [suggestionsClients, setSuggestionsClients] = useState<SuggestionClient[]>([]);
+  const [chargementClients, setChargementClients] = useState(false);
+  const [messageClient, setMessageClient] = useState<string | null>(null);
+  const [rechercheImmat, setRechercheImmat] = useState("");
+  const [suggestionsVehicules, setSuggestionsVehicules] = useState<SuggestionVehicule[]>([]);
+  const [chargementVehicules, setChargementVehicules] = useState(false);
+  const [messageVehicule, setMessageVehicule] = useState<string | null>(null);
 
   function maj(champ: keyof typeof form, valeur: string) {
     setForm((prev) => ({ ...prev, [champ]: valeur }));
@@ -116,6 +139,115 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
     setElements((prev) => (prev.includes(element) ? prev.filter((e) => e !== element) : [...prev, element]));
   }
 
+  function selectionnerClient(client: SuggestionClient) {
+    setClientId(client.id);
+    setForm((prev) => ({
+      ...prev,
+      clientNom: client.nom,
+      clientPrenom: client.prenom,
+      clientTelephone: client.telephone,
+      clientEmail: client.email ?? "",
+      clientAdresse: client.adresse ?? "",
+    }));
+    setRechercheClient("");
+    setSuggestionsClients([]);
+    setMessageClient(
+      `Client existant chargé : ${nomClient(client)}. Les modifications seront appliquées à sa fiche.`,
+    );
+    setMessageVehicule(null);
+  }
+
+  function appliquerVehicule(vehicule: SuggestionVehicule, depuisRecherche = false) {
+    setForm((prev) => ({
+      ...prev,
+      immatriculation: vehicule.matricule,
+      vehiculeMarque: vehicule.marque,
+      vehiculeModele: vehicule.modele,
+      typeVehicule: vehicule.typeVehicule,
+      numeroChassis: vehicule.numeroChassis ?? "",
+      clientNom: vehicule.client.nom,
+      clientPrenom: vehicule.client.prenom,
+      clientTelephone: vehicule.client.telephone,
+      clientEmail: vehicule.client.email ?? "",
+      clientAdresse: vehicule.client.adresse ?? "",
+    }));
+    setClientId(vehicule.client.id);
+    if (!depuisRecherche) {
+      setRechercheImmat(vehicule.matricule);
+      setSuggestionsVehicules([]);
+    }
+    setMessageVehicule(
+      `Véhicule reconnu : ${vehicule.matricule} — ${vehicule.marque} ${vehicule.modele}. Client : ${nomClient(vehicule.client)}.`,
+    );
+    setMessageClient(
+      "Client rattaché au véhicule chargé — ses coordonnées peuvent être complétées ou mises à jour.",
+    );
+  }
+
+  // Suggestions de clients existants (nom, téléphone). Actives uniquement à la création.
+  useEffect(() => {
+    if (edition) return;
+    const q = rechercheClient.trim();
+    if (q.length < 2) {
+      setSuggestionsClients([]);
+      setChargementClients(false);
+      return;
+    }
+    let annule = false;
+    setChargementClients(true);
+    const minuterie = window.setTimeout(async () => {
+      try {
+        const resultats = await suggererClients(q);
+        if (annule) return;
+        setSuggestionsClients(resultats);
+      } catch {
+        if (!annule) setSuggestionsClients([]);
+      } finally {
+        if (!annule) setChargementClients(false);
+      }
+    }, 260);
+    return () => {
+      annule = true;
+      window.clearTimeout(minuterie);
+    };
+  }, [rechercheClient, edition]);
+
+  // Saisie assistée par immatriculation : suggestions puis remplissage automatique
+  // du véhicule et de son client dès que la plaque correspond à un véhicule connu.
+  useEffect(() => {
+    if (edition) return;
+    const q = rechercheImmat.trim();
+    if (q.length < 2) {
+      setSuggestionsVehicules([]);
+      setChargementVehicules(false);
+      return;
+    }
+    let annule = false;
+    setChargementVehicules(true);
+    const minuterie = window.setTimeout(async () => {
+      try {
+        const resultats = await suggererVehicules(q);
+        if (annule) return;
+        const plaque = normaliserPlaque(q);
+        const correspondance = resultats.find((v) => normaliserPlaque(v.matricule) === plaque);
+        if (correspondance) {
+          appliquerVehicule(correspondance, true);
+          setSuggestionsVehicules([]);
+        } else {
+          setSuggestionsVehicules(resultats);
+        }
+      } catch {
+        if (!annule) setSuggestionsVehicules([]);
+      } finally {
+        if (!annule) setChargementVehicules(false);
+      }
+    }, 300);
+    return () => {
+      annule = true;
+      window.clearTimeout(minuterie);
+    };
+  }, [rechercheImmat, edition]);
+
   function soumettre() {
     setErreur(null);
     if (!form.clientNom.trim() || !form.clientTelephone.trim() || !form.vehiculeMarque.trim() || !form.immatriculation.trim() || !form.kilometrage) {
@@ -125,6 +257,7 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
     demarrer(async () => {
       const donnees = {
         ...form,
+        clientId,
         kilometrage: Number(form.kilometrage),
         datePremiereMiseCirculation: form.datePremiereMiseCirculation || null,
         etatPneus: pneus,
@@ -132,8 +265,6 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
         documents,
         interieur,
         elementsAbimes: elements,
-        signatureReceptionniste,
-        signatureChauffeur,
         signatureResponsable,
       };
 
@@ -144,7 +275,11 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
           toast.error("Fiche non enregistrée");
           return;
         }
-        toast.success("Fiche d'enregistrement mise à jour.");
+        toast.success(
+          "data" in resultat && resultat.data?.creee
+            ? "Fiche 01 créée pour ce dossier."
+            : "Fiche 01 mise à jour.",
+        );
         router.push(`/dossiers/${dossier.id}`);
         router.refresh();
         return;
@@ -157,7 +292,7 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
         return;
       }
       if ("data" in resultat && resultat.data) {
-        toast.success(`Dossier ${resultat.data.numeroOR} créé`);
+        toast.success(`Dossier ${resultat.data.numeroOR} créé — fiche 01 et OR générés.`);
         router.push(`/dossiers/${resultat.data.ordreId}`);
       }
     });
@@ -169,15 +304,104 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-base">1. Client</CardTitle></CardHeader>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Fiche 01 · Client</CardTitle>
+            {!edition && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Search className="h-3.5 w-3.5" /> Saisie assistée : tapez un nom ou un téléphone pour voir les clients existants.
+              </p>
+            )}
+          </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Champ label="Nom *" id="clientNom" value={form.clientNom} onChange={(v) => maj("clientNom", v)} />
+            <Champ
+              label="Nom *"
+              id="clientNom"
+              value={form.clientNom}
+              onChange={(v) => {
+                maj("clientNom", v);
+                if (!edition) {
+                  setRechercheClient(v);
+                  setMessageClient(null);
+                }
+              }}
+            />
             <Champ label="Prénom" id="clientPrenom" value={form.clientPrenom} onChange={(v) => maj("clientPrenom", v)} />
-            <Champ label="Téléphone *" id="clientTelephone" value={form.clientTelephone} onChange={(v) => maj("clientTelephone", v)} />
+            <Champ
+              label="Téléphone *"
+              id="clientTelephone"
+              value={form.clientTelephone}
+              onChange={(v) => {
+                maj("clientTelephone", v);
+                if (!edition) {
+                  setRechercheClient(v);
+                  setMessageClient(null);
+                }
+              }}
+            />
             <Champ label="E-mail" id="clientEmail" value={form.clientEmail} onChange={(v) => maj("clientEmail", v)} />
             <div className="sm:col-span-2">
               <Champ label="Adresse" id="clientAdresse" value={form.clientAdresse} onChange={(v) => maj("clientAdresse", v)} />
             </div>
+            {!edition && (
+              <div className="space-y-2 sm:col-span-2">
+                {clientId && (
+                  <div className="suggestion-note suggestion-note--ok">
+                    <span className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5" />
+                      Client existant sélectionné — les modifications mettront à jour sa fiche.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setClientId(null);
+                        setMessageClient(null);
+                      }}
+                      className="suggestion-detach"
+                    >
+                      <X className="h-3.5 w-3.5" /> Détacher
+                    </button>
+                  </div>
+                )}
+                {!clientId && messageClient && (
+                  <p className="suggestion-note suggestion-note--ok">{messageClient}</p>
+                )}
+                {!clientId && !messageClient && (
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <UserRound className="h-3.5 w-3.5" />
+                    Les suggestions apparaissent dès 2 caractères. Un client sélectionné préremplit nom, prénom, téléphone, e-mail et adresse.
+                  </p>
+                )}
+                {chargementClients && (
+                  <p className="text-xs text-muted-foreground">Recherche de clients…</p>
+                )}
+                {suggestionsClients.length > 0 && (
+                  <ul className="suggestion-panel" aria-label="Clients existants suggérés">
+                    {suggestionsClients.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          className="suggestion-item"
+                          onClick={() => selectionnerClient(c)}
+                        >
+                          <span className="suggestion-item__main">
+                            <span className="font-medium">{nomClient(c)}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {c.telephone}
+                              {c.email ? ` · ${c.email}` : ""}
+                            </span>
+                          </span>
+                          {c.vehicles.length > 0 && (
+                            <span className="suggestion-item__meta">
+                              {c.vehicles.map((v) => v.matricule).join(" · ")}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -193,9 +417,27 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
       </div>
 
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">2. Véhicule</CardTitle></CardHeader>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Fiche 01 · Véhicule</CardTitle>
+          {!edition && (
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Search className="h-3.5 w-3.5" /> Saisissez l&apos;immatriculation : si le véhicule est connu, marque, modèle, châssis, type et client se remplissent automatiquement.
+            </p>
+          )}
+        </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Champ label="Immatriculation *" id="immatriculation" value={form.immatriculation} onChange={(v) => maj("immatriculation", v)} />
+          <Champ
+            label="Immatriculation *"
+            id="immatriculation"
+            value={form.immatriculation}
+            onChange={(v) => {
+              maj("immatriculation", v);
+              if (!edition) {
+                setRechercheImmat(v);
+                setMessageVehicule(null);
+              }
+            }}
+          />
           <Champ label="Marque *" id="vehiculeMarque" value={form.vehiculeMarque} onChange={(v) => maj("vehiculeMarque", v)} />
           <Champ label="Modèle" id="vehiculeModele" value={form.vehiculeModele} onChange={(v) => maj("vehiculeModele", v)} />
           <Champ label="N° châssis" id="numeroChassis" value={form.numeroChassis} onChange={(v) => maj("numeroChassis", v)} />
@@ -235,6 +477,37 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
               {NIVEAUX_CARBURANT.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </div>
+          {!edition && (
+            <div className="space-y-2 sm:col-span-2 lg:col-span-4">
+              {messageVehicule && (
+                <p className="suggestion-note suggestion-note--ok">{messageVehicule}</p>
+              )}
+              {chargementVehicules && (
+                <p className="text-xs text-muted-foreground">Recherche du véhicule…</p>
+              )}
+              {suggestionsVehicules.length > 0 && (
+                <ul className="suggestion-panel" aria-label="Véhicules existants suggérés">
+                  {suggestionsVehicules.map((v) => (
+                    <li key={v.id}>
+                      <button
+                        type="button"
+                        className="suggestion-item"
+                        onClick={() => appliquerVehicule(v)}
+                      >
+                        <span className="suggestion-item__main">
+                          <span className="font-mono text-xs font-semibold tracking-wide">{v.matricule}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {v.marque} {v.modele} · {nomClient(v.client)} · {v.client.telephone}
+                          </span>
+                        </span>
+                        <span className="suggestion-item__meta">Préremplir</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -251,7 +524,7 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
               <Textarea id="informationsComplementaires" rows={3} value={form.informationsComplementaires} onChange={(e) => maj("informationsComplementaires", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="commentaires">Commentaire sur l'état du véhicule</Label>
+              <Label htmlFor="commentaires">Commentaire sur l&apos;état du véhicule</Label>
               <Textarea id="commentaires" rows={3} value={form.commentaires} onChange={(e) => maj("commentaires", e.target.value)} />
             </div>
           </div>
@@ -335,23 +608,17 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
       </div>
 
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">6. Signatures d'entrée</CardTitle></CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-3">
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Réceptionniste</p>
-            <SignaturePad label={signatureReceptionniste ? "Signature capturée" : "Faire signer le réceptionniste"} onSign={setSignatureReceptionniste} />
-            {signatureReceptionniste ? <img src={signatureReceptionniste} alt="Signature réceptionniste" className="h-12 max-w-[160px] object-contain" /> : null}
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Chauffeur / client</p>
-            <SignaturePad label={signatureChauffeur ? "Signature capturée" : "Faire signer le chauffeur"} onSign={setSignatureChauffeur} />
-            {signatureChauffeur ? <img src={signatureChauffeur} alt="Signature chauffeur" className="h-12 max-w-[160px] object-contain" /> : null}
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Responsable garage</p>
-            <SignaturePad label={signatureResponsable ? "Signature capturée" : "Faire signer le responsable"} onSign={setSignatureResponsable} />
-            {signatureResponsable ? <img src={signatureResponsable} alt="Signature responsable" className="h-12 max-w-[160px] object-contain" /> : null}
-          </div>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Validation — responsable garage</CardTitle>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Les signatures du réceptionniste et du chauffeur sont apposées manuellement sur la fiche imprimée.
+            Seule la validation du responsable garage est capturée ici.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm font-medium">Responsable garage</p>
+          <SignaturePad label={signatureResponsable ? "Signature capturée" : "Faire signer le responsable garage"} onSign={setSignatureResponsable} />
+          {signatureResponsable ? <img src={signatureResponsable} alt="Signature du responsable garage" className="h-12 max-w-[160px] object-contain" /> : null}
         </CardContent>
       </Card>
 
@@ -360,11 +627,15 @@ export function NouveauDossierForm({ dossier }: { dossier?: any }) {
         <Button onClick={soumettre} disabled={enCours}>
           {enCours
             ? edition
-              ? "Enregistrement…"
+              ? aDejaUneFiche
+                ? "Enregistrement…"
+                : "Création de la fiche…"
               : "Création…"
             : edition
-              ? "Enregistrer les modifications de la fiche"
-              : "Créer le dossier et la fiche d'enregistrement"}
+              ? aDejaUneFiche
+                ? "Enregistrer les modifications de la fiche 01"
+                : "Établir la fiche 01 pour ce dossier"
+              : "Créer le dossier, la fiche 01 et l'OR"}
         </Button>
       </div>
     </div>

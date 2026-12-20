@@ -143,3 +143,5 @@ Ces propositions n’ont pas été implémentées pour ne pas inventer de règle
 ## 8. Skill `dashboard` téléchargé le 20/12/2026
 
 Le skill **`dashboard`** (ericrisco/rsc-harness, MIT, 744 ★) est installé dans `.agents/skills/dashboard/` et `~/.dsh/skills/dashboard/`. Il apporte la discipline KPI : une north-star, 5–9 tuiles, une décision par tuile, un comparatif, un propriétaire, une cadence et un graphique justifié. Le contrat CPS correspondant est dans [`docs/dashboard/dashboard.yaml`](dashboard/dashboard.yaml) et passe `scripts/verify.sh` (7 tuiles, 1 north-star). L’audit complet — ce qui est déjà aligné, les écarts (north-star pas encore un bloc numérique, historique manquant, seuils à valider, sémantique de l’ambre) et les propositions — est dans [`DASHBOARD-SKILL.md`](DASHBOARD-SKILL.md).
+
+Les postes métier **réception** et **contrôle** (fiches 01–13), l’autocomplétion client/véhicule et la refonte des signatures sont décrits dans [`DESIGN-POSTES.md`](DESIGN-POSTES.md). Le skill anti-slop `unslop-anything` et son scan sont dans [`AUDIT-UNSLOP.md`](AUDIT-UNSLOP.md).

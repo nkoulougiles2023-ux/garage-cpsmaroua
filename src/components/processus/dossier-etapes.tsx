@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { SignaturePad } from "@/components/ordres/signature-pad";
 import {
   accepterDevis,
   enregistrerBonCommande,
@@ -69,10 +68,6 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
   const devisAccepte = devis?.statut === "ACCEPTE";
   const picklists = dossier.picklists ?? [];
   const picklistsValides = picklists.filter((pk: any) => pk.statut === "SIGNE" || pk.statut === "DELIVRE");
-  const [signatureDevis, setSignatureDevis] = useState<string | null>(devis?.signatureClient ?? null);
-  const [signatureBlClient, setSignatureBlClient] = useState<string | null>(bordereau?.signatureClient ?? null);
-  const [signatureBlVigile, setSignatureBlVigile] = useState<string | null>(bordereau?.signatureVigile ?? null);
-
   const [editionDevis, setEditionDevis] = useState(!devis);
   const [lignes, setLignes] = useState<Ligne[]>(lignesInitiales(devis));
   const [devisObjet, setDevisObjet] = useState(devis?.objet ?? "");
@@ -152,7 +147,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
 
   function accepter() {
     demarrer(async () => {
-      const resultat = await accepterDevis(dossier.id, signatureDevis);
+      const resultat = await accepterDevis(dossier.id);
       if ("error" in resultat && resultat.error) { toast.error(String(resultat.error)); return; }
       toast.success("Devis accepté — bon de commande attendu.");
       rafraichir();
@@ -225,8 +220,6 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
     demarrer(async () => {
       const resultat = await enregistrerBordereau(dossier.id, {
         ...bl,
-        signatureClient: signatureBlClient,
-        signatureVigile: signatureBlVigile,
       });
       if ("error" in resultat && resultat.error) { toast.error(String(resultat.error)); return; }
       toast.success("Bordereau de livraison enregistré.");
@@ -240,7 +233,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
       <Card className={afficher("devis") ? "" : "hidden"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
-            <CardTitle className="text-base">3. Devis client</CardTitle>
+            <CardTitle className="text-base">Fiche 04 · Devis client</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">{devis ? `${devis.numero} · ${devis.statut}` : "À établir après l'expertise"}</p>
           </div>
           <div className="flex gap-2">
@@ -342,7 +335,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
       <Card className={afficher("bc") ? "" : "hidden"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
-            <CardTitle className="text-base">4. Bon de commande client</CardTitle>
+            <CardTitle className="text-base">Fiche 05 · Bon de commande client</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">Reçu par e-mail ou en présentiel — obligatoire avant la proforma.</p>
           </div>
           {bon && (
@@ -461,7 +454,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
       {/* 5. Proforma */}
       <Card className={afficher("proforma") ? "" : "hidden"}>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">5. Facture proforma</CardTitle>
+          <CardTitle className="text-base">Fiche 06 · Facture proforma</CardTitle>
         </CardHeader>
         <CardContent>
           {!bon ? (
@@ -491,7 +484,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
 
       {/* 6-7. Travaux / facture */}
       <Card className={afficher("travaux") ? "" : "hidden"}>
-        <CardHeader className="pb-3"><CardTitle className="text-base">6. Travaux et facture finale</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base">Fiche 07 · Travaux et facture finale</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Le picklist validé est la source de vérité des pièces réellement posées : il doit être approuvé par l&apos;admin, signé par le contrôleur puis livré. La facture finale reprend ensuite ses lignes et la main-d&apos;œuvre.
@@ -546,8 +539,8 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
       <Card className={afficher("livraison") ? "" : "hidden"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
-            <CardTitle className="text-base">8. Bordereau de livraison</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">À signer par le client et le vigile lors de la restitution du véhicule.</p>
+            <CardTitle className="text-base">Fiche 08 · Bordereau de livraison</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">Signatures du client et du vigile apposées manuellement sur la fiche imprimée, lors de la restitution du véhicule.</p>
           </div>
           {bordereau && (
             <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/api/pdf/processus/bordereau-livraison/${bordereau.id}`} target="_blank" rel="noreferrer" />}>

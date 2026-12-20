@@ -33,7 +33,7 @@ export const PAGE_DEFINITIONS: PermissionDefinition[] = [
   { key: "/vehicules", label: "Véhicules", group: "Dossiers", defaultRoles: ["ADMIN"] },
   { key: "/clients", label: "Clients & historique BASE", group: "Dossiers", description: "Répertoire clients, flotte et historique des factures importées de l’archive BASE.", defaultRoles: ["ADMIN", "CONTROLEUR", "RECEPTIONNISTE"] },
   { key: "/picklists", label: "Picklists", group: "Atelier & stock", defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR", "MAGASINIER"] },
-  { key: "/picklists/nouveau", label: "Créer une picklist", group: "Atelier & stock", defaultRoles: ["ADMIN", "CONTROLEUR"] },
+  { key: "/picklists/nouveau", label: "Créer une picklist", group: "Atelier & stock", defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR"] },
   { key: "/magasin", label: "Inventaire magasin", group: "Atelier & stock", defaultRoles: ["ADMIN", "MAGASINIER"] },
   { key: "/magasin/dashboard", label: "Tableau de bord magasin", group: "Atelier & stock", defaultRoles: ["ADMIN", "MAGASINIER"] },
   { key: "/magasin/entree", label: "Entrée de stock", group: "Atelier & stock", defaultRoles: ["ADMIN", "MAGASINIER"] },
@@ -67,10 +67,16 @@ export const ACTION_DEFINITIONS: PermissionDefinition[] = [
     defaultRoles: ["ADMIN", "RECEPTIONNISTE"],
   },
   {
+    key: "client.modifier",
+    label: "Mettre à jour les données d’un client",
+    group: "Processus client",
+    defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR"],
+  },
+  {
     key: "dossier.expertise",
     label: "Enregistrer et valider l’expertise",
     group: "Processus client",
-    defaultRoles: ["ADMIN", "CONTROLEUR"],
+    defaultRoles: ["ADMIN", "RECEPTIONNISTE"],
   },
   {
     key: "dossier.devis",
@@ -80,15 +86,15 @@ export const ACTION_DEFINITIONS: PermissionDefinition[] = [
   },
   {
     key: "dossier.devis.accepter",
-    label: "Faire accepter le devis (signature client)",
+    label: "Marquer le devis accepté (accord client)",
     group: "Processus client",
-    defaultRoles: ["ADMIN", "CONTROLEUR", "RECEPTIONNISTE"],
+    defaultRoles: ["ADMIN", "CONTROLEUR"],
   },
   {
     key: "dossier.bc",
     label: "Enregistrer le bon de commande client",
     group: "Processus client",
-    defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR"],
+    defaultRoles: ["ADMIN", "CONTROLEUR"],
   },
   {
     key: "dossier.proforma.generer",
@@ -112,13 +118,13 @@ export const ACTION_DEFINITIONS: PermissionDefinition[] = [
     key: "dossier.bordereau",
     label: "Enregistrer le bordereau de livraison",
     group: "Processus client",
-    defaultRoles: ["ADMIN", "RECEPTIONNISTE", "MAGASINIER"],
+    defaultRoles: ["ADMIN", "CONTROLEUR", "MAGASINIER"],
   },
   {
     key: "picklist.creer",
     label: "Créer une picklist",
     group: "Atelier & stock",
-    defaultRoles: ["ADMIN", "CONTROLEUR"],
+    defaultRoles: ["ADMIN", "RECEPTIONNISTE", "CONTROLEUR"],
   },
   {
     key: "picklist.approuver",

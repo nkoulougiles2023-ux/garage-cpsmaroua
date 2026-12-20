@@ -215,15 +215,14 @@ export function PicklistPdf({ data }: { data: any }) {
 
           <Text style={s.note}>
             La présente liste autorise la remise des pièces et de la main d&apos;œuvre décrites
-            ci-dessus. Les signatures du chauffeur, du contrôleur et de l&apos;administrateur valent
-            réception.
+            ci-dessus. La signature du chauffeur est apposée manuellement après impression. Les
+            signatures du contrôleur et de l&apos;administrateur valent réception.
           </Text>
 
           <View style={s.signatures} wrap={false}>
             <BlocSignature
               titre="SIGNATURE CHAUFFEUR"
               nom={or.chauffeurNom || "Nom & signature"}
-              signature={or.signatureChauffeur}
               largeur={158}
               compact={compact}
             />

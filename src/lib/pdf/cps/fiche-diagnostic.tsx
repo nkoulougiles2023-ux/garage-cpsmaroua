@@ -221,7 +221,6 @@ export function FicheDiagnosticPdf({ data }: { data: any }) {
             <BlocSignature
               titre="RÉCEPTION FINALE — PARTENAIRE"
               nom={expertise.receptionFinaleNom || "Nom & signature"}
-              signature={expertise.signatureReceptionFinale}
               compact={compact}
             />
             <BlocSignature

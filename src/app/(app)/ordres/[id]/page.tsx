@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { OrdreActions } from "@/components/ordres/ordre-actions";
 import { AssignPanneDialog } from "@/components/controleur/assign-panne-dialog";
 import { PicklistPaymentButton } from "@/components/payments/picklist-payment-button";
 import { FacturePaymentButton } from "@/components/payments/facture-payment-button";
@@ -75,6 +74,7 @@ export default async function OrdreDetailPage({ params }: Props) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Fiche 09 · Ordre de réparation</p>
             <h1 className="text-2xl font-bold">{ordre.numeroOR}</h1>
             <p className="text-muted-foreground">
               {vehicle.marque} {vehicle.modele} — {vehicle.matricule}
@@ -82,22 +82,11 @@ export default async function OrdreDetailPage({ params }: Props) {
           </div>
           <div className="flex items-center gap-2">
             <Badge className={statutORColors[ordre.statut]}>{ordre.statut.replace("_", " ")}</Badge>
-            {ordre.signatureChauffeur ? (
-              <Button nativeButton={false} variant="outline" size="sm" render={<Link href={`/api/pdf/or/${ordre.id}`} target="_blank" />}>
-                <Download className="mr-1 h-4 w-4" /> PDF OR
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled title="Signature chauffeur requise avant l'impression">
-                <Download className="mr-1 h-4 w-4" /> PDF OR
-              </Button>
-            )}
+            <Button nativeButton={false} variant="outline" size="sm" render={<Link href={`/api/pdf/or/${ordre.id}`} target="_blank" />}>
+              <Download className="mr-1 h-4 w-4" /> PDF OR
+            </Button>
           </div>
         </div>
-        {!ordre.signatureChauffeur && (
-          <p className="text-xs text-destructive text-right">
-            Signature chauffeur requise pour authentifier et imprimer la fiche OR.
-          </p>
-        )}
       </div>
 
       <Separator />
@@ -125,14 +114,9 @@ export default async function OrdreDetailPage({ params }: Props) {
             {ordre.serviceDorigine && <div className="flex justify-between"><span className="text-muted-foreground">Service</span><span className="font-medium">{ordre.serviceDorigine}</span></div>}
             <div className="flex justify-between"><span className="text-muted-foreground">Entree</span><span className="font-medium">{new Date(ordre.dateEntree).toLocaleDateString("fr-FR")}</span></div>
             {ordre.dateSortie && <div className="flex justify-between"><span className="text-muted-foreground">Sortie</span><span className="font-medium">{new Date(ordre.dateSortie).toLocaleDateString("fr-FR")}</span></div>}
-            <div className="flex justify-between items-start">
-              <span className="text-muted-foreground">Signature</span>
-              {ordre.signatureChauffeur ? (
-                <img src={ordre.signatureChauffeur} alt="Signature" className="h-12 border rounded bg-white" />
-              ) : (
-                <span className="text-muted-foreground italic">En attente</span>
-              )}
-            </div>
+            <p className="text-xs text-muted-foreground">
+              La signature du chauffeur est apposée manuellement sur l&apos;OR imprimé.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -365,7 +349,6 @@ export default async function OrdreDetailPage({ params }: Props) {
 
       {/* Actions */}
       <div className="flex items-center gap-2 flex-wrap">
-        <OrdreActions ordre={{ id: ordre.id, signatureChauffeur: ordre.signatureChauffeur }} />
         {(role === "ADMIN" || role === "RECEPTIONNISTE" || role === "CONTROLEUR") &&
           ordre.statut === StatutOR.EN_ATTENTE && <StartOrdreButton ordreId={ordre.id} />}
         {(role === "ADMIN" || role === "CONTROLEUR") &&

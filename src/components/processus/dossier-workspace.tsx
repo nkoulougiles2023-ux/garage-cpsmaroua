@@ -13,7 +13,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DossierEtapes } from "./dossier-etapes";
 import { ExpertisePanel } from "./expertise-panel";
-import { SignaturePad } from "@/components/ordres/signature-pad";
 
 const ETAPES = [
   { cle: "ENREGISTREMENT", label: "Enregistrement" },
@@ -29,20 +28,28 @@ const ETAPES = [
 const selectClass = "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 
 const ONGLETS = [
-  { cle: "fiche", label: "Fiche de renseignement", numero: 1 },
-  { cle: "expertise", label: "Expertise technique", numero: 2 },
-  { cle: "devis", label: "Devis", numero: 3 },
-  { cle: "bc", label: "Bon de commande", numero: 4 },
-  { cle: "proforma", label: "Proforma", numero: 5 },
-  { cle: "travaux", label: "Travaux / facture", numero: 6 },
-  { cle: "livraison", label: "Livraison", numero: 8 },
+  { cle: "fiche", label: "Fiche d'enregistrement", numero: "01" },
+  { cle: "expertise", label: "Expertise & diagnostic", numero: "02" },
+  { cle: "devis", label: "Devis", numero: "04" },
+  { cle: "bc", label: "Bon de commande", numero: "05" },
+  { cle: "proforma", label: "Proforma", numero: "06" },
+  { cle: "travaux", label: "Travaux / facture", numero: "07" },
+  { cle: "livraison", label: "Livraison", numero: "08" },
 ] as const;
 
-export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?: Record<string, boolean> }) {
+export function DossierWorkspace({
+  dossier,
+  actions,
+  ongletInitial,
+}: {
+  dossier: any;
+  actions?: Record<string, boolean>;
+  ongletInitial?: string;
+}) {
   const peut = (cle: string) => actions?.[cle] !== false;
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
-  const ongletInitial =
+  const ongletParEtape =
     dossier.etape === "EXPERTISE"
       ? "expertise"
       : dossier.etape === "DEVIS"
@@ -54,9 +61,12 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
             : dossier.etape === "TRAVAUX" || dossier.etape === "FACTURE"
               ? "travaux"
               : dossier.etape === "LIVRAISON" || dossier.etape === "CLOTURE"
-                ? "livraison"
-                : "fiche";
-  const [ongletActif, setOngletActif] = useState<string>(ongletInitial);
+              ? "livraison"
+              : "fiche";
+  const ongletDepart = ONGLETS.some((o) => o.cle === ongletInitial)
+    ? (ongletInitial as string)
+    : ongletParEtape;
+  const [ongletActif, setOngletActif] = useState<string>(ongletDepart);
   const etapeIndex = Math.max(0, ETAPES.findIndex((e) => e.cle === dossier.etape));
   const tabsRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -176,7 +186,7 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
                 ref={(el) => { tabRefs.current[onglet.cle] = el; }}
               >
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[9px] font-bold ${
                     actif
                       ? "bg-primary-foreground/20"
                       : terminee
@@ -205,13 +215,13 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
               <div>
-                <CardTitle className="text-base">1. Fiche d&apos;enregistrement</CardTitle>
+                <CardTitle className="text-base">Fiche 01 · Fiche d&apos;enregistrement</CardTitle>
                 <p className="mt-1 text-xs text-muted-foreground">Créée le {new Date(fiche?.dateEntree ?? dossier.dateEntree).toLocaleDateString("fr-FR")}</p>
               </div>
               <div className="flex gap-2">
-                {fiche && peut("dossier.fiche") && (
+                {peut("dossier.fiche") && (
                   <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/dossiers/${dossier.id}/fiche`} />}>
-                    Modifier la fiche
+                    {fiche ? "Modifier la fiche" : "Établir la fiche 01"}
                   </Button>
                 )}
                 {fiche && (
@@ -224,7 +234,17 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
             </CardHeader>
             <CardContent className="space-y-4">
               {!fiche ? (
-                <p className="text-sm text-muted-foreground">Fiche d&apos;enregistrement introuvable.</p>
+                <div className="space-y-2 text-sm">
+                  <p className="text-muted-foreground">
+                    Ce dossier n&apos;a pas encore de fiche de contrôle d&apos;entrée (fiche 01).
+                    Établissez-la pour compléter l&apos;identité du client, l&apos;état du véhicule et les pannes déclarées.
+                  </p>
+                  {peut("dossier.fiche") && (
+                    <Button size="sm" nativeButton={false} render={<Link href={`/dossiers/${dossier.id}/fiche`} />}>
+                      Établir la fiche 01
+                    </Button>
+                  )}
+                </div>
               ) : (
                 <>
                   <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -235,7 +255,8 @@ export function DossierWorkspace({ dossier, actions }: { dossier: any; actions?:
                     <Info label="État général" valeur={[fiche.commentaires, fiche.objetsValeur].filter(Boolean).join(" — ") || "—"} className="sm:col-span-2 lg:col-span-3" />
                   </div>
                   <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                    Signatures : réceptionniste {fiche.receptionnisteNom || "—"} · chauffeur {fiche.chauffeurNom || "—"} · responsable garage {fiche.responsableGarageNom || "—"}
+                    Signatures réceptionniste et chauffeur apposées manuellement sur la fiche imprimée.
+                    Responsable garage : {fiche.responsableGarageNom || "—"}.
                   </div>
                 </>
               )}

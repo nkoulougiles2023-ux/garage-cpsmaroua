@@ -345,8 +345,9 @@ export function FicheEnregistrementPdf({ data }: { data: any }) {
 
         {/* Signatures */}
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8 }}>
-          <BlocSignature titre="RÉCEPTIONNISTE" nom={fiche.receptionnisteNom} signature={fiche.signatureReceptionniste} />
-          <BlocSignature titre="CHAUFFEUR" nom={fiche.chauffeurNom} signature={fiche.signatureChauffeur} />
+          {/* Signatures réceptionniste et chauffeur apposées manuellement après impression. */}
+          <BlocSignature titre="RÉCEPTIONNISTE" nom={fiche.receptionnisteNom} />
+          <BlocSignature titre="CHAUFFEUR" nom={fiche.chauffeurNom} />
           <BlocSignature titre="RESPONSABLE GARAGE" nom={fiche.responsableGarageNom} signature={fiche.signatureResponsable} />
         </View>
       </CpsPage>

@@ -223,7 +223,7 @@ export function BordereauLivraisonPdf({ data }: { data: any }) {
           </Text>
 
           <View style={s.signatures}>
-            <BlocSignature titre="LE CLIENT" nom={nomClient} signature={bordereau.signatureClient} compact={compact} />
+            <BlocSignature titre="LE CLIENT" nom={nomClient} compact={compact} />
             <BlocSignature
               titre="LE VIGILE"
               nom={bordereau.livrePar || "Nom & signature"}

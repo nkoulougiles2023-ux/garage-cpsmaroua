@@ -316,7 +316,6 @@ export function OrPdf({ data }: { data: any }) {
             <BlocSignature
               titre="SIGNATURE CHAUFFEUR"
               nom={or.chauffeurNom || "Nom & signature"}
-              signature={or.signatureChauffeur}
               compact={compact}
             />
             <BlocSignature

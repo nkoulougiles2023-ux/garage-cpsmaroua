@@ -74,7 +74,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Paramètres", href: "/parametres", icon: Settings },
   ],
   CONTROLEUR: [
-    { label: "Panneau de commandes", href: "/controleur", icon: Gauge },
+    { label: "Poste contrôle", href: "/controleur", icon: Gauge },
     { label: "Dossiers processus", href: "/dossiers", icon: ClipboardList },
     { label: "Clients & historique", href: "/clients", icon: Building2 },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
@@ -92,7 +92,6 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "Clients & historique", href: "/clients", icon: Building2 },
     { label: "Ordres de réparation", href: "/ordres", icon: ClipboardList },
     { label: "Picklists", href: "/picklists", icon: FileText },
-    { label: "Bons de commande", href: "/bons-commande", icon: FileCheck2 },
   ],
   MAGASINIER: [
     { label: "Tableau de bord", href: "/magasin/dashboard", icon: LayoutDashboard },
@@ -130,7 +129,8 @@ export function Sidebar({
       ? extraNav.filter(
           (item) =>
             permissions.pages[item.href] === true &&
-            !baseAutorisee.some((baseItem) => baseItem.href === item.href)
+            !baseAutorisee.some((baseItem) => baseItem.href === item.href) &&
+            !(role === "RECEPTIONNISTE" && item.href === "/bons-commande")
         )
       : [];
 

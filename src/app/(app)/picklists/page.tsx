@@ -66,7 +66,7 @@ export default async function PicklistsPage() {
   const role = (session.user as any).role as string;
   const picklists = await getPicklists();
 
-  const canCreate = role === "ADMIN" || role === "CONTROLEUR";
+  const canCreate = role === "ADMIN" || role === "CONTROLEUR" || role === "RECEPTIONNISTE";
   const canPay = role === "ADMIN" || role === "RECEPTIONNISTE" || role === "CONTROLEUR";
   const canDeliver = role === "ADMIN" || role === "MAGASINIER";
 

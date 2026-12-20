@@ -197,7 +197,6 @@ export function BordereauSortiePdf({ data }: { data: any }) {
             <BlocSignature
               titre="SIGNATURE DU CLIENT"
               nom={`${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "Nom & signature"}
-              signature={or?.signatureChauffeur}
             />
             <BlocSignature
               titre="POUR GARAGES CPS MAROUA"

@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./motion-kit.css";
 @import "./dashboard.css";
+@import "./postes.css";
 
 @custom-variant dark (&:is(.dark *));
 

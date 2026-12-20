@@ -1,339 +1,356 @@
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 import { requireRole } from "@/lib/auth-utils";
-import { getReceptionnisteDashboardStats } from "@/lib/actions/dashboard-receptionniste";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Car,
-  Clock,
-  CheckCircle,
-  Wrench,
-  PlusCircle,
-  Users,
-  ClipboardList,
-  CalendarDays,
-  Phone,
-  FileCheck,
-} from "lucide-react";
-import { StatutOR, StatutPicklist } from "@prisma/client";
+import { getPosteReception } from "@/lib/queries/postes";
+import { PosteHero } from "@/components/postes/poste-hero";
+import { FicheLigne } from "@/components/postes/fiche-registre";
+import { ClientEditDialog } from "@/components/postes/client-edit-dialog";
+import { nomClient } from "@/lib/utils/nom-client";
 
-const statutColors: Record<StatutOR, string> = {
-  EN_ATTENTE: "bg-yellow-100 text-yellow-800",
-  EN_COURS: "bg-blue-100 text-blue-800",
-  CLOTURE: "bg-green-100 text-green-800",
-};
+export const dynamic = "force-dynamic";
 
-const statutLabels: Record<StatutOR, string> = {
-  EN_ATTENTE: "En attente",
-  EN_COURS: "En cours",
-  CLOTURE: "Cloturé",
-};
+function nomComplet(client: { prenom?: string | null; nom?: string | null }) {
+  return nomClient(client);
+}
 
-const statutPicklistLabels: Record<StatutPicklist, string> = {
-  EN_ATTENTE: "En attente",
-  APPROUVE_ADMIN: "Approuvé",
-  SIGNE: "Signé",
-  DELIVRE: "Livré",
-};
-
-const statutPicklistColors: Record<StatutPicklist, string> = {
-  EN_ATTENTE: "bg-yellow-100 text-yellow-800",
-  APPROUVE_ADMIN: "bg-purple-100 text-purple-800",
-  SIGNE: "bg-blue-100 text-blue-800",
-  DELIVRE: "bg-green-100 text-green-800",
-};
+function dateCourte(valeur: Date | string) {
+  return new Date(valeur).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+}
 
 export default async function ReceptionDashboardPage() {
   await requireRole(["ADMIN", "RECEPTIONNISTE"]);
-  const stats = await getReceptionnisteDashboardStats();
+  const stats = await getPosteReception();
 
-  const currentMonth = new Date().toLocaleDateString("fr-FR", {
+  const dateJour = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
     month: "long",
     year: "numeric",
-  });
+    timeZone: "Africa/Douala",
+  }).format(new Date());
+
+  const aEtablirFiche = stats.dossiersSansFiche;
+  const aExpertiser = stats.dossiersAExpertiser;
+  const picklistsACreer = stats.picklistsACreer;
+  const comptePicklist = (statut: string) =>
+    stats.picklistsParStatut.find((p) => p.statut === statut)?._count._all ?? 0;
+  const picklistsASuivre =
+    comptePicklist("EN_ATTENTE") + comptePicklist("APPROUVE_ADMIN");
+
+  const premierSansFiche = aEtablirFiche[0];
+  const premierAExpertiser =
+    aExpertiser.find((o) => o.ficheEnregistrement) ?? aExpertiser[0];
+  const orEnEnregistrement = stats.ordresActifs.filter((o) => o.etape === "ENREGISTREMENT").length;
+  const orEnBonCommande = stats.ordresActifs.filter((o) => o.etape === "BON_COMMANDE").length;
+
+  const priorites: { numero: string; titre: string; sousTitre: string; href: string }[] = [];
+  if (premierSansFiche) {
+    priorites.push({
+      numero: "01",
+      titre: `${aEtablirFiche.length} fiche${aEtablirFiche.length > 1 ? "s" : ""} de contrôle d'entrée à établir`,
+      sousTitre: `Commencer par ${premierSansFiche.numeroOR} — ${premierSansFiche.vehicle.matricule}, ${nomComplet(premierSansFiche.vehicle.client)}.`,
+      href: `/dossiers/${premierSansFiche.id}/fiche`,
+    });
+  }
+  if (premierAExpertiser) {
+    priorites.push({
+      numero: "02",
+      titre: `${aExpertiser.length} expertise${aExpertiser.length > 1 ? "s" : ""} à établir`,
+      sousTitre: `Rapport d'expertise et diagnostic atelier — ${premierAExpertiser.numeroOR}.`,
+      href: `/dossiers/${premierAExpertiser.id}?onglet=expertise`,
+    });
+  }
+  if (picklistsACreer.length > 0) {
+    priorites.push({
+      numero: "10",
+      titre: `${picklistsACreer.length} picklist${picklistsACreer.length > 1 ? "s" : ""} à créer`,
+      sousTitre: `Dossiers en travaux ou facturation sans bon de sortie pièces — ${picklistsACreer[0].numeroOR}.`,
+      href: "/picklists/nouveau",
+    });
+  }
+  if (picklistsASuivre > 0) {
+    priorites.push({
+      numero: "10",
+      titre: `${picklistsASuivre} picklist${picklistsASuivre > 1 ? "s" : ""} à suivre`,
+      sousTitre: "Approbation, signature ou remise des pièces en attente.",
+      href: "/picklists",
+    });
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Tableau de bord — Réception</h1>
-        <Button nativeButton={false} render={<Link href="/reception/nouveau" />}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Nouvelle réception
-        </Button>
-      </div>
+    <div className="space-y-0 pb-16">
+      <PosteHero
+        eyebrow="Poste réception · fiches 01 · 02 · 03 · 09 · 10"
+        title="Poste réception."
+        subtitle="L'entrée du véhicule, l'expertise et le diagnostic, l'ordre de réparation et le bon de sortie pièces — vos cinq fiches, rien de plus."
+        dateLabel={`${dateJour.charAt(0).toUpperCase()}${dateJour.slice(1)}`}
+        stats={[
+          { label: "Dossiers actifs", value: stats.ordresActifs.length },
+          { label: "Fiches 01 à établir", value: aEtablirFiche.length },
+          { label: "Expertises à établir", value: aExpertiser.length },
+          { label: "Picklists à suivre", value: picklistsASuivre },
+        ]}
+        actions={[
+          { label: "Nouvelle fiche 01", href: "/dossiers/nouveau", primary: true },
+          { label: "Clients", href: "#clients" },
+        ]}
+      />
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Véhicules reçus ce mois</CardTitle>
-            <Car className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.vehiculesRecusCeMois}</div>
-            <p className="text-xs text-muted-foreground">{currentMonth}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">OR en attente</CardTitle>
-            <Clock className="h-4 w-4 text-yellow-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-yellow-600">{stats.ordresEnAttente}</div>
-            <p className="text-xs text-muted-foreground">à traiter</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">OR en cours</CardTitle>
-            <Wrench className="h-4 w-4 text-blue-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{stats.ordresEnCours}</div>
-            <p className="text-xs text-muted-foreground">en réparation</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Clôtures ce mois</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">{stats.ordresClotureCeMois}</div>
-            <p className="text-xs text-muted-foreground">réparations terminées</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Secondary Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Reçus aujourd&apos;hui</CardTitle>
-            <CalendarDays className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.vehiculesRecusAujourdhui}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total clients</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalClients}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Véhicules enregistrés</CardTitle>
-            <Car className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.vehicles.length}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Derniers OR */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ClipboardList className="h-5 w-5 text-blue-500" />
-            <CardTitle>Derniers ordres de réparation</CardTitle>
+      {/* À traiter maintenant */}
+      <section className="poste-section" aria-labelledby="titre-a-traiter">
+        <div className="poste-section__head">
+          <div>
+            <h2 id="titre-a-traiter" className="poste-section__title">
+              À traiter maintenant
+            </h2>
+            <p className="poste-section__note">
+              Les gestes qui débloquent le flux, uniquement parmi vos cinq fiches.
+            </p>
           </div>
-          <Button nativeButton={false} variant="ghost" size="sm" render={<Link href="/ordres" />}>
-            Voir tout
-          </Button>
-        </CardHeader>
-        <CardContent>
-          {stats.recentOrdres.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun ordre de réparation.</p>
-          ) : (
-            <div className="space-y-3">
-              {stats.recentOrdres.map((or) => (
-                <div key={or.id} className="flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
-                  <div className="space-y-1">
-                    <Link href={`/ordres/${or.id}`} className="text-sm font-medium hover:underline">
-                      {or.numeroOR}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">
-                      {or.vehicle.matricule} — {or.vehicle.marque}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Client: {or.vehicle.client.nom} {or.vehicle.client.prenom}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Badge className={statutColors[or.statut]}>{statutLabels[or.statut]}</Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(or.createdAt).toLocaleDateString("fr-FR")}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+          {priorites.length > 0 && (
+            <span className="poste-section__note">
+              {priorites.length} priorité{priorites.length > 1 ? "s" : ""}
+            </span>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Picklists */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-2">
-            <FileCheck className="h-5 w-5 text-purple-500" />
-            <CardTitle>Derniers picklists</CardTitle>
+        </div>
+        {priorites.length === 0 ? (
+          <div className="poste-empty">
+            <span className="poste-empty__icon" aria-hidden="true">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
+            <span>
+              Aucune fiche en attente — vos cinq fiches sont à jour. Les prochaines fiches arriveront avec les nouveaux dossiers.
+            </span>
           </div>
-          <Button nativeButton={false} variant="ghost" size="sm" render={<Link href="/picklists" />}>
-            Voir tout
-          </Button>
-        </CardHeader>
-        <CardContent>
-          {stats.picklists.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun picklist.</p>
-          ) : (
-            <div className="space-y-3">
-              {stats.picklists.map((pl) => (
-                <div key={pl.id} className="flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">{pl.numeroPicklist}</p>
-                    <p className="text-xs text-muted-foreground">
-                      OR: {pl.ordreReparation.numeroOR} — {pl.items.length} pièce(s)
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Mécanicien: {pl.mecanicienNom}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Badge className={statutPicklistColors[pl.statut]}>
-                      {statutPicklistLabels[pl.statut]}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {pl.montantTotal.toLocaleString("fr-FR")} FCFA
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Fiches de clôture */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-500" />
-            <CardTitle>Dernières fiches de clôture</CardTitle>
+        ) : (
+          <div className="priorite-grid">
+            {priorites.map((p) => (
+              <Link key={`${p.numero}-${p.href}`} href={p.href} className="priorite-item">
+                <span className="priorite-item__num" aria-hidden="true">
+                  {p.numero}
+                </span>
+                <span className="priorite-item__text">
+                  <span className="priorite-item__title block">{p.titre}</span>
+                  <span className="priorite-item__sub block">{p.sousTitre}</span>
+                </span>
+                <span className="priorite-item__arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </Link>
+            ))}
           </div>
-        </CardHeader>
-        <CardContent>
-          {stats.fichesCloture.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucune fiche de clôture.</p>
+        )}
+      </section>
+
+      {/* Registre des fiches */}
+      <section className="poste-section" aria-labelledby="titre-vos-fiches">
+        <div className="poste-section__head">
+          <div>
+            <h2 id="titre-vos-fiches" className="poste-section__title">
+              Vos fiches
+            </h2>
+            <p className="poste-section__note">
+              Le dossier papier CPS, dans l&apos;ordre : 01, 02, 03, 09, 10. Chaque ligne ouvre la fiche ou son PDF.
+            </p>
+          </div>
+          <Link href="/dossiers" className="poste-link">
+            Tous les dossiers
+          </Link>
+        </div>
+
+        <div className="poste-panel poste-panel--table">
+          <FicheLigne
+            numero="01"
+            titre="Fiche de contrôle d'entrée véhicule"
+            description="Identité du client, état du véhicule à l'entrée, pannes déclarées et accessoires. La fiche 01 et l'OR sont générés avec le dossier."
+            stats={[
+              { value: stats.fichesTotal, label: "établies" },
+              { value: stats.fichesMois, label: "ce mois" },
+              { value: aEtablirFiche.length, label: "à établir", ton: aEtablirFiche.length > 0 ? "attention" : "ok" },
+            ]}
+            attention={aEtablirFiche.length > 0}
+            recents={stats.fichesRecentes.slice(0, 2).map((f) => ({
+              libelle: f.numero,
+              meta: `${f.ordreReparation.numeroOR} · ${f.ordreReparation.vehicle.matricule} · ${nomComplet(f.ordreReparation.vehicle.client)}`,
+              href: `/dossiers/${f.ordreReparation.id}?onglet=fiche`,
+              pdf: `/api/pdf/processus/fiche-enregistrement/${f.id}`,
+            }))}
+            actions={
+              premierSansFiche
+                ? [
+                    { label: "Établir la fiche 01", href: `/dossiers/${premierSansFiche.id}/fiche`, primaire: true },
+                    { label: "Nouvelle fiche", href: "/dossiers/nouveau" },
+                  ]
+                : [{ label: "Nouvelle fiche 01", href: "/dossiers/nouveau", primaire: true }]
+            }
+          />
+
+          <FicheLigne
+            numero="02"
+            titre="Rapport d'expertise technique"
+            description="Examen par organe, constats, analyse, recommandations et conclusion. L'expertise se saisit dans le dossier du véhicule."
+            stats={[
+              { value: stats.expertisesTotal, label: "rapports établis" },
+              { value: aExpertiser.length, label: "à établir", ton: aExpertiser.length > 0 ? "attention" : "ok" },
+            ]}
+            attention={aExpertiser.length > 0}
+            recents={stats.expertisesRecentes.slice(0, 2).map((f) => ({
+              libelle: f.numero,
+              meta: `${f.ordreReparation.numeroOR} · ${f.ordreReparation.vehicle.matricule}`,
+              href: `/dossiers/${f.ordreReparation.id}?onglet=expertise`,
+              pdf: `/api/pdf/processus/expertise/${f.id}`,
+            }))}
+            actions={[
+              premierAExpertiser
+                ? { label: "Ouvrir l'expertise", href: `/dossiers/${premierAExpertiser.id}?onglet=expertise`, primaire: true }
+                : { label: "Ouvrir les dossiers", href: "/dossiers", primaire: true },
+            ]}
+          />
+
+          <FicheLigne
+            numero="03"
+            titre="Fiche de diagnostic atelier"
+            description="Type d'intervention, tâches prévues, accessoires entrés et sortis, contrôle final et réception. Elle complète le rapport d'expertise."
+            stats={[
+              { value: stats.expertisesTotal, label: "diagnostics établis" },
+              { value: aExpertiser.length, label: "à établir", ton: aExpertiser.length > 0 ? "attention" : "ok" },
+            ]}
+            attention={aExpertiser.length > 0}
+            recents={stats.expertisesRecentes.slice(0, 2).map((f) => ({
+              libelle: `${f.numero}-D`,
+              meta: `${f.ordreReparation.numeroOR} · ${f.ordreReparation.vehicle.matricule}`,
+              href: `/dossiers/${f.ordreReparation.id}?onglet=expertise`,
+              pdf: `/api/pdf/processus/diagnostic/${f.id}`,
+            }))}
+            actions={[
+              premierAExpertiser
+                ? { label: "Ouvrir le diagnostic", href: `/dossiers/${premierAExpertiser.id}?onglet=expertise`, primaire: true }
+                : { label: "Ouvrir les dossiers", href: "/dossiers", primaire: true },
+            ]}
+          />
+
+          <FicheLigne
+            numero="09"
+            titre="Ordre de réparation"
+            description="Le document de lancement de l'atelier : véhicule, chauffeur, service, kilométrage et pannes. Il est généré avec la fiche 01 et reste imprimable à tout moment."
+            stats={[
+              { value: stats.ordresActifs.length, label: "OR actifs" },
+              { value: orEnEnregistrement, label: "en enregistrement" },
+              { value: orEnBonCommande, label: "en bon de commande" },
+            ]}
+            recents={stats.ordresActifs.slice(0, 2).map((o) => ({
+              libelle: o.numeroOR,
+              meta: `${o.vehicle.matricule} · ${o.vehicle.marque} · ${dateCourte(o.dateEntree)}`,
+              href: `/ordres/${o.id}`,
+              pdf: `/api/pdf/or/${o.id}`,
+            }))}
+            actions={[
+              { label: "Voir les OR", href: "/ordres", primaire: true },
+              { label: "Dossiers", href: "/dossiers" },
+            ]}
+          />
+
+          <FicheLigne
+            numero="10"
+            titre="Bon de sortie pièces (picklist)"
+            description="Liste des pièces et de la main-d'œuvre sorties pour le véhicule. À créer avant les travaux, puis suivre l'approbation, la signature et la remise."
+            stats={[
+              { value: stats.picklistsTotales, label: "picklists" },
+              { value: comptePicklist("DELIVRE"), label: "livrées", ton: comptePicklist("DELIVRE") > 0 ? "ok" : "neutre" },
+              { value: picklistsASuivre, label: "à suivre", ton: picklistsASuivre > 0 ? "attention" : "ok" },
+              { value: picklistsACreer.length, label: "à créer", ton: picklistsACreer.length > 0 ? "attention" : "neutre" },
+            ]}
+            attention={picklistsASuivre > 0 || picklistsACreer.length > 0}
+            recents={stats.picklistsRecentes.slice(0, 2).map((p) => {
+              const prete = Boolean(p.signatureAdmin) && ["SIGNE", "DELIVRE"].includes(p.statut);
+              return {
+                libelle: p.numeroPicklist,
+                meta: `${p.ordreReparation.numeroOR} · ${p.mecanicienNom} · ${p.montantTotal.toLocaleString("fr-FR")} FCFA`,
+                href: "/picklists",
+                pdf: prete ? `/api/pdf/picklist/${p.id}` : undefined,
+              };
+            })}
+            actions={[
+              { label: "Créer une picklist", href: "/picklists/nouveau", primaire: true },
+              { label: "Voir les picklists", href: "/picklists" },
+            ]}
+          />
+        </div>
+      </section>
+
+      {/* Clients modifiables */}
+      <section id="clients" className="poste-section scroll-mt-24" aria-labelledby="titre-clients">
+        <div className="poste-section__head">
+          <div>
+            <h2 id="titre-clients" className="poste-section__title">
+              Clients récents
+            </h2>
+            <p className="poste-section__note">
+              Mettez à jour une coordonnée sans repasser par le dossier : la fiche client, la fiche 01 et l&apos;expertise sont synchronisées.
+            </p>
+          </div>
+          <span className="poste-section__note">{stats.clientsTotal} clients au fichier</span>
+        </div>
+
+        <div className="poste-panel">
+          <div className="poste-panel__head">
+            <div>
+              <p className="poste-panel__title">Derniers clients enregistrés</p>
+              <p className="poste-panel__sub">
+                Les modifications sont enregistrées immédiatement ; les fiches déjà imprimées ne changent pas.
+              </p>
+            </div>
+            <Link href="/dossiers/nouveau" className="poste-link">
+              Nouveau client via la fiche 01
+            </Link>
+          </div>
+          {stats.clientsRecents.length === 0 ? (
+            <div className="poste-empty m-4">
+              <span>Aucun client enregistré pour l&apos;instant.</span>
+            </div>
           ) : (
-            <div className="space-y-3">
-              {stats.fichesCloture.map((fc) => (
-                <div key={fc.id} className="flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">{fc.numeroCloture}</p>
-                    <p className="text-xs text-muted-foreground">
-                      OR: {fc.ordreReparation.numeroOR} — {fc.ordreReparation.vehicle.matricule} {fc.ordreReparation.vehicle.marque}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button nativeButton={false} variant="outline" size="sm" render={<Link href={`/api/pdf/cloture/${fc.id}`} target="_blank" />}>
-                      PDF
-                    </Button>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(fc.dateGeneration).toLocaleDateString("fr-FR")}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Liste des véhicules */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Car className="h-5 w-5 text-indigo-500" />
-              <CardTitle>Véhicules</CardTitle>
-            </div>
-            <Button nativeButton={false} variant="ghost" size="sm" render={<Link href="/vehicules" />}>
-              Voir tout
-            </Button>
-          </CardHeader>
-          <CardContent>
-            {stats.vehicles.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucun véhicule enregistré.</p>
-            ) : (
-              <div className="space-y-2">
-                {stats.vehicles.map((v) => (
-                  <div key={v.id} className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0">
-                    <div>
-                      <p className="text-sm font-medium">{v.matricule}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {v.marque} {v.modele} — {v.client.nom} {v.client.prenom}
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="text-xs">{v.typeVehicule}</Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Carnet d'adresse clients */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Phone className="h-5 w-5 text-orange-500" />
-              <CardTitle>Carnet d&apos;adresse — Clients</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {stats.clients.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucun client.</p>
-            ) : (
-              <div className="space-y-2">
-                {stats.clients.map((c) => (
-                  <div key={c.id} className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0">
-                    <div>
-                      <p className="text-sm font-medium">{c.nom} {c.prenom}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {c.telephone} {c.email ? `— ${c.email}` : ""}
-                      </p>
-                      {c.vehicles.length > 0 && (
-                        <p className="text-xs text-muted-foreground">
-                          Véhicules: {c.vehicles.map((v) => v.matricule).join(", ")}
-                        </p>
+            <div>
+              {stats.clientsRecents.map((client) => (
+                <div key={client.id} className="client-row">
+                  <div className="min-w-0">
+                    <p className="client-row__name">{client.prenom} {client.nom}</p>
+                    <p className="client-row__meta">
+                      {client.telephone}
+                      {client.email ? ` · ${client.email}` : ""}
+                      {client.adresse ? ` · ${client.adresse}` : ""}
+                      {client.vehicles.length > 0 && (
+                        <span className="client-row__plates">
+                          {client.vehicles.map((v) => (
+                            <span key={v.id} className="client-row__plate">
+                              {v.matricule}
+                            </span>
+                          ))}
+                        </span>
                       )}
-                    </div>
-                    {c.adresse && (
-                      <span className="text-xs text-muted-foreground max-w-[120px] truncate">
-                        {c.adresse}
-                      </span>
-                    )}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                  <ClientEditDialog
+                    client={{
+                      id: client.id,
+                      nom: client.nom,
+                      prenom: client.prenom,
+                      telephone: client.telephone,
+                      email: client.email,
+                      adresse: client.adresse,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <p className="mt-6 text-center text-[11px] text-muted-foreground">
+        Poste réception CPS Maroua · fiches 01, 02, 03, 09 et 10.
+      </p>
     </div>
   );
 }

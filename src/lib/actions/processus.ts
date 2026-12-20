@@ -60,22 +60,38 @@ export async function creerDossier(data: unknown) {
   if (kilometrage < 0) return { error: "Le kilométrage est obligatoire." };
 
   try {
-    const client = await db.client.upsert({
-      where: { telephone },
-      update: {
-        nom,
-        prenom: texte(d.clientPrenom) ?? "",
-        email: texte(d.clientEmail),
-        adresse: texte(d.clientAdresse),
-      },
-      create: {
-        nom,
-        prenom: texte(d.clientPrenom) ?? "",
-        telephone,
-        email: texte(d.clientEmail),
-        adresse: texte(d.clientAdresse),
-      },
-    });
+    const clientIdFourni = texte(d.clientId);
+    const donneesClient = {
+      nom,
+      prenom: texte(d.clientPrenom) ?? "",
+      telephone,
+      email: texte(d.clientEmail),
+      adresse: texte(d.clientAdresse),
+    };
+    let client;
+    if (clientIdFourni) {
+      const existant = await db.client.findUnique({ where: { id: clientIdFourni } });
+      if (!existant) return { error: "Le client sélectionné est introuvable." };
+      if (telephone !== existant.telephone) {
+        const conflit = await db.client.findUnique({
+          where: { telephone },
+          select: { id: true },
+        });
+        if (conflit && conflit.id !== existant.id) {
+          return { error: "Ce numéro de téléphone appartient déjà à un autre client." };
+        }
+      }
+      client = await db.client.update({
+        where: { id: existant.id },
+        data: donneesClient,
+      });
+    } else {
+      client = await db.client.upsert({
+        where: { telephone },
+        update: donneesClient,
+        create: { ...donneesClient, telephone },
+      });
+    }
 
     const vehicle = await db.vehicle.upsert({
       where: { matricule: immatriculation },
@@ -84,6 +100,7 @@ export async function creerDossier(data: unknown) {
         modele: texte(d.vehiculeModele) ?? "",
         numeroChassis: texte(d.numeroChassis),
         typeVehicule: typeVehiculeDepuis(d.typeVehicule),
+        clientId: client.id,
       },
       create: {
         matricule: immatriculation,
@@ -166,8 +183,6 @@ export async function creerDossier(data: unknown) {
         receptionnisteNom: texte(d.receptionnisteNom),
         chauffeurNom: texte(d.chauffeurNom),
         responsableGarageNom: texte(d.responsableGarageNom),
-        signatureReceptionniste: signatureValide(d.signatureReceptionniste) ? d.signatureReceptionniste : undefined,
-        signatureChauffeur: signatureValide(d.signatureChauffeur) ? d.signatureChauffeur : undefined,
         signatureResponsable: signatureValide(d.signatureResponsable) ? d.signatureResponsable : undefined,
         createdById: acces.userId,
       },
@@ -201,7 +216,8 @@ export async function modifierFicheEnregistrement(ordreId: string, data: unknown
     },
   });
   if (!ordre) return { error: "Dossier introuvable." };
-  if (!ordre.ficheEnregistrement) return { error: "Fiche d'enregistrement introuvable." };
+  const ficheExistante = ordre.ficheEnregistrement;
+  const numeroFiche = ficheExistante ? null : await generateNumeroFicheEnregistrement();
 
   const nom = texte(d.clientNom);
   const telephone = texte(d.clientTelephone);
@@ -250,8 +266,11 @@ export async function modifierFicheEnregistrement(ordreId: string, data: unknown
         },
       });
 
-      const ficheData: Prisma.FicheEnregistrementUpdateInput = {
-        dateEntree: dateOuNull(d.dateEntree) ?? ordre.ficheEnregistrement!.dateEntree,
+      const ficheData: Omit<
+        Prisma.FicheEnregistrementUncheckedCreateInput,
+        "numero" | "ordreReparationId" | "createdById"
+      > = {
+        dateEntree: dateOuNull(d.dateEntree) ?? ficheExistante?.dateEntree ?? ordre.dateEntree,
         clientNom: nom,
         clientTelephone: telephone,
         clientEmail: texte(d.clientEmail),
@@ -281,20 +300,30 @@ export async function modifierFicheEnregistrement(ordreId: string, data: unknown
       if (d.documents && typeof d.documents === "object") ficheData.documents = d.documents as Prisma.InputJsonValue;
       if (d.interieur && typeof d.interieur === "object") ficheData.interieur = d.interieur as Prisma.InputJsonValue;
       if (Array.isArray(d.elementsAbimes)) ficheData.elementsAbimes = d.elementsAbimes as Prisma.InputJsonValue;
-      if (signatureValide(d.signatureReceptionniste)) ficheData.signatureReceptionniste = d.signatureReceptionniste;
-      if (signatureValide(d.signatureChauffeur)) ficheData.signatureChauffeur = d.signatureChauffeur;
       if (signatureValide(d.signatureResponsable)) ficheData.signatureResponsable = d.signatureResponsable;
 
-      await tx.ficheEnregistrement.update({
-        where: { id: ordre.ficheEnregistrement!.id },
-        data: ficheData,
-      });
+      if (ficheExistante) {
+        await tx.ficheEnregistrement.update({
+          where: { id: ficheExistante.id },
+          data: ficheData,
+        });
+      } else {
+        await tx.ficheEnregistrement.create({
+          data: {
+            ...ficheData,
+            numero: numeroFiche!,
+            ordreReparationId: ordreId,
+            createdById: acces.userId,
+          },
+        });
+      }
     });
 
     revalidatePath(`/dossiers/${ordreId}`);
     revalidatePath("/dossiers");
     revalidatePath("/dashboard");
-    return { data: { success: true } };
+    revalidatePath("/reception/dashboard");
+    return { data: { success: true, creee: !ficheExistante } };
   } catch (erreur) {
     if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2002") {
       return { error: "Ce téléphone ou cette immatriculation est déjà utilisé par un autre dossier." };
@@ -603,14 +632,14 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
   return { data: { devisId: devis.id, numero: devis.numero, montantPieces, montantMainOeuvre } };
 }
 
-export async function accepterDevis(ordreId: string, signatureClient?: string | null) {
-  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE], "dossier.devis.accepter");
+export async function accepterDevis(ordreId: string) {
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.devis.accepter");
   if (!acces.ok) return { error: acces.error };
   const devis = await db.devis.findUnique({ where: { ordreReparationId: ordreId } });
   if (!devis) return { error: "Devis introuvable." };
   await db.devis.update({
     where: { id: devis.id },
-    data: { statut: "ACCEPTE", decisionAt: new Date(), signatureClient: texte(signatureClient) },
+    data: { statut: "ACCEPTE", decisionAt: new Date() },
   });
   await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.BON_COMMANDE } });
   revalidatePath(`/dossiers/${ordreId}`);
@@ -618,7 +647,7 @@ export async function accepterDevis(ordreId: string, signatureClient?: string | 
 }
 
 export async function enregistrerBonCommande(ordreId: string, data: unknown) {
-  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.CONTROLEUR], "dossier.bc");
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.bc");
   if (!acces.ok) return { error: acces.error };
   const d = (data ?? {}) as Record<string, unknown>;
   const ordre = await db.ordreReparation.findUnique({
@@ -638,8 +667,8 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
   // Le BC client (ex. CFAO Mobility) est conservé comme document source :
   // numéro, OR client, VIN, immatriculation, ligne et montants HT/TVA/TTC.
   let fichierData: Uint8Array<ArrayBuffer> | undefined;
-  let fichierNom = texte(d.fichierNom);
-  let fichierType = texte(d.fichierType);
+  const fichierNom = texte(d.fichierNom);
+  const fichierType = texte(d.fichierType);
   let fichierTaille: number | undefined;
   if (typeof d.fichierData === "string" && d.fichierData.startsWith("data:")) {
     const virgule = d.fichierData.indexOf(",");
@@ -874,7 +903,7 @@ export async function facturerDossier(ordreId: string) {
 }
 
 export async function enregistrerBordereau(ordreId: string, data: unknown) {
-  const acces = await exigerRole([Role.ADMIN, Role.RECEPTIONNISTE, Role.MAGASINIER], "dossier.bordereau");
+  const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR, Role.MAGASINIER], "dossier.bordereau");
   if (!acces.ok) return { error: acces.error };
   const d = (data ?? {}) as Record<string, unknown>;
   const ordre = await db.ordreReparation.findUnique({
@@ -917,10 +946,11 @@ export async function enregistrerBordereau(ordreId: string, data: unknown) {
     lignes,
     observation: texte(d.observation) ?? "Après réparation nous avons rien remarqué comme défaut.",
     clientNom: texte(d.clientNom) ?? `${ordre.vehicle.client.prenom} ${ordre.vehicle.client.nom}`.trim(),
-    signatureClient: texte(d.signatureClient),
+    // Signatures client et chauffeur : apposées manuellement sur la fiche imprimée.
+    signatureClient: null,
     signatureVigile: texte(d.signatureVigile),
     livrePar: texte(d.livrePar),
-    statut: (texte(d.signatureClient) || texte(d.signatureVigile) ? "SIGNE" : "BROUILLON") as "SIGNE" | "BROUILLON",
+    statut: "LIVRE" as const,
   };
   const bordereau = ordre.bordereauLivraison
     ? await db.bordereauLivraison.update({ where: { id: ordre.bordereauLivraison.id }, data: donnees })

@@ -93,7 +93,6 @@ export function ExpertisePanel({
   const [edition, setEdition] = useState(!expertise);
   const [signatureMecanicien, setSignatureMecanicien] = useState<string | null>(expertise?.signatureMecanicien ?? null);
   const [signatureChefGarage, setSignatureChefGarage] = useState<string | null>(expertise?.signatureChefGarage ?? null);
-  const [signatureReceptionFinale, setSignatureReceptionFinale] = useState<string | null>(expertise?.signatureReceptionFinale ?? null);
   const peut = (cle: string) => actions?.[cle] !== false;
   const [taches, setTaches] = useState<{ description: string; heures: string }[]>(
     Array.isArray(expertise?.taches) && expertise.taches.length
@@ -167,7 +166,6 @@ export function ExpertisePanel({
           .map((t) => ({ description: t.description.trim(), heures: t.heures === "" ? null : Number(t.heures) })),
         signatureMecanicien,
         signatureChefGarage,
-        signatureReceptionFinale,
       });
       if ("error" in resultat && resultat.error) {
         toast.error(String(resultat.error));
@@ -190,7 +188,7 @@ export function ExpertisePanel({
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="text-base">2. Rapport d&apos;expertise technique du véhicule</CardTitle>
+            <CardTitle className="text-base">Fiche 02 · Rapport d&apos;expertise technique du véhicule</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
               {expertise
                 ? `Rapport ${expertise.numero} · validé le ${new Date(expertise.dateExpertise).toLocaleDateString("fr-FR")}${expertise.mecanicienNom ? ` par ${expertise.mecanicienNom}` : ""}`
@@ -315,7 +313,7 @@ export function ExpertisePanel({
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="text-base">Fiche de diagnostic atelier (fiche de travail CPS)</CardTitle>
+            <CardTitle className="text-base">Fiche 03 · Diagnostic atelier (fiche de travail CPS)</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
               Document atelier distinct : type d’intervention, tâches réalisées, accessoires entrés/sortis,
               contrôle final et réception.
@@ -361,7 +359,11 @@ export function ExpertisePanel({
                 <Bloc titre="Accessoires à la sortie" texte={expertise.accessoiresSortie} />
               </div>
               <div className="grid gap-4 rounded-lg border bg-muted/20 p-3 sm:grid-cols-2">
-                <SignatureView titre="Réception finale — partenaire / chauffeur" nom={expertise.receptionFinaleNom} signature={expertise.signatureReceptionFinale} />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réception finale — partenaire / chauffeur</p>
+                  <p className="mt-1 text-sm">{expertise.receptionFinaleNom || "Nom non renseigné"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Signature apposée manuellement sur la fiche imprimée.</p>
+                </div>
                 <SignatureView titre="Chef de garage CPS" nom="Le chef de garage" signature={expertise.signatureChefGarage} />
               </div>
             </div>
@@ -410,7 +412,9 @@ export function ExpertisePanel({
                 <Champ label="Date de réception finale" id="receptionFinaleDate" type="date" value={form.receptionFinaleDate} onChange={(v) => maj("receptionFinaleDate", v)} />
               </div>
               <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg border bg-muted/20 p-3">
-                <SignatureEdit titre="Signature réception finale" signature={signatureReceptionFinale} onSign={setSignatureReceptionFinale} />
+                <p className="max-w-sm text-xs text-muted-foreground">
+                  La signature de réception finale (partenaire / chauffeur) est apposée manuellement sur la fiche imprimée.
+                </p>
                 {peut("dossier.expertise") ? (
                   <Button onClick={soumettre} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le diagnostic et l'expertise"}</Button>
                 ) : (<p className="text-xs text-muted-foreground">Action non autorisée pour votre compte.</p>)}

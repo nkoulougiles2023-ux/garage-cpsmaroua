@@ -413,7 +413,6 @@ export function FacturePdf({ data }: { data: any }) {
             <BlocSignature
               titre="SIGNATURE CLIENT"
               nom={nomClient}
-              signature={or?.signatureChauffeur}
               compact={compact}
             />
             <BlocSignature

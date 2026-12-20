@@ -25,7 +25,7 @@ export async function createPicklist(data: {
     heuresMainOeuvre?: number;
   }[];
 }) {
-  const acces = await exigerRole(["CONTROLEUR", "ADMIN"], "picklist.creer");
+  const acces = await exigerRole(["CONTROLEUR", "ADMIN", "RECEPTIONNISTE"], "picklist.creer");
   if (!acces.ok) return { error: acces.error };
 
   const tauxHoraire = Number(data.tauxHoraire);

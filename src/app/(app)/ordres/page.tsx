@@ -44,9 +44,9 @@ export default async function OrdresPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Ordres de réparation</h1>
         {canCreate && (
-          <Button nativeButton={false} render={<Link href="/reception/nouveau" />}>
+          <Button nativeButton={false} render={<Link href="/dossiers/nouveau" />}>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Nouvelle réception
+            Nouvelle fiche 01
           </Button>
         )}
       </div>
