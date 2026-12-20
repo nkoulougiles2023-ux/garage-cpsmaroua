@@ -1,0 +1,741 @@
+/* ==========================================================================
+   CPS — Tableau de bord « salle de contrôle »
+   Cockpit sombre, flux atelier, signal caisse, mini-carte de stock.
+   Chargé uniquement pour /dashboard (importé par globals.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Cockpit
+   -------------------------------------------------------------------------- */
+.cockpit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: #eff6f0;
+  background:
+    radial-gradient(900px 520px at 92% -18%, rgba(244, 201, 112, 0.27), transparent 62%),
+    radial-gradient(760px 560px at -6% 116%, rgba(107, 178, 139, 0.3), transparent 62%),
+    linear-gradient(135deg, #0b1813 0%, #10251d 48%, #0b1712 100%);
+  border: 1px solid rgba(206, 233, 214, 0.14);
+  box-shadow:
+    0 38px 90px -52px rgba(5, 18, 11, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cockpit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(200, 228, 210, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200, 228, 210, 0.055) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse 86% 78% at 50% 42%, #000 20%, transparent 80%);
+  mask-image: radial-gradient(ellipse 86% 78% at 50% 42%, #000 20%, transparent 80%);
+}
+
+.cockpit::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 420px;
+  height: 420px;
+  right: -130px;
+  top: -170px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 201, 112, 0.2);
+  box-shadow:
+    0 0 0 42px rgba(245, 201, 112, 0.035),
+    0 0 0 96px rgba(245, 201, 112, 0.025);
+  pointer-events: none;
+}
+
+.cockpit-scan {
+  position: absolute;
+  z-index: 0;
+  inset: -40% 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 42%,
+    rgba(189, 230, 203, 0.075) 50%,
+    transparent 58%
+  );
+  animation: cockpit-scan 11s linear infinite;
+}
+
+@keyframes cockpit-scan {
+  0% { transform: translateY(-34%); }
+  100% { transform: translateY(34%); }
+}
+
+.cockpit-content { position: relative; z-index: 2; }
+
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 28px;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(202, 232, 213, 0.18);
+  background: rgba(7, 22, 15, 0.42);
+  color: #cfe3d4;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #a9e2bc;
+  box-shadow: 0 0 0 4px rgba(169, 226, 188, 0.12), 0 0 14px rgba(169, 226, 188, 0.7);
+  animation: live-pulse 2.6s var(--ease-out, ease) infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(169, 226, 188, 0.12), 0 0 12px rgba(169, 226, 188, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(169, 226, 188, 0.05), 0 0 20px rgba(169, 226, 188, 0.85); }
+}
+
+.cockpit-h1 {
+  color: #f5faf5;
+  font-size: clamp(2.1rem, 3.5vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.038em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.cockpit-sub {
+  color: #b3c9b9;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.cockpit-cta-primary,
+.cockpit-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    transform var(--motion-fast, 250ms) var(--ease-out, ease),
+    background-color var(--motion-fast, 250ms) var(--ease-out, ease),
+    border-color var(--motion-fast, 250ms) var(--ease-out, ease),
+    box-shadow var(--motion-fast, 250ms) var(--ease-out, ease);
+}
+
+.cockpit-cta-primary {
+  background: #e9f3eb;
+  color: #10231a;
+  box-shadow: 0 10px 30px -14px rgba(233, 243, 235, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.cockpit-cta-primary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px -14px rgba(233, 243, 235, 0.9);
+}
+
+.cockpit-cta-ghost {
+  border: 1px solid rgba(204, 231, 214, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #deecdf;
+}
+
+.cockpit-cta-ghost:hover {
+  border-color: rgba(245, 201, 112, 0.5);
+  background: rgba(245, 201, 112, 0.08);
+  color: #fff8e7;
+  transform: translateY(-1px);
+}
+
+.cockpit-cta-primary:active,
+.cockpit-cta-ghost:active { transform: translateY(0); }
+
+.cockpit-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(202, 232, 213, 0.13);
+  background: rgba(6, 21, 14, 0.36);
+  padding: 0.62rem 0.78rem;
+  transition:
+    border-color var(--motion-fast, 250ms) var(--ease-out, ease),
+    background-color var(--motion-fast, 250ms) var(--ease-out, ease);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.cockpit-mini:hover {
+  border-color: rgba(245, 201, 112, 0.38);
+  background: rgba(14, 36, 26, 0.66);
+}
+
+.cockpit-mini-label {
+  display: block;
+  color: #85a08c;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cockpit-mini-value {
+  display: block;
+  margin-top: 2px;
+  color: #f2f8f2;
+  font-size: 0.98rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.cockpit-mini-meta {
+  display: block;
+  margin-top: 1px;
+  color: #8ea99a;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.cockpit-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(202, 232, 213, 0.14);
+  background: rgba(255, 255, 255, 0.035);
+  color: #b9d1c1;
+  font-size: 10px;
+  line-height: 1;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.cockpit-icon-btn:hover {
+  border-color: rgba(245, 201, 112, 0.42);
+  background: rgba(245, 201, 112, 0.08);
+  color: #fff4dd;
+}
+
+.cockpit-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(202, 232, 213, 0.14) 12%, rgba(202, 232, 213, 0.14) 88%, transparent);
+}
+
+/* Rail des 9 étapes ------------------------------------------------------- */
+.stage-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(182, 217, 193, 0.28) transparent;
+}
+
+.stage-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(72px, 1fr));
+  gap: 0;
+  min-width: 760px;
+  padding-top: 2px;
+}
+
+.stage-rail::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 15px;
+  left: 4%;
+  right: 4%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(182, 217, 193, 0.34),
+    rgba(182, 217, 193, 0.12) 42%,
+    rgba(182, 217, 193, 0.09) 70%,
+    rgba(182, 217, 193, 0.2)
+  );
+}
+
+.stage-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.36rem;
+  text-align: center;
+}
+
+.stage-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(188, 222, 202, 0.18);
+  background: #0d2119;
+  color: rgba(196, 225, 206, 0.38);
+  font-family: var(--font-geist-mono, ui-monospace, monospace);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stage-item.is-active .stage-node {
+  border-color: rgba(248, 208, 124, 0.75);
+  background: #f2c96b;
+  color: #1d2519;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 5px rgba(245, 201, 112, 0.1),
+    0 0 24px rgba(245, 201, 112, 0.36);
+}
+
+.stage-item.is-active .stage-node::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 201, 112, 0.35);
+  animation: stage-ping 3.2s var(--ease-out, ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes stage-ping {
+  0%, 55%, 100% { opacity: 0; transform: scale(0.86); }
+  12% { opacity: 0.8; transform: scale(1); }
+  35% { opacity: 0; transform: scale(1.32); }
+}
+
+.stage-label {
+  color: #7e9987;
+  font-size: 9.5px;
+  line-height: 1.25;
+  max-width: 82px;
+  text-wrap: balance;
+}
+
+.stage-item.is-active .stage-label {
+  color: #f3f8f2;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Signal caisse
+   -------------------------------------------------------------------------- */
+.cash-panel {
+  border-radius: 1.4rem;
+}
+
+.cash-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-height: 20px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.cash-readout strong {
+  color: var(--foreground);
+  font-family: var(--font-geist-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cash-screen {
+  --chart-grid: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --chart-axis: color-mix(in oklab, var(--muted-foreground) 82%, transparent);
+  --chart-sage: #4f8165;
+  --chart-sage-bright: #93cfae;
+  --chart-amber: #d2a13b;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  background:
+    radial-gradient(520px 260px at 82% 0%, color-mix(in oklab, var(--signal, #e5b94f) 13%, transparent), transparent 68%),
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 68%, transparent), color-mix(in oklab, var(--muted) 48%, transparent));
+  padding: 14px 12px 12px;
+}
+
+.dark .cash-screen {
+  --chart-sage: #7fb899;
+  --chart-sage-bright: #b6e6c8;
+  --chart-amber: #f2ca73;
+  --chart-grid: color-mix(in oklab, white 8%, transparent);
+  --chart-axis: #8ea596;
+}
+
+.cash-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--signal, #e5b94f) 4%, transparent) 50%, transparent 100%);
+  opacity: 0.5;
+}
+
+.cash-plot {
+  display: flex;
+  gap: 7px;
+  height: 226px;
+}
+
+.cash-yaxis {
+  position: relative;
+  flex: 0 0 34px;
+  height: 200px;
+  color: var(--chart-axis);
+  font-family: var(--font-geist-mono, ui-monospace, monospace);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cash-yaxis span {
+  position: absolute;
+  right: 4px;
+  transform: translateY(50%);
+  white-space: nowrap;
+}
+
+.cash-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 226px;
+}
+
+.cash-grid {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 200px;
+  pointer-events: none;
+}
+
+.cash-grid span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--chart-grid);
+}
+
+.cash-grid span:first-child {
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+.cash-columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cash-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.cash-col::before {
+  content: "";
+  position: absolute;
+  inset: 0 1px 22px 1px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--primary) 0%, transparent);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+  pointer-events: none;
+}
+
+.cash-col.is-active::before {
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
+.cash-col:focus-visible::before {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.cash-bar-zone {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 200px;
+  padding: 10px 0 0;
+}
+
+.cash-bar {
+  display: block;
+  width: min(46%, 38px);
+  min-height: 2px;
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--chart-sage-bright) 92%, white 8%),
+    var(--chart-sage)
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--chart-sage) 30%, transparent),
+    0 10px 24px -12px color-mix(in oklab, var(--chart-sage) 80%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 45%, transparent);
+  transform-origin: center bottom;
+  animation: cash-bar-rise 720ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cash-bar--current {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--chart-amber) 84%, white 16%),
+    var(--chart-amber)
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--chart-amber) 38%, transparent),
+    0 10px 26px -10px color-mix(in oklab, var(--chart-amber) 80%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
+}
+
+.cash-bar--zero {
+  height: 2px !important;
+  width: 42%;
+  background: color-mix(in oklab, var(--muted-foreground) 28%, transparent);
+  box-shadow: none;
+  border-radius: 999px;
+  animation: none;
+}
+
+@keyframes cash-bar-rise {
+  0% { transform: scaleY(0.08); opacity: 0.35; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+.cash-month {
+  display: block;
+  margin-top: 4px;
+  color: var(--chart-axis);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: capitalize;
+  transition: color 160ms ease;
+}
+
+.cash-col.is-active .cash-month {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.cash-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.1rem;
+  color: var(--muted-foreground);
+  font-size: 10.5px;
+}
+
+.cash-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--chart-sage);
+  margin-right: 5px;
+}
+
+.cash-legend-dot--amber {
+  background: var(--chart-amber);
+}
+
+.cash-ledger-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.5rem;
+  transition: background-color 150ms ease;
+}
+
+.cash-ledger-item:hover {
+  background: color-mix(in oklab, var(--muted) 65%, transparent);
+}
+
+.cash-ledger-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   Dossiers en mouvement
+   -------------------------------------------------------------------------- */
+.motion-row {
+  display: block;
+  border-radius: 0.9rem;
+  transition: background-color 170ms ease;
+}
+
+.motion-row:hover {
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+
+.motion-track {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.motion-seg {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted-foreground) 18%, transparent);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.motion-seg.is-done {
+  background: color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+.motion-seg.is-current {
+  background: #d2a13b;
+  box-shadow: 0 0 9px color-mix(in oklab, #d2a13b 60%, transparent);
+}
+
+.dark .motion-seg.is-current {
+  background: #f2ca73;
+}
+
+.workflow-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background: color-mix(in oklab, var(--card) 55%, transparent);
+  padding: 0.22rem 0.55rem;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.workflow-stage-chip strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Stock — champ de barres
+   -------------------------------------------------------------------------- */
+.stock-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 62px;
+}
+
+.stock-field span {
+  display: block;
+  flex: 1;
+  min-width: 2px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, #7fae90, #4f8165);
+  opacity: 0.9;
+  transition: opacity 150ms ease;
+}
+
+.dark .stock-field span {
+  background: linear-gradient(180deg, #b6e6c8, #6c9d80);
+}
+
+.stock-field span:hover { opacity: 1; }
+
+.stock-field span.is-low {
+  background: linear-gradient(180deg, #f2ca73, #c3922f);
+}
+
+.stock-field span.is-out {
+  background: var(--destructive);
+}
+
+/* --------------------------------------------------------------------------
+   Mouvement réduit / transparence réduite
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-scan,
+  .live-dot,
+  .stage-item.is-active .stage-node::after,
+  .cash-bar {
+    animation: none !important;
+  }
+
+  .cash-col::before,
+  .cash-month,
+  .cash-bar,
+  .cockpit-mini,
+  .cockpit-cta-primary,
+  .cockpit-cta-ghost,
+  .motion-row,
+  .stock-field span {
+    transition: none !important;
+  }
+
+  .cash-bar {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hud-chip,
+  .cockpit-mini {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(7, 22, 15, 0.86);
+  }
+}

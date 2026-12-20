@@ -100,3 +100,9 @@ Le thème Sage Garden / Liquid Glass est prolongé par le skill local **`cps-mot
 ## Charte des documents PDF (19/12/2026)
 
 Tous les PDF générés (dossier processus, OR, picklist, clôture, facture historique, attestation, bordereau de sortie) partagent désormais la même charte : A4 portrait, bannière `CPS1.png`, pied `CPS2.png`, en-tête centré `EnteteDocument`, marges 30 pt, sections aérées et signatures en pied de page. Les 13 modèles du dossier de référence tiennent sur **une seule page** ; les modes compacts prennent le relais au-delà de 5 à 10 lignes/tâches selon le document, et l’espacement entre sections est régulier de 25 à 55 pt sans grand vide en bas. Détail, seuils et vérifications : [`DESIGN-PDF.md`](DESIGN-PDF.md) ; planche d’ensemble : [`docs/pdf/apercus/planche-uniformite.png`](pdf/apercus/planche-uniformite.png).
+
+---
+
+## Tableau de bord « salle de contrôle » (20/12/2026)
+
+Le dashboard ADMIN devient un poste de pilotage : cockpit sombre avec horloge de Maroua et rail des 9 étapes, signal caisse interactif sur 7 mois, file « À traiter maintenant », dossiers en mouvement, stock en champ de barres et raccourcis. Toutes les données sont réelles (aucun objectif inventé) ; auto-refresh 60 s, graphique accessible au clavier, mode sombre et mouvement réduit pris en charge. Détail et propositions : [`DESIGN-DASHBOARD.md`](DESIGN-DASHBOARD.md) ; aperçus : `docs/dashboard/apercus/`.
