@@ -29,7 +29,13 @@ export type ClientEditable = {
   adresse: string | null;
 };
 
-export function ClientEditDialog({ client }: { client: ClientEditable }) {
+export function ClientEditDialog({
+  client,
+  onUpdated,
+}: {
+  client: ClientEditable;
+  onUpdated?: (client: ClientEditable) => void;
+}) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -61,6 +67,14 @@ export function ClientEditDialog({ client }: { client: ClientEditable }) {
         return;
       }
       toast.success("Données du client mises à jour.");
+      onUpdated?.({
+        id: client.id,
+        nom: form.nom,
+        prenom: form.prenom,
+        telephone: form.telephone,
+        email: form.email || null,
+        adresse: form.adresse || null,
+      });
       setOuvert(false);
       router.refresh();
     } catch {

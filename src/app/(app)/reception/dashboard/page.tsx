@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth-utils";
 import { getPosteReception } from "@/lib/queries/postes";
 import { PosteHero } from "@/components/postes/poste-hero";
 import { FicheLigne } from "@/components/postes/fiche-registre";
-import { ClientEditDialog } from "@/components/postes/client-edit-dialog";
+import { ClientsRecents } from "@/components/postes/clients-recents";
 import { nomClient } from "@/lib/utils/nom-client";
 
 export const dynamic = "force-dynamic";
@@ -311,39 +311,7 @@ export default async function ReceptionDashboardPage() {
               <span>Aucun client enregistré pour l&apos;instant.</span>
             </div>
           ) : (
-            <div>
-              {stats.clientsRecents.map((client) => (
-                <div key={client.id} className="client-row">
-                  <div className="min-w-0">
-                    <p className="client-row__name">{client.prenom} {client.nom}</p>
-                    <p className="client-row__meta">
-                      {client.telephone}
-                      {client.email ? ` · ${client.email}` : ""}
-                      {client.adresse ? ` · ${client.adresse}` : ""}
-                      {client.vehicles.length > 0 && (
-                        <span className="client-row__plates">
-                          {client.vehicles.map((v) => (
-                            <span key={v.id} className="client-row__plate">
-                              {v.matricule}
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <ClientEditDialog
-                    client={{
-                      id: client.id,
-                      nom: client.nom,
-                      prenom: client.prenom,
-                      telephone: client.telephone,
-                      email: client.email,
-                      adresse: client.adresse,
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+            <ClientsRecents clients={stats.clientsRecents} />
           )}
         </div>
       </section>
