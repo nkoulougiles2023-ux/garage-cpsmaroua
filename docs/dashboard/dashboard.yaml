@@ -1,0 +1,110 @@
+# CPS Maroua — contrat de KPI du tableau de bord
+# Produit avec le skill « dashboard » (ericrisco/rsc-harness, MIT, commit 3ecb845).
+# Snapshot de référence : 20/12/2026. Les valeurs réelles sont lues en direct dans l'app.
+# Objectif : 7 tuiles maximum, une seule north star, chaque tuile porte une décision.
+# Les seuils (status_logic) sont des propositions à valider par le gérant.
+
+title: "CPS Maroua — Salle de contrôle atelier & caisse"
+date_range: "20/12/2026 — mois en cours + 7 mois glissants"
+
+tiles:
+  - id: dossiers-en-mouvement
+    north_star: true
+    metric: "Dossiers en mouvement"
+    chart: big_number
+    value_source: "ordreReparation COUNT WHERE statut <> CLOTURE"
+    units: dossiers
+    comparison: { type: prior, value: 6 }
+    delta: "+1 vs 19/12/2026"
+    status_logic: "Aucun seuil validé — lecture en tendance"
+    owner: "Gérant / Responsable atelier"
+    refresh: realtime
+    decision: "Répartir les priorités de l'atelier et débloquer les dossiers en attente ou en bon de commande."
+
+  - id: dossiers-en-attente
+    metric: "Dossiers en attente"
+    chart: big_number
+    value_source: "ordreReparation COUNT WHERE statut = EN_ATTENTE"
+    units: dossiers
+    comparison: { type: prior, value: 4 }
+    delta: "+1 vs 19/12/2026"
+    status_logic: "vert = 0 ; jaune = 1–2 ; rouge ≥ 3 (seuil proposé)"
+    owner: "Responsable atelier"
+    refresh: realtime
+    decision: "Prendre en charge les dossiers en attente pour lancer les travaux."
+
+  - id: dossiers-bon-commande
+    metric: "Dossiers en bon de commande"
+    chart: big_number
+    value_source: "ordreReparation COUNT WHERE etape = BON_COMMANDE AND statut <> CLOTURE"
+    units: dossiers
+    comparison: { type: prior, value: 3 }
+    delta: "stable vs 19/12/2026"
+    status_logic: "vert = 0 ; jaune = 1–2 ; rouge ≥ 3 (seuil proposé)"
+    owner: "Responsable atelier"
+    refresh: realtime
+    decision: "Confirmer la commande client pour faire avancer les dossiers bloqués à cette étape."
+
+  - id: caisse-mois
+    metric: "Encaissé ce mois"
+    chart: big_number
+    value_source: "paiement SUM(montant) WHERE date >= début du mois"
+    units: FCFA
+    comparison: { type: prior, value: 269500 }
+    delta: "-63,1 % vs novembre 2026"
+    status_logic: "vert ≥ mois précédent ; jaune 80–100 % ; rouge < 80 % (règle proposée)"
+    owner: "Gérant"
+    refresh: daily
+    decision: "Si la caisse ralentit, prioriser l'encaissement des factures en attente et la relance des soldes."
+
+  - id: reste-a-encaisser
+    metric: "Reste à encaisser"
+    chart: big_number
+    value_source: "facture SUM(montantRestant) WHERE montantRestant > 0"
+    units: FCFA
+    comparison: { type: target, value: 0 }
+    delta: "35 000 FCFA sur 1 facture"
+    status_logic: "vert = 0 ; jaune avant échéance ; rouge si échéance dépassée (règle proposée)"
+    owner: "Gérant"
+    refresh: daily
+    decision: "Relancer le client avant l'échéance du 01/01/2027 et suivre le règlement."
+
+  - id: ruptures-stock
+    metric: "Ruptures de stock"
+    chart: big_number
+    value_source: "piece COUNT WHERE quantiteEnStock <= 0"
+    units: références
+    comparison: { type: target, value: 0 }
+    delta: "0 rupture · 37 références disponibles"
+    status_logic: "vert = 0 ; rouge > 0"
+    owner: "Magasinier"
+    refresh: daily
+    decision: "Réapprovisionner en priorité toute référence en rupture avant les prochains picklists."
+
+  - id: picklists-a-valider
+    metric: "Picklists à valider"
+    chart: big_number
+    value_source: "picklist COUNT WHERE statut IN (EN_ATTENTE, APPROUVE_ADMIN)"
+    units: picklists
+    comparison: { type: target, value: 0 }
+    delta: "0 en attente"
+    status_logic: "vert = 0 ; jaune = 1 ; rouge ≥ 2 (seuil proposé)"
+    owner: "Contrôleur / Administrateur"
+    refresh: realtime
+    decision: "Valider ou signer les picklists en attente pour débloquer la sortie des pièces."
+
+layout:
+  north_star: top_left
+  scan: F
+  groups: [atelier, caisse, stock]
+
+# --- Notes de contrat (non contrôlées par verify.sh) -------------------------
+notes:
+  snapshot_date: "2026-12-20"
+  prior_snapshot: "19/12/2026 : 6 dossiers actifs (2 en cours, 4 en attente), 3 en bon de commande, 3 en enregistrement."
+  source: "rsc-harness/skills/dashboard — MIT — commit 3ecb84587033db36d2fc2ddde7079d82ece605cd"
+  scope: "Contrat de KPI ; le rendu reste le cockpit CPS (Next.js)."
+  gaps_to_decide:
+    - "Objectif de caisse mensuel à fixer avec le gérant (la comparaison actuelle est le mois précédent)."
+    - "Seuils de charge atelier et de vieillissement des dossiers à valider (updatedAt disponible)."
+    - "L'historique quotidien des dossiers actifs reste à stocker pour un vrai delta automatique du north star."

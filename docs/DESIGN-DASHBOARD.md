@@ -137,3 +137,9 @@ Les anciens composants (`DashboardStatCard`, `RevenueOverviewCard`, `admin-dashb
 8. **Santé stock** : suivre la couverture en jours par référence (mouvements sortants) et alerter avant la rupture, maintenant que le champ de stock est en place.
 
 Ces propositions n’ont pas été implémentées pour ne pas inventer de règles métier ni modifier le schéma : elles sont prêtes à être priorisées avec toi.
+
+---
+
+## 8. Skill `dashboard` téléchargé le 20/12/2026
+
+Le skill **`dashboard`** (ericrisco/rsc-harness, MIT, 744 ★) est installé dans `.agents/skills/dashboard/` et `~/.dsh/skills/dashboard/`. Il apporte la discipline KPI : une north-star, 5–9 tuiles, une décision par tuile, un comparatif, un propriétaire, une cadence et un graphique justifié. Le contrat CPS correspondant est dans [`docs/dashboard/dashboard.yaml`](dashboard/dashboard.yaml) et passe `scripts/verify.sh` (7 tuiles, 1 north-star). L’audit complet — ce qui est déjà aligné, les écarts (north-star pas encore un bloc numérique, historique manquant, seuils à valider, sémantique de l’ambre) et les propositions — est dans [`DASHBOARD-SKILL.md`](DASHBOARD-SKILL.md).
