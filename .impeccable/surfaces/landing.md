@@ -12,7 +12,7 @@ Public sans authentification. Toutes les autres routes restent dans l'applicatio
 - **Action principale** : demander un devis (formulaire court, fonctionnel).
 - **Action secondaire** : commander une pièce en stock et payer par Orange Money.
 - **Preuve** : la fiche d'atelier (spécimen), le circuit documentaire réel OR → Picklist → Fiche de clôture → Facture, l'identité vérifiable de l'enseigne et du Centre Polytechnique du Sahel, le stock réel du magasin.
-- **Contraintes** : français, FCFA, mobile-first, réseau lent, pas de photos disponibles, pas de témoignages inventés.
+- **Contraintes** : français, FCFA, mobile-first, réseau lent, pas de témoignages inventés. Photos et vidéo de la cheffe du garage fournies par la direction le 20/12/2026.
 
 ## Direction contract
 
@@ -30,6 +30,18 @@ Public sans authentification. Toutes les autres routes restent dans l'applicatio
 
 ## Unresolved
 
-- Photos réelles de l'atelier à fournir par le client (remplaceraient les schémas).
+- Photos réelles de l'atelier à fournir par le client (remplaceraient les schémas). Les visuels de la cheffe du garage sont désormais fournis (portrait + film d'accueil) ; la vidéo animée contient une bande-son, lue uniquement après activation explicite.
 - Clés marchand Orange Money Webpay à fournir ; en attendant, flux USSD `#150#` + vérification par le personnel.
 - Frais de livraison Maroua (1 000 FCFA) et tarif main-d'œuvre (10 000 FCFA/h) à confirmer par le gérant.
+
+---
+
+## Mise à jour 23/12/2026 — La cheffe du garage
+
+- **Intention** : donner un visage à la promesse de confiance. Mme Nazifa Saidou, cheffe du garage, est présente en trois touches : médaillon + signature dans le héros, grande section « La confiance a un visage. » avec portrait et film d'accueil, puis mention au contact et au pied de page.
+- **Placement** : la section `#direction` s'insère entre le bandeau des marques et le moment typographique, sur l'acier sombre (`on-steel`). Elle réutilise les matières de la maison : montage photo sur papier os, ruban adhésif, tampon rouge « ACCUEIL CPS MAROUA », filets pointillés. Le portrait est le point focal ; le film 16:9 est cadré comme un écran d'atelier.
+- **Copie** : « La confiance a un visage. » — « Confiance » et « Satisfaction » sont développés en engagements factuels (accueil, dossier, restitution), sans témoignage ni citation inventée. Aucun texte n'est attribué à Mme Saidou entre guillemets.
+- **Vidéo** : `public/media/nazifa-saidou-accueil.mp4` (4 s, 1280×720, avec son) ; poster extrait de la vidéo ; lecture en boucle, muette par défaut. Autoplay uniquement sur grand écran, quand la vidéo entre dans le champ, hors `prefers-reduced-motion` et hors économie de données. Sur mobile et en mouvement réduit : poster + bouton Lire ; le fichier n'est chargé qu'au clic. Boutons Pause, Lire et Activer/Couper le son accessibles au clavier.
+- **Accessibilité** : portrait avec texte alternatif complet, film légendé et décrit, contrôles natifs `button` avec libellés explicites, focus visible jaune sur acier, aucune information portée par la couleur seule.
+- **Performance** : portrait WebP 251 Ko (Next/Image, `sizes` adaptés), médaillon 32 Ko, poster 134 Ko, vidéo 3,45 Mo chargée uniquement à la lecture (ou à l'entrée dans le champ sur desktop). Aucun script tiers.
+- **Preuves** : captures `docs/accueil/apercus/` ; détail : `docs/DESIGN-DIRECTION.md` ; provenance des médias : `docs/media-src/README.md`.

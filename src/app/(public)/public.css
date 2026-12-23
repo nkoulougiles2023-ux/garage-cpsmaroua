@@ -3442,3 +3442,502 @@ html:has(.public-root) {
     0 0 0 1px rgba(21, 22, 15, 0.05),
     -30px 0 80px -40px rgba(21, 22, 15, 0.6);
 }
+
+/* =============================================================
+   LA CHEFFE DU GARAGE — présence, portrait et film d'accueil
+   ============================================================= */
+
+.public-root .hero-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  align-self: flex-start;
+  max-width: 42rem;
+  padding: 0.42rem 0.8rem 0.42rem 0.45rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: rgba(250, 247, 239, 0.66);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.public-root .hero-host:hover {
+  background: var(--paper-raised);
+  border-color: var(--ink);
+}
+
+.public-root .hero-host__avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--paper-raised);
+}
+
+.public-root .hero-host__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.public-root .hero-host__kicker {
+  color: var(--ink-3);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+}
+
+.public-root .hero-host__name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.public-root .hero-host__role {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.public-root .hero-host__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+  padding-bottom: 0.08rem;
+  border-bottom: 2px solid var(--signal);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.public-root .direction-band {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(840px 440px at 92% 4%, rgba(255, 196, 0, 0.1), transparent 64%),
+    linear-gradient(180deg, #191d1b 0%, #1c211e 54%, #181c19 100%);
+  border-block: 1px solid #2c322e;
+}
+
+.public-root .direction-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.022) 0 1px,
+    transparent 1px 9px
+  );
+  opacity: 0.55;
+}
+
+.public-root .direction-band > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.public-root .direction-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3.2rem);
+}
+
+.public-root .direction-kicker {
+  margin-bottom: 0.9rem;
+  color: var(--signal);
+  letter-spacing: 0.16em;
+}
+
+.public-root .direction-title {
+  margin: 0;
+  max-width: 13ch;
+  color: var(--steel-text);
+  font-size: clamp(2.7rem, 6.1vw, 5.5rem);
+}
+
+.public-root .direction-title mark {
+  background: var(--signal);
+  color: var(--ink);
+  padding-inline: 0.07em 0.13em;
+  margin-inline: -0.03em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.public-root .direction-intro {
+  margin: 0 0 0.35rem;
+  max-width: 46ch;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+  color: #c9c6b7;
+  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+  line-height: 1.65;
+}
+
+.public-root .direction-intro strong {
+  color: var(--steel-text);
+  font-weight: 600;
+}
+
+.public-root .direction-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1.8rem, 4vw, 3.8rem);
+  align-items: start;
+}
+
+.public-root .direction-portrait {
+  position: relative;
+  width: min(100%, 430px);
+  margin: 0;
+  padding: 0.68rem 0.68rem 0;
+  background: #f4efe3;
+  color: #15160f;
+  border: 1px solid #d8cfb9;
+  box-shadow:
+    0 30px 64px -32px rgba(0, 0, 0, 0.9),
+    0 3px 0 rgba(0, 0, 0, 0.45);
+  transform: rotate(-1.1deg);
+}
+
+.public-root .direction-portrait::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 112px;
+  height: 23px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(244, 231, 193, 0.82);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.public-root .direction-photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #2a2c24;
+}
+
+.public-root .direction-photo__img {
+  object-fit: cover;
+  object-position: 50% 16%;
+}
+
+.public-root .direction-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+  padding: 0.72rem 0.25rem 0.8rem;
+  border-top: 1px dashed var(--rule-strong);
+  margin-top: 0.7rem;
+}
+
+.public-root .direction-caption__name {
+  font-family: var(--font-barlow-condensed), sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: 1.28rem;
+  line-height: 1;
+}
+
+.public-root .direction-caption__role {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5b5a4c;
+}
+
+.public-root .direction-stamp {
+  position: absolute;
+  right: -16px;
+  bottom: 58px;
+  transform: rotate(-5deg);
+  padding: 0.38rem 0.55rem;
+  border: 2px solid var(--stamp);
+  background: rgba(244, 239, 227, 0.9);
+  color: var(--stamp);
+  font-family: var(--font-barlow-condensed), sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.public-root .direction-main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.35rem, 2.4vw, 1.9rem);
+  padding-top: 0.35rem;
+}
+
+.public-root .direction-pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+
+.public-root .direction-pillar {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(237, 232, 218, 0.26);
+}
+
+.public-root .direction-pillar__label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-family: var(--font-barlow-condensed), sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 1.18rem;
+  line-height: 1;
+  color: var(--signal);
+}
+
+.public-root .direction-pillar p {
+  margin: 0;
+  color: #bdb9a9;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  max-width: 34ch;
+}
+
+.public-root .direction-film {
+  margin: 0;
+}
+
+.public-root .direction-film__screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d0f0d;
+  border: 1px solid rgba(237, 232, 218, 0.22);
+  border-radius: 3px;
+  box-shadow: 0 26px 52px -30px rgba(0, 0, 0, 0.95);
+}
+
+.public-root .direction-film__screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0d0f0d;
+}
+
+.public-root .direction-film__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(180deg, rgba(13, 15, 13, 0.06), rgba(13, 15, 13, 0.46));
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.public-root .direction-film__overlay:hover {
+  background: linear-gradient(180deg, rgba(13, 15, 13, 0.14), rgba(13, 15, 13, 0.58));
+}
+
+.public-root .direction-film__play {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--ink);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 160ms ease;
+}
+
+.public-root .direction-film__overlay:hover .direction-film__play {
+  transform: scale(1.06);
+}
+
+.public-root .direction-film__overlay-label {
+  padding: 0.28rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(21, 22, 15, 0.66);
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.public-root .direction-film__caption {
+  margin-top: 0.55rem;
+  color: #a9a696;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.public-root .direction-film__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.public-root .direction-film__ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-height: 2rem;
+  padding: 0.36rem 0.62rem;
+  border: 1px solid rgba(237, 232, 218, 0.28);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--steel-text);
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.public-root .direction-film__ctrl:hover {
+  background: rgba(237, 232, 218, 0.1);
+}
+
+.public-root .direction-film__ctrl[aria-pressed="true"] {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.public-root .direction-film__meta {
+  margin-left: auto;
+  color: #8f8e81;
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+}
+
+.public-root .direction-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.2rem;
+  padding-top: 1.05rem;
+  border-top: 1px dashed rgba(237, 232, 218, 0.28);
+}
+
+.public-root .direction-contact .label-sm {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--signal);
+  letter-spacing: 0.14em;
+}
+
+.public-root .direction-contact p {
+  margin: 0;
+  color: #c7c4b5;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.public-root .direction-contact p a {
+  color: var(--steel-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1024px) {
+  .public-root .direction-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.3rem;
+  }
+  .public-root .direction-title {
+    max-width: 16ch;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-root .direction-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .public-root .direction-portrait {
+    width: min(100%, 370px);
+    margin-inline: auto;
+  }
+  .public-root .direction-main {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-root .hero-host {
+    width: 100%;
+    max-width: none;
+  }
+  .public-root .hero-host__link {
+    margin-left: auto;
+  }
+  .public-root .direction-pillars {
+    grid-template-columns: 1fr;
+  }
+  .public-root .direction-portrait {
+    transform: rotate(-0.6deg);
+  }
+  .public-root .direction-stamp {
+    right: -6px;
+    bottom: 54px;
+  }
+  .public-root .direction-film__meta {
+    display: none;
+  }
+  .public-root .direction-contact {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .public-root .hero-host {
+    flex-wrap: wrap;
+  }
+  .public-root .hero-host__link {
+    margin-left: 3.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-root .direction-portrait,
+  .public-root .direction-film__play,
+  .public-root .hero-host {
+    transition: none;
+  }
+  .public-root .direction-portrait {
+    transform: none;
+  }
+  .public-root .direction-film__overlay:hover .direction-film__play {
+    transform: none;
+  }
+}

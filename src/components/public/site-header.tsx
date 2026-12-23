@@ -12,7 +12,7 @@ const LIENS = [
   { href: "/#prestations", label: "Prestations" },
   { href: "/#circuit", label: "Le dossier", tag: "OR → facture" },
   { href: "/boutique", label: "Boutique", tag: "Pièces" },
-  { href: "/#maison", label: "Maison mère", tag: "CPS" },
+  { href: "/#direction", label: "La cheffe", tag: "Nazifa" },
   { href: "/#contact", label: "Contact", tag: "Maroua" },
 ];
 

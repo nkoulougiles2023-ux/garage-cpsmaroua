@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Phone, Wrench } from "lucide-react";
 
 import { QuoteForm } from "@/components/public/quote-form";
@@ -9,6 +10,7 @@ import { BrandsStrip } from "@/components/public/brands-strip";
 import { ServiceRegister } from "@/components/public/service-register";
 import { ProductCard } from "@/components/public/product-card";
 import { Reveal } from "@/components/public/reveal";
+import { DirectionFilm } from "@/components/public/direction-film";
 import {
   CIRCUIT_DOCUMENTAIRE,
   GARAGE,
@@ -22,7 +24,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Garages CPS Maroua — On ne répare pas à l'aveugle",
   description:
-    "Tôlerie, soudure, électricité auto, poids lourds et légers à Maroua. Chaque véhicule repart avec son dossier : réception signée, pièces tracées, facture détaillée. Pièces en stock, paiement Orange Money.",
+    "Tôlerie, soudure, électricité auto, poids lourds et légers à Maroua. Chaque véhicule repart avec son dossier : réception signée, pièces tracées, facture détaillée. Pièces en stock, paiement Orange Money. Accueil par Mme Nazifa Saidou, cheffe du garage.",
   alternates: { canonical: "/" },
 };
 
@@ -43,6 +45,12 @@ const DONNEES_STRUCTUREES = {
   },
   areaServed: "Maroua, Extrême-Nord, Cameroun",
   brand: ["Toyota", "Isuzu", "Nissan", "Ford", "Hyundai", "Suzuki", "Renault Trucks", "Mitsubishi"],
+  employee: {
+    "@type": "Person",
+    name: GARAGE.rendezVousNom,
+    jobTitle: GARAGE.rendezVousRole,
+    image: "/media/nazifa-saidou-portrait.webp",
+  },
   makesOffer: [
     "Tôlerie et carrosserie",
     "Soudure",
@@ -94,6 +102,28 @@ export default async function Accueil() {
                 <Phone size={15} strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
+
+            <a href="#direction" className="hero-host">
+              <Image
+                src={GARAGE.cheffeMedaillon}
+                alt=""
+                width={52}
+                height={52}
+                className="hero-host__avatar"
+                sizes="52px"
+              />
+              <span className="hero-host__text">
+                <span className="label-sm hero-host__kicker">À l&apos;accueil du garage</span>
+                <span className="hero-host__name">
+                  Mme {GARAGE.rendezVousNom}
+                  <span className="hero-host__role"> — {GARAGE.rendezVousRole}</span>
+                </span>
+              </span>
+              <span className="hero-host__link">
+                La rencontrer
+                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+              </span>
+            </a>
           </div>
 
           <div className="hero-visual">
@@ -139,6 +169,95 @@ export default async function Accueil() {
       </div>
 
       <BrandsStrip />
+
+      {/* ====================== LA CHEFFE DU GARAGE ======================== */}
+      <section id="direction" className="section direction-band on-steel" aria-labelledby="titre-direction">
+        <div className="wrap">
+          <div className="direction-head">
+            <div>
+              <p className="label-sm direction-kicker">La cheffe du garage</p>
+              <h2 id="titre-direction" className="display direction-title">
+                La confiance a <mark>un visage.</mark>
+              </h2>
+            </div>
+            <p className="direction-intro">
+              <strong>Mme {GARAGE.rendezVousNom}</strong>{" "}tient l&apos;accueil et les rendez-vous de
+              Garages CPS Maroua. C&apos;est elle qui prend votre demande, vous oriente vers le bon
+              atelier et reste votre interlocutrice pour le rendez-vous.
+            </p>
+          </div>
+
+          <div className="direction-grid">
+            <Reveal>
+              <figure className="direction-portrait">
+                <div className="direction-photo">
+                  <Image
+                    src={GARAGE.cheffePortrait}
+                    alt={`Portrait de Mme ${GARAGE.rendezVousNom}, ${GARAGE.rendezVousRole} de Garages CPS Maroua`}
+                    fill
+                    sizes="(max-width: 900px) 92vw, 440px"
+                    className="direction-photo__img"
+                  />
+                </div>
+                <figcaption className="direction-caption">
+                  <span className="direction-caption__name">Mme {GARAGE.rendezVousNom}</span>
+                  <span className="direction-caption__role">{GARAGE.rendezVousRole}</span>
+                </figcaption>
+                <span className="direction-stamp" aria-hidden="true">
+                  Accueil
+                  <br />
+                  CPS Maroua
+                </span>
+              </figure>
+            </Reveal>
+
+            <Reveal>
+              <div className="direction-main">
+                <div className="direction-pillars">
+                  <div className="direction-pillar">
+                    <span className="direction-pillar__label">Confiance</span>
+                    <p>
+                      Un accueil qui écoute votre panne avant de parler devis. Un dossier clair,
+                      des étapes nommées, des documents remis.
+                    </p>
+                  </div>
+                  <div className="direction-pillar">
+                    <span className="direction-pillar__label">Satisfaction</span>
+                    <p>
+                      Un véhicule rendu avec son histoire : ce qui a été signalé, ce qui a été
+                      réparé, ce qui reste à surveiller.
+                    </p>
+                  </div>
+                </div>
+
+                <DirectionFilm
+                  src={GARAGE.cheffeVideo}
+                  poster={GARAGE.cheffeVideoPoster}
+                  name={GARAGE.rendezVousNom}
+                  role={GARAGE.rendezVousRole}
+                />
+
+                <div className="direction-contact">
+                  <div>
+                    <span className="label-sm">Votre rendez-vous, c&apos;est elle</span>
+                    <p>
+                      Mme {GARAGE.rendezVousNom} vous répond au{" "}
+                      <a href={GARAGE.telRendezVousHref} className="num">
+                        {GARAGE.telephoneRendezVous}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                  <a href={GARAGE.telRendezVousHref} className="btn btn-primary">
+                    <Phone size={16} strokeWidth={2} aria-hidden="true" />
+                    Prendre rendez-vous
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
       {/* ============================ MOMENT TYPO ========================== */}
       <section id="engagement" className="section-tight statement-band">
@@ -379,7 +498,7 @@ export default async function Accueil() {
                 <a href={GARAGE.telRendezVousHref} className="link" style={{ fontWeight: 600 }}>
                   Rendez-vous : {GARAGE.telephoneRendezVous}
                 </a>{" "}
-                — {GARAGE.rendezVousNom}
+                — {GARAGE.rendezVousNom}, {GARAGE.rendezVousRole}
               </p>
 
               <p style={{ marginTop: "1rem" }}>
@@ -413,7 +532,7 @@ export default async function Accueil() {
                   {GARAGE.telephoneRendezVous}
                   <br />
                   <span className="label-sm muted" style={{ letterSpacing: "0.04em" }}>
-                    {GARAGE.rendezVousNom}
+                    {GARAGE.rendezVousNom} — {GARAGE.rendezVousRole}
                   </span>
                 </span>
               </a>

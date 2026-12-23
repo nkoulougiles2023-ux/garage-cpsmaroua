@@ -33,6 +33,7 @@ export function SiteFooter() {
             <Link href="/#prestations">Prestations</Link>
             <Link href="/#circuit">Le dossier véhicule</Link>
             <Link href="/boutique">Boutique pièces</Link>
+            <Link href="/#direction">La cheffe du garage</Link>
             <Link href="/#maison">Maison mère</Link>
             <Link href="/#contact">Contact & itinéraire</Link>
           </nav>
@@ -42,6 +43,9 @@ export function SiteFooter() {
             <a href={GARAGE.telRendezVousHref} className="num">
               Rendez-vous : {GARAGE.telephoneRendezVous}
             </a>
+            <span className="label-sm" style={{ opacity: 0.72 }}>
+              {GARAGE.rendezVousNom} — {GARAGE.rendezVousRole}
+            </span>
             <a href={GARAGE.telHref} className="num">
               Atelier : {GARAGE.telephonePrincipal}
             </a>

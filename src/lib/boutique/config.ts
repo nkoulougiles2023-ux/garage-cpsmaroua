@@ -28,6 +28,13 @@ export const GARAGE = {
   telRendezVousHref: "tel:+237655009313",
   whatsappRendezVous: "https://wa.me/237655009313",
   rendezVousNom: "Nazifa Saidou",
+  rendezVousRole: "Cheffe du garage",
+
+  /** Visuels de la cheffe du garage — fournis par la direction (20/12/2026). */
+  cheffePortrait: "/media/nazifa-saidou-portrait.webp",
+  cheffeMedaillon: "/media/nazifa-saidou-medaillon.webp",
+  cheffeVideo: "/media/nazifa-saidou-accueil.mp4",
+  cheffeVideoPoster: "/media/nazifa-saidou-accueil-poster.jpg",
 
   /** Direction — affichée en dernier. */
   telephoneDirection: "+237 693 57 79 89",
