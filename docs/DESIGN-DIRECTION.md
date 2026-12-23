@@ -104,8 +104,9 @@ Le titre de la section est un `h2` (`La confiance a un visage.`) ; le nom comple
 
 ## 8. Mise en production
 
-- Build : `npm run build` — OK (voir journal).
-- Déploiement Vercel production + vérification de la page en ligne (autoplay muet, mobile, captures) : voir le compte rendu de livraison. Dernier commit avant ce document : à compléter au moment du déploiement.
+- Build : `npm run build` — OK ; `npx tsc --noEmit` — OK.
+- Commit : `63ca442` (`feat(accueil): la cheffe du garage, portrait et film d'accueil`), poussé sur `main`, déployé en production Vercel (déploiement `garage-cpsmaroua-dzuzlc8uk`, statut **Ready**, alias `https://garage-cpsmaroua.vercel.app`).
+- Contrôle post-déploiement : la page d'accueil contenant « La confiance a un visage. » a été servie en HTTP 200 sur l'alias de production. La session de test navigateur Playwright sur la production (autoplay, contrôles, mobile) n'a pas pu être rejouée : le réseau de l'environnement est devenu injoignable (y compris `example.com`) juste après. Toute la QA interactive a été faite sur le build local avant déploiement ; refaire un passage visuel production dès retour du réseau.
 
 ---
 
