@@ -112,6 +112,7 @@ Helper unique (client + serveur + PDF) : `src/lib/utils/devis-calcul.ts` — `TA
 - `Devis` : aucun nouveau champ — `tvaPourcent`, `retenuePourcent`, `libelleRetenue`, `montantTVA`, `montantRetenue`, `montantTTC`, `netAPayer` existaient déjà et portent la nouvelle sémantique additive.
 - `Facture` : aucun nouveau champ — `tvaPourcent` / `retenuePourcent` / `libelleRetenue` portent les taux du devis.
 - `BonCommande` : `montantIR` ajouté (0 par défaut) ; `montantTVA` et `montantTTC` portent les montants cohérents.
+- **Normalisation des données** : la migration reclasse aussi en `MAIN_OEUVRE` les anciennes lignes libellées « MAIN D’OEUVRE » saisies en type `PIECE` (une seule ligne existante, sur `DEV-2026-006`, montant 0 FCFA) : `quantité 1`, `unité FORFAIT`, `prixUnitaire = montant`. Aucun montant modifié.
 - La migration a été **appliquée directement** sur la base (comme `BonCommande.lignes`), `prisma migrate deploy` butant toujours sur la dérive historique `importeBase`. `prisma generate` et le build passent ; la colonne `montantIR` et la suppression de `heures` ont été vérifiées en base.
 
 ---
@@ -211,6 +212,7 @@ Captures : `docs/devis/apercus/`
 - **Main-d’œuvre unique** : un seul montant forfaitaire par devis (pas de multiples lignes MO) ; les anciennes lignes MO multiples sont additionnées à la réouverture.
 - **Facture finale** : les pièces restent celles du picklist validé ; si le devis a été modifié sans que le picklist le soit, les pièces facturées restent les pièces réellement posées ; la main-d’œuvre suit le forfait du devis et les taxes suivent le devis.
 - **Facture payée / partiellement payée** : verrou volontaire pour ne pas altérer une comptabilité engagée.
+- Une facture `EN_ATTENTE` dont le montant payé couvre déjà le total (cas hérité) est affichée comme **payée** et verrouille aussi le devis.
 - **Anciens documents** : les devis/factures historiques sans taxes restent lisibles ; `calculerFacture` et les formules par client restent utilisés par les anciens documents hors processus. Les nouveaux devis ne lisent plus les formules de retenue du client (sauf pour préremplir les cases TVA/IR d’un profil `TVA_IR`).
 - **`heures` des picklists** : conservées pour le temps passé et la fiche d’intervention ; elles ne sont plus reportées dans les devis.
 - Le champ `DevisLigne.heures` n’existe plus en base ; sa suppression est irréversible (sauvegarde base non faite localement). Les devis existants avaient des heures nulles sauf une ligne MO à 0 FCFA.

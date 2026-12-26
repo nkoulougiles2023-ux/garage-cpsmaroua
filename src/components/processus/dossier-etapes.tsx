@@ -181,10 +181,20 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
   const devisAccepte = devis?.statut === "ACCEPTE";
   const picklists = dossier.picklists ?? [];
   const picklistsValides = picklists.filter((pk: any) => pk.statut === "SIGNE" || pk.statut === "DELIVRE");
-  const facturePartiellementPayee = Boolean(
-    facture && facture.statut !== "PROFORMA" && Number(facture.montantPaye ?? 0) > 0,
+  const factureFinalePayee = Boolean(
+    facture &&
+      (facture.statut === "PAYEE" ||
+        (facture.statut !== "PROFORMA" &&
+          Number(facture.montantTotal ?? 0) > 0 &&
+          Number(facture.montantPaye ?? 0) >= Number(facture.montantTotal ?? 0))),
   );
-  const devisVerrouille = Boolean(facture && (facture.statut === "PAYEE" || facturePartiellementPayee));
+  const facturePartiellementPayee = Boolean(
+    facture &&
+      facture.statut !== "PROFORMA" &&
+      Number(facture.montantPaye ?? 0) > 0 &&
+      !factureFinalePayee,
+  );
+  const devisVerrouille = factureFinalePayee || facturePartiellementPayee;
   const taxesDevisInit = taxesInitialesDevis(devis, dossier.vehicle?.client);
   const taxesBonInit = taxesInitialesBon(bon, devis, dossier.vehicle?.client);
   const [editionDevis, setEditionDevis] = useState(!devis);
@@ -485,7 +495,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
               )}
               {devisVerrouille && (
                 <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                  {facture?.statut === "PAYEE"
+                  {factureFinalePayee
                     ? "La facture finale est payée : le devis est verrouillé pour préserver la comptabilité."
                     : "Un paiement est déjà enregistré sur la facture finale : le devis est verrouillé pour préserver la comptabilité."}
                 </div>
@@ -690,7 +700,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                 </Badge>
                 {devisVerrouille ? (
                   <span className="text-xs text-muted-foreground">
-                    {facture?.statut === "PAYEE" ? "Facture finale payée" : "Facture finale partiellement payée"} — devis verrouillé.
+                    {factureFinalePayee ? "Facture finale payée" : "Facture finale partiellement payée"} — devis verrouillé.
                   </span>
                 ) : (
                   <span className="text-xs text-muted-foreground">
