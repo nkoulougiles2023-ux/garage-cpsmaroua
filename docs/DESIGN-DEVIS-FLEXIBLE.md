@@ -10,16 +10,16 @@
 
 ### 1.1 Le devis est modifiable
 
-- Le bouton **« Modifier le devis »** est disponible sur tout devis existant — **brouillon ou accepté** — tant que la facture finale n’est pas payée.
+- Le bouton **« Modifier le devis »** est disponible sur tout devis existant — **brouillon, accepté, ou déjà facturé et payé**. Un devis peut donc être corrigé après la fin des travaux / la facture finale si une modification est nécessaire.
 - Le formulaire se rouvre prérempli : objet, lignes, point de main-d’œuvre, cases TVA/IR, conditions.
 - **« Enregistrer les modifications »** :
   - conserve le **numéro** et le **statut** du devis (un devis accepté reste accepté) ;
   - met à jour les lignes, la main-d’œuvre et les taxes ;
   - met à jour le **bon de commande lié** (lignes, désignation, HT/TVA/IR/TTC) ;
-  - met à jour la **proforma** ou la **facture finale en attente de paiement** liée ;
-  - laisse intacte la facture finale **payée** (ou partiellement payée) : le devis est alors verrouillé avec un message explicite.
+  - met à jour la **proforma** ou la **facture finale** liée, **même déjà payée ou partiellement payée** : lignes, main-d’œuvre, taxes et total sont repris, puis le solde est recalculé ;
+  - **si le nouveau total dépasse le montant déjà payé** : la facture finale repasse `EN_ATTENTE` et le complément à encaisser est affiché ; **s’il baisse sous le montant payé** : la facture reste `PAYEE` et un **trop-perçu** est signalé dans la fiche devis. Le montant payé n’est jamais effacé.
 - Annuler restaure les valeurs enregistrées sans écriture en base.
-- Un devis accepté affiche un bandeau : « Devis accepté : vous pouvez encore le corriger… ». Un devis lié à une facture payée n’a plus de bouton Modifier.
+- Un devis accepté affiche un bandeau : « Devis accepté : vous pouvez encore le corriger… ». Si la facture finale est déjà payée/partielle, un bandeau ambre prévient que le solde sera recalculé, mais le bouton Modifier reste disponible.
 
 ### 1.2 Plus de colonne « Heures »
 
@@ -81,8 +81,8 @@ Facture finale : pièces du picklist + main-d’œuvre au forfait du devis + tax
   - les **pièces** restent issues du **picklist validé** (SIGNE ou DELIVRE), conformément au circuit documentaire ;
   - la **main-d’œuvre** facturée est le **forfait validé du devis** (une ligne « Main-d’œuvre — forfait validé au devis »). À défaut de forfait (ancien dossier), les montants de main-d’œuvre des picklists sont utilisés ;
   - la TVA et l’IR sont recalculés sur le total HT facturé, avec les taux du devis.
-- **Verrouillage** : dès qu’un paiement est enregistré sur la facture finale (statut `PAYEE` ou `EN_ATTENTE` avec `montantPaye > 0`), les boutons **Modifier le devis** et **Modifier le BC** disparaissent et le serveur refuse toute modification. La facture finale impayée (`EN_ATTENTE`, `montantPaye = 0`) reste synchronisée avec le devis.
-- La **proforma** n’est jamais verrouillée : elle suit le devis tant qu’aucune facture définitive payée n’existe.
+- **Correction après paiement** (demande du 26/12/2026) : le devis et le BC restent modifiables après la facture finale, y compris payée. La facture finale suit (lignes, main-d’œuvre, taxes, total) ; `montantPaye` est conservé ; `montantRestant = max(0, nouveau total − montantPaye)` ; statut : `PROFORMA` reste proforma, sinon `PAYEE` si `montantPaye > 0` et restant = 0, sinon `EN_ATTENTE`. La fiche devis affiche le **complément à encaisser** ou le **trop-perçu**.
+- La **proforma** suit toujours le devis/BC, sans verrou.
 
 ### Main-d’œuvre de la facture finale
 
@@ -135,6 +135,10 @@ Captures : `docs/devis/apercus/`
 - `devis-flex-9-facture-avec-pieces.png` — facture finale avec pièces du picklist et forfait MO.
 - `prod-devis-form.png`, `prod-devis-lu.png` — production : formulaire et lecture d’un devis créé avec TVA + IR.
 - `prod-devis-poste.png`, `prod-devis-edition.png`, `prod-devis-poste-apres.png` — production : devis accepté rouvert, TVA ajoutée, MO passée à 17 000, proforma et BC synchronisés à 89 820 FCFA.
+- `poste-paiement-1-lecture.png` — devis accepté, facture finale déjà payée : le devis reste modifiable, mention du recalcul du solde.
+- `poste-paiement-2-edition.png` — édition après paiement : bandeau ambre d’avertissement, ligne MO, taxes.
+- `poste-paiement-3-complement.png` — après correction à la hausse : facture repassée en attente, « Complément à encaisser : 10 550 FCFA ».
+- `poste-paiement-4-trop-percu.png` — après correction à la baisse : facture `PAYEE`, « Trop-perçu de 5 275 FCFA ».
 
 ---
 
@@ -165,12 +169,13 @@ Captures : `docs/devis/apercus/`
 - Facture finale : `FAC-2026-012`, `EN_ATTENTE`, pièces 60 000, MO 18 000, total **82 290**, restant 82 290 ; 3 lignes.
 - PDF : `MONTANT HT 78 000`, `IR (5,5 %) 4 290`, `MONTANT TTC 82 290`, `NET À PAYER 82 290`, ligne MO seule, aucune TVA.
 
-### Paiement et verrouillage (phase D)
+### Correction après paiement (phase D/F, 26/12/2026)
 
 - Facture finale `EN_ATTENTE` avec `montantPaye = 0` : **Modifier le devis visible** ; modification (MO 18 000 → 20 000, TVA ajoutée) → devis HT 80 000, TVA 15 400, IR 4 400, TTC **99 800** ; facture EN_ATTENTE suit : pièces 60 000, MO 20 000, total 99 800, TVA 19,25 %, IR 5,5 %, restant 99 800.
-- Paiement partiel (5 000) : bouton Modifier disparu, mention « Facture finale partiellement payée — devis verrouillé » ; serveur refuse.
-- Facture `PAYEE` : bouton Modifier absent, mention « Facture finale payée — devis verrouillé ».
-- BC : mêmes règles (bouton Modifier le BC masqué et refus serveur dès paiement sur facture finale).
+- **Devis déjà payé** (facture `PAYEE`, payé 42 200, total 42 200 ; 1 pièce 30 000 + MO 10 000 + IR 5,5 %) : **Modifier le devis** reste visible, bandeau ambre « La facture finale est déjà payée… ». MO portée à 20 000 → devis HT 50 000, IR 2 750, TTC **52 750** ; BC synchronisé ; facture : `EN_ATTENTE`, total 52 750, payé 42 200, restant **10 550** ; la fiche affiche « Complément à encaisser : 10 550 FCFA ».
+- Deuxième correction : MO ramenée à 5 000 → total **36 925** (payé 42 200) ; facture : `PAYEE`, total 36 925, restant 0 ; la fiche affiche « **Trop-perçu de 5 275 FCFA** ». Le bouton Modifier reste disponible.
+- Modification du **BC** après paiement : PU pièce 30 000 → 31 000 (MO 5 000) → devis et BC HT 36 000, IR 1 980, TTC **37 980** ; facture `PAYEE`, total 37 980, payé 42 200, restant 0 ; PDF facture 200 avec `MONTANT HT 36 000`, `IR (5,5 %) 1 980`, `MONTANT TTC 37 980`.
+- Vérification UI après rechargement : bandeaux « facture finale payée / partiellement payée — le devis reste modifiable », complément et trop-perçu visibles, 0 erreur console.
 
 ### Modification du BC après proforma (phase E)
 
@@ -194,7 +199,7 @@ Captures : `docs/devis/apercus/`
 | `prisma/schema.prisma` | `DevisLigne.heures` retirée ; `BonCommande.montantIR` ajouté |
 | `prisma/migrations/20261226000000_devis_sans_heures_taxes_ir/migration.sql` | migration additive / retrait heures |
 | `src/lib/utils/devis-calcul.ts` | taux 19,25 % / 5,5 %, calculs additifs, helpers d’activation |
-| `src/lib/actions/processus.ts` | devis modifiable + synchronisation BC/proforma/facture ; BC MO + TVA/IR ; facture finale MO forfait + taxes ; verrouillage paiement |
+| `src/lib/actions/processus.ts` | devis/BC modifiables + synchronisation BC/proforma/facture (y compris payée) ; BC MO + TVA/IR ; facture finale MO forfait + taxes ; recalcul du solde |
 | `src/components/processus/dossier-etapes.tsx` | formulaire devis sans heures, pied MO, cases TVA/IR, lecture, boutons Modifier/Annuler, BC aligné |
 | `src/lib/pdf/cps/document-commercial.tsx` | ligne MO au pied, IR positif si taxes ajoutées, TVA/IR conditionnels, pourcentages à virgule |
 | `src/lib/pdf/cps/devis.tsx` | séparation lignes régulières / forfait MO, `taxesAjoutees` |
@@ -211,8 +216,8 @@ Captures : `docs/devis/apercus/`
 - **Taux fixes** : 19,25 % et 5,5 % ne sont pas modifiables au clavier ; ce sont les taux demandés. Les taux stockés restent `19.25` / `5.5` ou `0`.
 - **Main-d’œuvre unique** : un seul montant forfaitaire par devis (pas de multiples lignes MO) ; les anciennes lignes MO multiples sont additionnées à la réouverture.
 - **Facture finale** : les pièces restent celles du picklist validé ; si le devis a été modifié sans que le picklist le soit, les pièces facturées restent les pièces réellement posées ; la main-d’œuvre suit le forfait du devis et les taxes suivent le devis.
-- **Facture payée / partiellement payée** : verrou volontaire pour ne pas altérer une comptabilité engagée.
-- Une facture `EN_ATTENTE` dont le montant payé couvre déjà le total (cas hérité) est affichée comme **payée** et verrouille aussi le devis.
+- **Correction après paiement** : autorisée à la demande du contrôleur. La facture finale est mise à jour et son solde recalculé ; les paiements existants restent attachés. Un **trop-perçu** est affiché mais aucune note d’avoir n’est générée automatiquement. Si le nouveau total dépasse le montant payé, la facture repasse `EN_ATTENTE` pour le complément.
+- Une facture `EN_ATTENTE` dont le montant payé couvre déjà le total (cas hérité) est affichée comme **payée** et reste corrigeable comme toute facture payée.
 - **Anciens documents** : les devis/factures historiques sans taxes restent lisibles ; `calculerFacture` et les formules par client restent utilisés par les anciens documents hors processus. Les nouveaux devis ne lisent plus les formules de retenue du client (sauf pour préremplir les cases TVA/IR d’un profil `TVA_IR`).
 - **`heures` des picklists** : conservées pour le temps passé et la fiche d’intervention ; elles ne sont plus reportées dans les devis.
 - Le champ `DevisLigne.heures` n’existe plus en base ; sa suppression est irréversible (sauvegarde base non faite localement). Les devis existants avaient des heures nulles sauf une ligne MO à 0 FCFA.

@@ -12,7 +12,7 @@ import {
 } from "@/lib/utils/numbering";
 import { genererNumeroFacturePourClient } from "@/lib/facturation";
 import { calculerTotauxAjoutes, LIBELLE_IR_DEVIS, TAUX_IR_DEVIS, TAUX_TVA_DEVIS } from "@/lib/utils/devis-calcul";
-import { EtapeProcessus, Prisma, Role, SourceBonCommande, StatutPanne, TypeLigneDevis, TypeVehicule } from "@prisma/client";
+import { EtapeProcessus, Prisma, Role, SourceBonCommande, StatutFacture, StatutPanne, TypeLigneDevis, TypeVehicule } from "@prisma/client";
 
 const ROLES_RECEPTION: Role[] = [Role.ADMIN, Role.RECEPTIONNISTE];
 const ROLES_ATELIER: Role[] = [Role.ADMIN, Role.CONTROLEUR, Role.RECEPTIONNISTE];
@@ -530,6 +530,22 @@ function nombre(valeur: unknown, defaut = 0): number {
   return Number.isFinite(n) ? n : defaut;
 }
 
+/**
+ * Après correction d'un devis / d'un BC, la facture finale suit toujours.
+ * - proforma : reste proforma ;
+ * - facture soldée et nouveau total couvert par les paiements : payée ;
+ * - sinon (complément dû, ou facture en attente) : en attente.
+ */
+function statutFactureApresCorrection(
+  statutActuel: StatutFacture,
+  montantTotal: number,
+  montantPaye: number,
+): StatutFacture {
+  if (statutActuel === StatutFacture.PROFORMA) return StatutFacture.PROFORMA;
+  const restant = Math.max(0, montantTotal - montantPaye);
+  return montantPaye > 0 && restant === 0 ? StatutFacture.PAYEE : StatutFacture.EN_ATTENTE;
+}
+
 export async function enregistrerDevis(ordreId: string, data: unknown) {
   const acces = await exigerRole([Role.ADMIN, Role.CONTROLEUR], "dossier.devis");
   if (!acces.ok) return { error: acces.error };
@@ -607,13 +623,6 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
     },
   });
   if (!ordre) return { error: "Dossier introuvable." };
-  const paiementFactureFinale =
-    ordre.facture &&
-    ordre.facture.statut !== "PROFORMA" &&
-    (ordre.facture.montantPaye ?? 0) > 0;
-  if (ordre.facture && (ordre.facture.statut === "PAYEE" || paiementFactureFinale)) {
-    return { error: "Un paiement est déjà enregistré sur la facture finale : le devis ne peut plus être modifié." };
-  }
 
   // Les deux taxes sont optionnelles, décidées par le contrôleur dans le devis.
   const tvaActive = d.tvaActive === true || d.tvaActive === "true";
@@ -711,12 +720,19 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
       });
     }
 
-    // Une proforma ou une facture finale non payée suivent le devis corrigé.
-    if (ordre.facture && (ordre.facture.statut === "PROFORMA" || ordre.facture.statut === "EN_ATTENTE")) {
+    // La proforma ou la facture finale (même déjà payée) suit le devis corrigé :
+    // le solde est recalculé et la facture repasse « en attente » s'il reste un complément.
+    if (ordre.facture) {
       const montantPaye = ordre.facture.montantPaye ?? 0;
+      const statutFacture = statutFactureApresCorrection(
+        ordre.facture.statut,
+        totaux.montantTTC,
+        montantPaye,
+      );
       await tx.facture.update({
         where: { id: ordre.facture.id },
         data: {
+          statut: statutFacture,
           lignes: lignesFacture as unknown as Prisma.InputJsonValue,
           montantPieces,
           montantMainOeuvre: montantMainOeuvreTotal,
@@ -788,13 +804,6 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
   });
   if (!ordre) return { error: "Dossier introuvable." };
   const existant = ordre.bonsCommande[0];
-  const paiementFactureFinale =
-    ordre.facture &&
-    ordre.facture.statut !== "PROFORMA" &&
-    (ordre.facture.montantPaye ?? 0) > 0;
-  if (ordre.facture && (ordre.facture.statut === "PAYEE" || paiementFactureFinale)) {
-    return { error: "Un paiement est déjà enregistré sur la facture finale : le bon de commande ne peut plus être modifié." };
-  }
 
   /**
    * Le bon de commande est le document qui formalise le périmètre validé par le
@@ -1031,12 +1040,18 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
             },
           });
 
-      // Proforma ou facture finale non payée : elles suivent le BC / devis validé.
-      if (ordre.facture && (ordre.facture.statut === "PROFORMA" || ordre.facture.statut === "EN_ATTENTE")) {
+      // Proforma ou facture finale (même déjà payée) : elles suivent le BC / devis validé.
+      if (ordre.facture) {
         const montantPaye = ordre.facture.montantPaye ?? 0;
+        const statutFacture = statutFactureApresCorrection(
+          ordre.facture.statut,
+          montantTTC,
+          montantPaye,
+        );
         await tx.facture.update({
           where: { id: ordre.facture.id },
           data: {
+            statut: statutFacture,
             lignes: lignesFacture as unknown as Prisma.InputJsonValue,
             montantPieces: montantPiecesFacture,
             montantMainOeuvre: montantMainOeuvreFacture,

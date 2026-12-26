@@ -70,7 +70,7 @@ PRODUCT.md                # Vérité produit (impeccable)
 - Authentification publique : `/connexion`, `/inscription` (création de compte CLIENT), `/mot-de-passe-oublie` (vérification e-mail + téléphone, jeton HMAC 20 min), `/mon-compte` (changement de mot de passe connecté). Détails : `docs/COMPTES-ET-ACCES.md`.
 - Admin : réinitialisation d'un mot de passe depuis `/utilisateurs` (bouton « Mot de passe »).
 - Taux main-d'œuvre configuré : `10 000 FCFA/h` (`src/lib/constants.ts`)
-- **Devis / BC (26/12/2026)** : le devis client est **modifiable** (brouillon ou accepté) tant que la facture finale n'est pas payée ; ses corrections suivent BC, proforma et facture en attente. La main-d'œuvre est une **ligne de pied forfaitaire, prix unique sans heures** ; `DevisLigne.heures` a été supprimée. **TVA 19,25 %** et **IR 5,5 %** sont deux options à cocher, calculées sur le HT (lignes + MO) et ajoutées au TTC ; décochées, elles disparaissent de tous les documents. Voir `docs/DESIGN-DEVIS-FLEXIBLE.md`.
+- **Devis / BC (26/12/2026)** : le devis client est **modifiable à tout moment**, y compris après travaux / facture finale / paiement ; ses corrections suivent BC, proforma et facture finale. Après paiement, la facture suit et son solde est recalculé : total > payé → `EN_ATTENTE` avec complément ; total < payé → trop-perçu signalé. La main-d'œuvre est une **ligne de pied forfaitaire, prix unique sans heures** ; `DevisLigne.heures` a été supprimée. **TVA 19,25 %** et **IR 5,5 %** sont deux options à cocher, calculées sur le HT (lignes + MO) et ajoutées au TTC ; décochées, elles disparaissent de tous les documents. Voir `docs/DESIGN-DEVIS-FLEXIBLE.md`.
 
 ## Site public — monde visuel
 

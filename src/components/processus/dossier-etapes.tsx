@@ -194,7 +194,17 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
       Number(facture.montantPaye ?? 0) > 0 &&
       !factureFinalePayee,
   );
-  const devisVerrouille = factureFinalePayee || facturePartiellementPayee;
+  const tropPercu =
+    facture && facture.statut !== "PROFORMA"
+      ? Math.max(0, Number(facture.montantPaye ?? 0) - Number(facture.montantTotal ?? 0))
+      : 0;
+  const complementFacture =
+    facture &&
+    facture.statut === "EN_ATTENTE" &&
+    Number(facture.montantPaye ?? 0) > 0 &&
+    Number(facture.montantRestant ?? 0) > 0
+      ? Number(facture.montantRestant ?? 0)
+      : 0;
   const taxesDevisInit = taxesInitialesDevis(devis, dossier.vehicle?.client);
   const taxesBonInit = taxesInitialesBon(bon, devis, dossier.vehicle?.client);
   const [editionDevis, setEditionDevis] = useState(!devis);
@@ -480,7 +490,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                 <Download className="mr-1 h-4 w-4" /> PDF
               </Button>
             )}
-            {devis && !editionDevis && peut("dossier.devis") && !devisVerrouille && (
+            {devis && !editionDevis && peut("dossier.devis") && (
               <Button variant="outline" size="sm" onClick={ouvrirEditionDevis}>Modifier le devis</Button>
             )}
           </div>
@@ -488,16 +498,16 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
         <CardContent>
           {editionDevis ? (
             <div className="space-y-4">
-              {devisAccepte && !devisVerrouille && (
+              {devisAccepte && (
                 <div className="rounded-lg border border-emerald-300/60 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-200">
-                  Devis accepté : vous pouvez encore le corriger. Le statut accepté est conservé ; le bon de commande, la proforma et la facture en attente liés suivent automatiquement.
+                  Devis accepté : vous pouvez encore le corriger. Le statut accepté est conservé ; le bon de commande, la proforma et la facture finale liés suivent automatiquement.
                 </div>
               )}
-              {devisVerrouille && (
+              {(factureFinalePayee || facturePartiellementPayee) && (
                 <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                   {factureFinalePayee
-                    ? "La facture finale est payée : le devis est verrouillé pour préserver la comptabilité."
-                    : "Un paiement est déjà enregistré sur la facture finale : le devis est verrouillé pour préserver la comptabilité."}
+                    ? `La facture finale est déjà payée (${Number(facture?.montantPaye ?? 0).toLocaleString("fr-FR")} FCFA). Vous pouvez tout de même corriger le devis : la facture finale suit et son solde est recalculé. Un complément pourra être dû.`
+                    : `Un paiement partiel de ${Number(facture?.montantPaye ?? 0).toLocaleString("fr-FR")} FCFA est déjà enregistré sur la facture finale. Vous pouvez corriger le devis : la facture finale suit et son solde est recalculé.`}
                 </div>
               )}
               <div className="space-y-1.5">
@@ -698,14 +708,14 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                 <Badge variant="outline" className={devisAccepte ? "border-emerald-300 text-emerald-700" : ""}>
                   {devisAccepte ? "Accepté" : "Brouillon"}
                 </Badge>
-                {devisVerrouille ? (
+                {factureFinalePayee || facturePartiellementPayee ? (
                   <span className="text-xs text-muted-foreground">
-                    {factureFinalePayee ? "Facture finale payée" : "Facture finale partiellement payée"} — devis verrouillé.
+                    {factureFinalePayee ? "Facture finale payée" : "Facture finale partiellement payée"} — le devis reste modifiable ; la facture finale suit et son solde est recalculé.
                   </span>
                 ) : (
                   <span className="text-xs text-muted-foreground">
                     {devisAccepte
-                      ? `Modifiable : les modifications conservent l'acceptation et mettent à jour le BC${facture ? (facture.statut === "PROFORMA" ? " et la proforma liés." : " et la facture en attente liés.") : " lié."}`
+                      ? `Modifiable : les modifications conservent l'acceptation et mettent à jour le BC${facture ? (facture.statut === "PROFORMA" ? " et la proforma liés." : " et la facture finale liés.") : " lié."}`
                       : "Modifiable à tout moment avant la facture finale."}
                   </span>
                 )}
@@ -794,6 +804,19 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                   )}
                 </div>
               </div>
+              {tropPercu > 0 && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  Trop-perçu de <strong>{tropPercu.toLocaleString("fr-FR")} FCFA</strong> sur la facture finale
+                  ({Number(facture?.montantPaye ?? 0).toLocaleString("fr-FR")} FCFA payés pour un total de{" "}
+                  {Number(facture?.montantTotal ?? 0).toLocaleString("fr-FR")} FCFA). À régulariser avec la caisse.
+                </div>
+              )}
+              {complementFacture > 0 && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  Complément à encaisser sur la facture finale : <strong>{complementFacture.toLocaleString("fr-FR")} FCFA</strong>{" "}
+                  (facture repassée en attente après la correction).
+                </div>
+              )}
               {devis.conditions && (
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   <span className="font-semibold text-foreground">Conditions : </span>
@@ -830,12 +853,18 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
         <CardContent>
           {bon && !editionBon ? (
             <div className="space-y-4 text-sm">
+              {(factureFinalePayee || facturePartiellementPayee) && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  {factureFinalePayee ? "Facture finale déjà payée" : "Facture finale partiellement payée"} : le BC reste modifiable.
+                  Le devis et la facture finale suivront ; le solde de la facture sera recalculé.
+                </div>
+              )}
               {!devisAccepte && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                   <span>
                     Bon de commande enregistré sans devis validé. Modifiez-le pour créer automatiquement le devis client validé à partir de ses lignes.
                   </span>
-                  {peut("dossier.bc") && !devisVerrouille && (
+                  {peut("dossier.bc") && (
                     <Button variant="outline" size="sm" onClick={() => setEditionBon(true)}>Régulariser le BC</Button>
                   )}
                 </div>
@@ -929,7 +958,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                   {devisAccepte && <span className="text-xs text-muted-foreground">Devis accepté · proforma possible</span>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {peut("dossier.bc") && !devisVerrouille && (
+                  {peut("dossier.bc") && (
                     <Button variant="outline" size="sm" onClick={() => setEditionBon(true)}>Modifier le BC</Button>
                   )}
                   {bon.fichierNom ? (
@@ -951,6 +980,12 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                 s&apos;il n&apos;existe pas, ou met à jour le devis existant avec les lignes, la main-d&apos;œuvre
                 et les taxes optionnelles ci-dessous.
               </div>
+              {(factureFinalePayee || facturePartiellementPayee) && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  {factureFinalePayee ? "La facture finale est déjà payée" : "Un paiement partiel est déjà enregistré sur la facture finale"}.
+                  Vous pouvez corriger le BC : le devis, la proforma et la facture finale suivront ; le solde de la facture sera recalculé.
+                </div>
+              )}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Champ label="N° bon de commande (auto si vide)" id="bcNumero" value={bc.numero} onChange={(v) => setBc((p) => ({ ...p, numero: v }))} />
                 <Champ label="Date commande" id="bcDate" type="date" value={bc.dateBon} onChange={(v) => setBc((p) => ({ ...p, dateBon: v, dateCommande: v }))} />
