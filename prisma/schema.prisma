@@ -618,6 +618,8 @@ model BonCommande {
   coutUnitaire      Int?
   montantHT         Int?
   montantTVA        Int?
+  /// IR optionnel (5,5 %) ajouté au total du bon de commande, au choix du contrôleur.
+  montantIR         Int               @default(0)
   montantTTC        Int?
   /// Lignes de travaux / pièces validées par le client (BC produit par le garage).
   lignes            Json?
@@ -812,7 +814,6 @@ model DevisLigne {
   unite          String?
   prixUnitaire   Int            @default(0)
   remisePourcent Float?
-  heures         Decimal?
   montant        Int            @default(0)
 
   @@index([devisId, ordre])

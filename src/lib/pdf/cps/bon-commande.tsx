@@ -33,7 +33,8 @@ export function BonCommandePdf({ data }: { data: any }) {
   const vehicle = or.vehicle ?? {};
   const devis = bon.devis ?? {};
 
-  const lignes: {
+  const lignesToutes: {
+    type: string;
     reference?: string | null;
     designation: string;
     quantite: number;
@@ -43,6 +44,7 @@ export function BonCommandePdf({ data }: { data: any }) {
   }[] =
     Array.isArray(bon.lignes) && bon.lignes.length > 0
       ? bon.lignes.map((l: any) => ({
+          type: String(l.type ?? "PIECE"),
           reference: l.reference ?? null,
           designation: String(l.designation ?? "—"),
           quantite: Number(l.quantite ?? 1),
@@ -52,6 +54,7 @@ export function BonCommandePdf({ data }: { data: any }) {
         }))
       : [
           {
+            type: "PIECE",
             reference: bon.reference ?? null,
             designation: bon.designation || devis.objet || bon.objet || "—",
             quantite: Number(bon.quantite ?? 1),
@@ -61,11 +64,16 @@ export function BonCommandePdf({ data }: { data: any }) {
           },
         ];
 
-  const totalLignes = lignes.reduce((somme, l) => somme + l.montant, 0);
-  const aDesLignes = Array.isArray(bon.lignes) && bon.lignes.length > 0;
+  const lignes = lignesToutes.filter((ligne) => ligne.type !== "MAIN_OEUVRE");
+  const mainOeuvreMontant = lignesToutes
+    .filter((ligne) => ligne.type === "MAIN_OEUVRE")
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  const totalLignes = lignesToutes.reduce((somme, l) => somme + l.montant, 0);
+  const aDesLignes = lignesToutes.length > 0;
   const montantHT = aDesLignes ? totalLignes : Number(bon.montantHT ?? totalLignes);
   const montantTVA = Number(bon.montantTVA ?? 0);
-  const montantTTC = Number(bon.montantTTC ?? bon.montant ?? montantHT + montantTVA);
+  const montantIR = Number(bon.montantIR ?? 0);
+  const montantTTC = Number(bon.montantTTC ?? bon.montant ?? montantHT + montantTVA + montantIR);
 
   const nomClient = `${client.prenom ?? ""} ${client.nom ?? ""}`.trim() || "Nom & signature";
   const dateValidation = bon.dateSignature ?? bon.dateCommande;
@@ -123,12 +131,27 @@ export function BonCommandePdf({ data }: { data: any }) {
                   <Text style={[s.td, { width: "13%", textAlign: "right" }]}>{formater(ligne.montant)}</Text>
                 </View>
               ))}
+              {mainOeuvreMontant > 0 ? (
+                <View style={[s.row, { backgroundColor: "#f4f2ec" }]}>
+                  <Text style={[s.td, { width: "14%" }]}>—</Text>
+                  <Text style={[s.td, { width: "44%", fontFamily: "Helvetica-Bold" }]}>Main-d&apos;œuvre</Text>
+                  <Text style={[s.td, { width: "8%", textAlign: "right" }]}>—</Text>
+                  <Text style={[s.td, { width: "8%", textAlign: "center" }]}>—</Text>
+                  <Text style={[s.td, { width: "13%", textAlign: "right" }]}>—</Text>
+                  <Text style={[s.td, { width: "13%", textAlign: "right" }]}>{formater(mainOeuvreMontant)}</Text>
+                </View>
+              ) : null}
             </View>
           </View>
 
           <View style={{ alignSelf: "flex-end", width: 280 }}>
             <View style={s.total}><Text style={s.totalLabel}>Total HT</Text><Text style={s.totalValue}>{formater(montantHT)} FCFA</Text></View>
-            <View style={s.total}><Text style={s.totalLabel}>TVA</Text><Text style={s.totalValue}>{formater(montantTVA)} FCFA</Text></View>
+            {montantTVA > 0 ? (
+              <View style={s.total}><Text style={s.totalLabel}>TVA (19,25 %)</Text><Text style={s.totalValue}>{formater(montantTVA)} FCFA</Text></View>
+            ) : null}
+            {montantIR > 0 ? (
+              <View style={s.total}><Text style={s.totalLabel}>IR (5,5 %)</Text><Text style={s.totalValue}>{formater(montantIR)} FCFA</Text></View>
+            ) : null}
             <View style={[s.total, { borderTopWidth: 1, borderTopColor: "#111111" }]}>
               <Text style={[s.totalLabel, { fontFamily: "Helvetica-Bold", fontSize: 9 }]}>Total TTC</Text>
               <Text style={[s.totalValue, { fontSize: 9.2 }]}>{formater(montantTTC)} FCFA</Text>

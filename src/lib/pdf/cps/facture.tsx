@@ -1,6 +1,6 @@
 import React from "react";
 import { DocumentCommercial, type DocumentCommercialData } from "./document-commercial";
-import { calculerFacture } from "@/lib/utils/facture-calcul";
+import { calculerTotauxAjoutes, LIBELLE_IR_DEVIS } from "@/lib/utils/devis-calcul";
 
 function lignesDe(value: unknown): any[] {
   return Array.isArray(value) ? value : [];
@@ -12,15 +12,20 @@ export function FactureProcessusPdf({ data }: { data: any }) {
   const vehicle = or.vehicle ?? {};
   const client = vehicle.client ?? {};
   const proforma = facture.__proforma === true || facture.statut === "PROFORMA";
-  const lignes = lignesDe(facture.lignes);
-  const totalLignes = lignes.reduce((somme, ligne) => somme + Number(ligne.montant ?? 0), 0);
-  const calcul = calculerFacture({
-    formule: client.formuleFacturation,
-    montantTotal: totalLignes || facture.montantTotal || 0,
-    tvaPourcent: facture.tvaPourcent ?? client.tvaPourcent ?? 0,
-    retenuePourcent: facture.retenuePourcent ?? client.retenuePourcent ?? 0,
-    libelleRetenue: facture.libelleRetenue ?? client.libelleRetenue ?? "IR",
-  });
+  const toutesLignes = lignesDe(facture.lignes);
+  const lignes = toutesLignes.filter((ligne: any) => ligne.type !== "MAIN_OEUVRE");
+  const totalLignes = toutesLignes.reduce((somme, ligne) => somme + Number(ligne.montant ?? 0), 0);
+  const baseHT = totalLignes > 0 ? totalLignes : Number(facture.montantTotal ?? 0);
+  const mainOeuvreMontant = toutesLignes.length
+    ? toutesLignes
+        .filter((ligne: any) => ligne.type === "MAIN_OEUVRE")
+        .reduce((somme, ligne) => somme + Number(ligne.montant ?? 0), 0)
+    : Number(facture.montantMainOeuvre ?? 0);
+  const tvaPourcent = Number(facture.tvaPourcent ?? 0);
+  const retenuePourcent = Number(facture.retenuePourcent ?? 0);
+  const libelleRetenue = facture.libelleRetenue ?? LIBELLE_IR_DEVIS;
+  // TVA et IR sont les taxes optionnelles décidées dans le devis : ajoutées au total.
+  const totaux = calculerTotauxAjoutes(baseHT, tvaPourcent, retenuePourcent);
   const numero = proforma ? facture.proformaNumero ?? facture.numeroFacture : facture.numeroFacture;
   const date = proforma ? facture.dateProforma ?? facture.dateEmission : facture.dateEmission;
   const bon = or.bonsCommande?.[0] ?? null;
@@ -60,14 +65,16 @@ export function FactureProcessusPdf({ data }: { data: any }) {
       prixUnitaire: Number(ligne.prixUnitaire ?? 0),
       montant: Number(ligne.montant ?? 0),
     })),
-    montantHT: calcul.montantHT,
-    montantTVA: calcul.tva,
-    tvaPourcent: facture.tvaPourcent ?? client.tvaPourcent,
-    montantRetenue: calcul.retenue,
-    retenuePourcent: facture.retenuePourcent ?? client.retenuePourcent,
-    libelleRetenue: facture.libelleRetenue ?? client.libelleRetenue,
-    montantTTC: calcul.montantTTC ?? calcul.netAPayer,
-    netAPayer: calcul.netAPayer,
+    mainOeuvreMontant,
+    taxesAjoutees: true,
+    montantHT: totaux.montantHT,
+    montantTVA: totaux.tva,
+    tvaPourcent,
+    montantRetenue: totaux.ir,
+    retenuePourcent,
+    libelleRetenue,
+    montantTTC: totaux.montantTTC,
+    netAPayer: totaux.netAPayer,
     conditions: proforma
       ? "Cette facture proforma ne vaut pas encaissement. Elle devient définitive après validation et exécution des travaux."
       : client.modePaiement

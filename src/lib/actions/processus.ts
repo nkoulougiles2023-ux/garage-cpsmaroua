@@ -11,7 +11,7 @@ import {
   generateNumeroOR,
 } from "@/lib/utils/numbering";
 import { genererNumeroFacturePourClient } from "@/lib/facturation";
-import { calculerFacture } from "@/lib/utils/facture-calcul";
+import { calculerTotauxAjoutes, LIBELLE_IR_DEVIS, TAUX_IR_DEVIS, TAUX_TVA_DEVIS } from "@/lib/utils/devis-calcul";
 import { EtapeProcessus, Prisma, Role, SourceBonCommande, StatutPanne, TypeLigneDevis, TypeVehicule } from "@prisma/client";
 
 const ROLES_RECEPTION: Role[] = [Role.ADMIN, Role.RECEPTIONNISTE];
@@ -476,7 +476,6 @@ export async function getDossierById(ordreId: string) {
             lignes: ordre.devis.lignes.map((ligne) => ({
               ...ligne,
               quantite: Number(ligne.quantite),
-              heures: ligne.heures ? Number(ligne.heures) : null,
             })),
           }
         : null,
@@ -518,7 +517,6 @@ type LigneEntree = {
   quantite?: unknown;
   prixUnitaire?: unknown;
   remisePourcent?: unknown;
-  heures?: unknown;
 };
 
 function typeLigne(valeur: unknown): TypeLigneDevis {
@@ -538,98 +536,227 @@ export async function enregistrerDevis(ordreId: string, data: unknown) {
   const d = (data ?? {}) as Record<string, unknown>;
   const lignesBrutes = Array.isArray(d.lignes) ? (d.lignes as LigneEntree[]) : [];
 
+  // Les lignes régulières n'ont plus d'heures : la main-d'œuvre est une ligne
+  // forfaitaire unique, saisie par son PRIX seulement, ajoutée en bas du devis.
+  let mainOeuvreDepuisLignes = 0;
   const lignes = lignesBrutes
     .filter((ligne) => texte(ligne.designation))
-    .map((ligne, index) => {
+    .map((ligne) => {
       const quantite = Math.max(0, nombre(ligne.quantite, 1));
       const prixUnitaire = Math.max(0, Math.round(nombre(ligne.prixUnitaire, 0)));
       const remise = Math.min(100, Math.max(0, nombre(ligne.remisePourcent, 0)));
       const montant = Math.round(quantite * prixUnitaire * (1 - remise / 100));
+      const type = typeLigne(ligne.type);
+      if (type === TypeLigneDevis.MAIN_OEUVRE) mainOeuvreDepuisLignes += montant;
       return {
-        ordre: index,
-        type: typeLigne(ligne.type),
-        designation: String(ligne.designation).trim(),
-        reference: texte(ligne.reference),
+        type,
+        designation: String(ligne.designation).trim().slice(0, 300),
+        reference: texte(ligne.reference)?.slice(0, 100) ?? null,
         quantite,
+        unite: texte((ligne as Record<string, unknown>).unite) ?? (type === TypeLigneDevis.MAIN_OEUVRE ? "FORFAIT" : "UNIT"),
         prixUnitaire,
         remisePourcent: remise || null,
-        heures: ligne.heures === undefined || ligne.heures === null || ligne.heures === "" ? null : nombre(ligne.heures),
         montant,
       };
-    });
+    })
+    .filter((ligne) => ligne.type !== TypeLigneDevis.MAIN_OEUVRE);
 
-  if (lignes.length === 0) return { error: "Ajoutez au moins une ligne au devis." };
+  const mainOeuvreSaisie =
+    d.mainOeuvre === undefined || d.mainOeuvre === null || d.mainOeuvre === ""
+      ? null
+      : Math.max(0, Math.round(nombre(d.mainOeuvre, 0)));
+  const montantMainOeuvre = mainOeuvreSaisie ?? mainOeuvreDepuisLignes;
+
+  const lignesFinales: {
+    ordre: number;
+    type: TypeLigneDevis;
+    designation: string;
+    reference: string | null;
+    quantite: number;
+    unite: string | null;
+    prixUnitaire: number;
+    remisePourcent: number | null;
+    montant: number;
+  }[] = lignes.map((ligne, index) => ({ ...ligne, ordre: index }));
+
+  if (montantMainOeuvre > 0) {
+    lignesFinales.push({
+      ordre: lignesFinales.length,
+      type: TypeLigneDevis.MAIN_OEUVRE,
+      designation: "Main-d'œuvre",
+      reference: null,
+      quantite: 1,
+      unite: "FORFAIT",
+      prixUnitaire: montantMainOeuvre,
+      remisePourcent: null,
+      montant: montantMainOeuvre,
+    });
+  }
+
+  if (lignesFinales.length === 0) {
+    return { error: "Ajoutez au moins une ligne ou le montant de la main-d'œuvre." };
+  }
 
   const ordre = await db.ordreReparation.findUnique({
     where: { id: ordreId },
-    include: { vehicle: { include: { client: true } }, devis: true },
+    include: {
+      vehicle: { include: { client: true } },
+      devis: { include: { lignes: { orderBy: { ordre: "asc" } } } },
+      facture: true,
+      bonsCommande: { orderBy: { createdAt: "desc" } },
+    },
   });
   if (!ordre) return { error: "Dossier introuvable." };
-  if (ordre.devis?.statut === "ACCEPTE") {
-    return { error: "Le devis est déjà accepté : créez une révision depuis l'espace dossier." };
+  const paiementFactureFinale =
+    ordre.facture &&
+    ordre.facture.statut !== "PROFORMA" &&
+    (ordre.facture.montantPaye ?? 0) > 0;
+  if (ordre.facture && (ordre.facture.statut === "PAYEE" || paiementFactureFinale)) {
+    return { error: "Un paiement est déjà enregistré sur la facture finale : le devis ne peut plus être modifié." };
   }
 
-  const client = ordre.vehicle.client;
-  const totalLignes = lignes.reduce((somme, ligne) => somme + ligne.montant, 0);
-  const tvaPourcent = nombre(d.tvaPourcent ?? client.tvaPourcent ?? 0);
-  const retenuePourcent = nombre(d.retenuePourcent ?? client.retenuePourcent ?? 0);
-  const libelleRetenue = texte(d.libelleRetenue) ?? client.libelleRetenue ?? "IR";
-  const calcul = calculerFacture({
-    formule: client.formuleFacturation ?? "STANDARD",
-    montantTotal: totalLignes,
-    tvaPourcent,
-    retenuePourcent,
-    libelleRetenue,
-  });
+  // Les deux taxes sont optionnelles, décidées par le contrôleur dans le devis.
+  const tvaActive = d.tvaActive === true || d.tvaActive === "true";
+  const irActive = d.irActive === true || d.irActive === "true";
+  const tvaPourcent = tvaActive ? TAUX_TVA_DEVIS : 0;
+  const retenuePourcent = irActive ? TAUX_IR_DEVIS : 0;
+  const totalLignes = lignesFinales.reduce((somme, ligne) => somme + ligne.montant, 0);
+  const totaux = calculerTotauxAjoutes(totalLignes, tvaPourcent, retenuePourcent);
 
-  const montantPieces = lignes
+  const montantPieces = lignesFinales
     .filter((ligne) => ligne.type === TypeLigneDevis.PIECE || ligne.type === TypeLigneDevis.FOURNITURE)
     .reduce((somme, ligne) => somme + ligne.montant, 0);
-  const montantMainOeuvre = lignes
+  const montantMainOeuvreTotal = lignesFinales
     .filter((ligne) => ligne.type === TypeLigneDevis.MAIN_OEUVRE || ligne.type === TypeLigneDevis.SERVICE)
     .reduce((somme, ligne) => somme + ligne.montant, 0);
-  const validiteJours = Math.max(1, entier(d.validiteJours ?? 30, 30));
-  const dateValidite = dateOuNull(d.dateValidite) ?? new Date(Date.now() + validiteJours * 86400000);
+  const validiteJours = Math.max(1, entier(d.validiteJours ?? ordre.devis?.validiteJours ?? 30, 30));
+  const dateDevis = dateOuNull(d.dateDevis) ?? ordre.devis?.dateDevis ?? new Date();
+  const dateValidite =
+    dateOuNull(d.dateValidite) ??
+    ordre.devis?.dateValidite ??
+    new Date(dateDevis.getTime() + validiteJours * 86400000);
   const donnees = {
-    dateDevis: dateOuNull(d.dateDevis) ?? new Date(),
+    dateDevis,
     dateValidite,
     validiteJours,
-    statut: "BROUILLON" as const,
+    statut: ordre.devis?.statut ?? ("BROUILLON" as const),
     objet: texte(d.objet),
     notes: texte(d.notes),
     conditions: texte(d.conditions),
     tvaPourcent,
     retenuePourcent,
-    libelleRetenue,
-    montantHT: calcul.montantHT,
-    montantTVA: calcul.tva,
-    montantRetenue: calcul.retenue,
-    montantTTC: calcul.montantTTC ?? calcul.netAPayer,
-    netAPayer: calcul.netAPayer,
+    libelleRetenue: irActive ? LIBELLE_IR_DEVIS : null,
+    montantHT: totaux.montantHT,
+    montantTVA: totaux.tva,
+    montantRetenue: totaux.ir,
+    montantTTC: totaux.montantTTC,
+    netAPayer: totaux.netAPayer,
   };
 
-  const devis = ordre.devis
-    ? await db.devis.update({
-        where: { id: ordre.devis.id },
-        data: { ...donnees, lignes: { deleteMany: {}, create: lignes } },
-      })
-    : await db.devis.create({
+  // Le BC et la proforma éventuellement liés suivent le devis corrigé.
+  const lignesBon = lignesFinales.map((ligne) => ({
+    type: ligne.type,
+    designation: ligne.designation,
+    reference: ligne.reference,
+    quantite: ligne.quantite,
+    unite: ligne.unite,
+    prixUnitaire: ligne.prixUnitaire,
+    montant: ligne.montant,
+  }));
+  const lignesFacture = lignesFinales.map((ligne) => ({
+    type: ligne.type,
+    designation: ligne.designation,
+    reference: ligne.reference,
+    quantite: ligne.quantite,
+    unite: ligne.unite,
+    prixUnitaire: ligne.prixUnitaire,
+    remisePourcent: ligne.remisePourcent,
+    montant: ligne.montant,
+  }));
+
+  const resultat = await db.$transaction(async (tx) => {
+    const devis = ordre.devis
+      ? await tx.devis.update({
+          where: { id: ordre.devis.id },
+          data: { ...donnees, lignes: { deleteMany: {}, create: lignesFinales } },
+        })
+      : await tx.devis.create({
+          data: {
+            ...donnees,
+            numero: await generateNumeroDevis(),
+            ordreReparationId: ordreId,
+            createdById: acces.userId,
+            lignes: { create: lignesFinales },
+          },
+        });
+
+    const bonLie = ordre.bonsCommande.find((bon) => bon.devisId === devis.id);
+    if (bonLie) {
+      await tx.bonCommande.update({
+        where: { id: bonLie.id },
         data: {
-          ...donnees,
-          numero: await generateNumeroDevis(),
-          ordreReparationId: ordreId,
-          createdById: acces.userId,
-          lignes: { create: lignes },
+          ...(texte(d.objet) ? { objet: texte(d.objet) } : {}),
+          designation: lignesBon.map((ligne) => ligne.designation).join(" ; ").slice(0, 700),
+          reference: lignesBon[0]?.reference ?? bonLie.reference,
+          quantite: lignesBon.reduce((somme, ligne) => somme + ligne.quantite, 0),
+          unite: lignesBon[0]?.unite ?? bonLie.unite,
+          coutUnitaire: lignesBon[0]?.prixUnitaire ?? bonLie.coutUnitaire,
+          montantHT: totaux.montantHT,
+          montantTVA: totaux.tva,
+          montantIR: totaux.ir,
+          montantTTC: totaux.montantTTC,
+          montant: totaux.montantTTC,
+          lignes: lignesBon as unknown as Prisma.InputJsonValue,
         },
       });
+    }
 
-  const etapesAvantDevis: EtapeProcessus[] = [EtapeProcessus.ENREGISTREMENT, EtapeProcessus.EXPERTISE];
-  if (etapesAvantDevis.includes(ordre.etape)) {
-    await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.DEVIS } });
-  }
+    // Une proforma ou une facture finale non payée suivent le devis corrigé.
+    if (ordre.facture && (ordre.facture.statut === "PROFORMA" || ordre.facture.statut === "EN_ATTENTE")) {
+      const montantPaye = ordre.facture.montantPaye ?? 0;
+      await tx.facture.update({
+        where: { id: ordre.facture.id },
+        data: {
+          lignes: lignesFacture as unknown as Prisma.InputJsonValue,
+          montantPieces,
+          montantMainOeuvre: montantMainOeuvreTotal,
+          montantTotal: totaux.montantTTC,
+          montantRestant: Math.max(0, totaux.montantTTC - montantPaye),
+          tvaPourcent,
+          retenuePourcent,
+          libelleRetenue: irActive ? LIBELLE_IR_DEVIS : null,
+          dateEcheance: dateValidite,
+        },
+      });
+    }
+
+    const etapesAvantDevis: EtapeProcessus[] = [EtapeProcessus.ENREGISTREMENT, EtapeProcessus.EXPERTISE];
+    if (etapesAvantDevis.includes(ordre.etape)) {
+      await tx.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.DEVIS } });
+    }
+
+    return devis;
+  });
+
   revalidatePath(`/dossiers/${ordreId}`);
+  revalidatePath(`/ordres/${ordreId}`);
   revalidatePath("/dossiers");
-  return { data: { devisId: devis.id, numero: devis.numero, montantPieces, montantMainOeuvre } };
+  revalidatePath("/controleur");
+  revalidatePath("/dashboard");
+  revalidatePath("/factures");
+  return {
+    data: {
+      devisId: resultat.id,
+      numero: resultat.numero,
+      statut: resultat.statut,
+      montantPieces,
+      montantMainOeuvre: montantMainOeuvreTotal,
+      montantHT: totaux.montantHT,
+      montantTVA: totaux.tva,
+      montantIR: totaux.ir,
+      montantTTC: totaux.montantTTC,
+    },
+  };
 }
 
 export async function accepterDevis(ordreId: string) {
@@ -656,10 +783,18 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
       vehicle: { include: { client: true } },
       devis: { include: { lignes: { orderBy: { ordre: "asc" } } } },
       bonsCommande: true,
+      facture: true,
     },
   });
   if (!ordre) return { error: "Dossier introuvable." };
   const existant = ordre.bonsCommande[0];
+  const paiementFactureFinale =
+    ordre.facture &&
+    ordre.facture.statut !== "PROFORMA" &&
+    (ordre.facture.montantPaye ?? 0) > 0;
+  if (ordre.facture && (ordre.facture.statut === "PAYEE" || paiementFactureFinale)) {
+    return { error: "Un paiement est déjà enregistré sur la facture finale : le bon de commande ne peut plus être modifié." };
+  }
 
   /**
    * Le bon de commande est le document qui formalise le périmètre validé par le
@@ -674,12 +809,12 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
     quantite: number;
     unite: string | null;
     prixUnitaire: number;
-    heures: number | null;
     montant: number;
   };
 
   const typesValides = new Set<string>(Object.values(TypeLigneDevis));
   const lignesSource = Array.isArray(d.lignes) ? d.lignes : [];
+  let mainOeuvreDepuisLignes = 0;
   const lignesCalculees: (LigneBc | null)[] = lignesSource.map((brute): LigneBc | null => {
       const l = (brute ?? {}) as Record<string, unknown>;
       const designation = texte(l.designation);
@@ -688,7 +823,8 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
       const type = (typesValides.has(typeBrut) ? typeBrut : "PIECE") as TypeLigneDevis;
       const quantite = Math.max(0, Math.round(nombre(l.quantite ?? l.qte, 1) * 100) / 100);
       const prixUnitaire = Math.max(0, Math.round(nombre(l.prixUnitaire ?? l.pu, 0)));
-      const heuresBrutes = l.heures === "" || l.heures == null ? null : nombre(l.heures, 0);
+      const montant = Math.round(quantite * prixUnitaire);
+      if (type === TypeLigneDevis.MAIN_OEUVRE) mainOeuvreDepuisLignes += montant;
       return {
         type,
         designation: designation.slice(0, 300),
@@ -696,14 +832,15 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
         quantite,
         unite: texte(l.unite) ?? (type === TypeLigneDevis.MAIN_OEUVRE ? "H" : "UNIT"),
         prixUnitaire,
-        heures: heuresBrutes != null && Number.isFinite(heuresBrutes) ? heuresBrutes : null,
-        montant: Math.round(quantite * prixUnitaire),
+        montant,
       };
   });
-  let lignes: LigneBc[] = lignesCalculees.filter((l): l is LigneBc => l !== null);
+  let lignes: LigneBc[] = lignesCalculees
+    .filter((l): l is LigneBc => l !== null)
+    .filter((ligne) => ligne.type !== TypeLigneDevis.MAIN_OEUVRE);
 
   // Compatibilité avec l’ancien formulaire mono-ligne.
-  if (lignes.length === 0) {
+  if (lignes.length === 0 && mainOeuvreDepuisLignes === 0 && nombre(d.mainOeuvre, 0) <= 0) {
     const designation = texte(d.designation) ?? texte(d.objet) ?? ordre.devis?.objet ?? "Travaux de réparation";
     const quantite = Math.max(0, nombre(d.quantite, 1));
     const prixUnitaire = Math.max(0, Math.round(nombre(d.coutUnitaire, 0)));
@@ -715,28 +852,46 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
         quantite,
         unite: texte(d.unite) ?? "UNIT",
         prixUnitaire,
-        heures: null,
         montant: Math.round(quantite * prixUnitaire),
       },
     ];
   }
   if (lignes.length > 12) {
-    return { error: "Le bon de commande accepte 12 lignes maximum. Regroupez les petites prestations." };
+    return { error: "Le bon de commande accepte 12 lignes de travaux ou de pièces maximum (hors main-d'œuvre). Regroupez les petites prestations." };
   }
-  if (lignes.every((l) => l.montant === 0) && lignes.every((l) => l.designation.trim().length === 0)) {
-    return { error: "Ajoutez au moins une ligne de travaux ou de pièce." };
+  // Main-d'œuvre forfaitaire : prix unique saisi par le contrôleur, sans heures.
+  const mainOeuvreSaisie =
+    d.mainOeuvre === undefined || d.mainOeuvre === null || d.mainOeuvre === ""
+      ? mainOeuvreDepuisLignes
+      : Math.max(0, Math.round(nombre(d.mainOeuvre, 0)));
+  const montantMainOeuvre = mainOeuvreSaisie;
+  if (montantMainOeuvre > 0) {
+    lignes.push({
+      type: TypeLigneDevis.MAIN_OEUVRE,
+      designation: "Main-d'œuvre",
+      reference: null,
+      quantite: 1,
+      unite: "FORFAIT",
+      prixUnitaire: montantMainOeuvre,
+      montant: montantMainOeuvre,
+    });
+  }
+  if (lignes.length === 0) {
+    return { error: "Ajoutez au moins une ligne de travaux ou de pièce, ou le montant de la main-d'œuvre." };
   }
 
+  // TVA (19,25 %) et IR (5,5 %) optionnels, ajoutés au total HT si cochés.
+  const tvaActive = d.tvaActive === true || d.tvaActive === "true" || nombre(d.montantTVA, 0) > 0;
+  const irActive = d.irActive === true || d.irActive === "true" || nombre(d.montantIR, 0) > 0;
+  const tvaPourcent = tvaActive ? TAUX_TVA_DEVIS : 0;
+  const retenuePourcent = irActive ? TAUX_IR_DEVIS : 0;
   const totalLignes = lignes.reduce((somme, l) => somme + l.montant, 0);
-  const montantHT = d.montantHT !== undefined && d.montantHT !== ""
-    ? Math.round(nombre(d.montantHT, totalLignes))
-    : totalLignes;
-  const montantTVA = Math.max(0, Math.round(nombre(d.montantTVA, 0)));
-  const montantTTC = d.montantTTC !== undefined && d.montantTTC !== ""
-    ? Math.max(montantHT + montantTVA, Math.round(nombre(d.montantTTC, montantHT + montantTVA)))
-    : montantHT + montantTVA;
+  const totaux = calculerTotauxAjoutes(totalLignes, tvaPourcent, retenuePourcent);
+  const montantHT = totaux.montantHT;
+  const montantTVA = totaux.tva;
+  const montantIR = totaux.ir;
+  const montantTTC = totaux.montantTTC;
   const montant = montantTTC;
-  const tvaPourcent = montantHT > 0 ? Math.round((montantTVA / montantHT) * 10000) / 100 : 0;
 
   const numero = texte(d.numero) ?? existant?.numero ?? `BC-${ordre.numeroOR.replace(/^OR-/, "")}`;
   const source = texte(d.source) === "EMAIL" ? SourceBonCommande.EMAIL : SourceBonCommande.PRESENTIEL;
@@ -765,18 +920,34 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
     quantite: l.quantite,
     unite: l.unite,
     prixUnitaire: l.prixUnitaire,
-    heures: l.heures,
     montant: l.montant,
   }));
+  const lignesFacture = lignes.map((l) => ({
+    type: l.type,
+    designation: l.designation,
+    reference: l.reference,
+    quantite: l.quantite,
+    unite: l.unite,
+    prixUnitaire: l.prixUnitaire,
+    montant: l.montant,
+  }));
+  const montantPiecesFacture = lignes
+    .filter((l) => l.type === TypeLigneDevis.PIECE || l.type === TypeLigneDevis.FOURNITURE)
+    .reduce((somme, l) => somme + l.montant, 0);
+  const montantMainOeuvreFacture = lignes
+    .filter((l) => l.type === TypeLigneDevis.MAIN_OEUVRE || l.type === TypeLigneDevis.SERVICE)
+    .reduce((somme, l) => somme + l.montant, 0);
   const donneesDevis = {
     objet,
     statut: "ACCEPTE" as const,
     decisionAt: ordre.devis?.decisionAt ?? new Date(),
     dateDevis: ordre.devis?.dateDevis ?? dateCommande,
     tvaPourcent,
+    retenuePourcent,
+    libelleRetenue: irActive ? LIBELLE_IR_DEVIS : null,
     montantHT,
     montantTVA,
-    montantRetenue: 0,
+    montantRetenue: montantIR,
     montantTTC,
     netAPayer: montantTTC,
     conditions: ordre.devis?.conditions ?? "Bon de commande validé par le client : périmètre des travaux et pièces.",
@@ -803,6 +974,7 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
     coutUnitaire: lignes[0]?.prixUnitaire ?? null,
     montantHT,
     montantTVA,
+    montantIR,
     montantTTC,
     montant,
     lignes: lignes as unknown as Prisma.InputJsonValue,
@@ -859,6 +1031,25 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
             },
           });
 
+      // Proforma ou facture finale non payée : elles suivent le BC / devis validé.
+      if (ordre.facture && (ordre.facture.statut === "PROFORMA" || ordre.facture.statut === "EN_ATTENTE")) {
+        const montantPaye = ordre.facture.montantPaye ?? 0;
+        await tx.facture.update({
+          where: { id: ordre.facture.id },
+          data: {
+            lignes: lignesFacture as unknown as Prisma.InputJsonValue,
+            montantPieces: montantPiecesFacture,
+            montantMainOeuvre: montantMainOeuvreFacture,
+            montantTotal: montantTTC,
+            montantRestant: Math.max(0, montantTTC - montantPaye),
+            tvaPourcent,
+            retenuePourcent,
+            libelleRetenue: irActive ? LIBELLE_IR_DEVIS : null,
+            ...(ordre.devis?.dateValidite ? { dateEcheance: ordre.devis.dateValidite } : {}),
+          },
+        });
+      }
+
       await tx.ordreReparation.update({
         where: { id: ordreId },
         data: { etape: EtapeProcessus.PROFORMA },
@@ -872,6 +1063,7 @@ export async function enregistrerBonCommande(ordreId: string, data: unknown) {
     revalidatePath("/dossiers");
     revalidatePath("/controleur");
     revalidatePath("/dashboard");
+    revalidatePath("/factures");
     return { data: { ...resultat, lignes: lignes.length } };
   } catch (erreur) {
     console.error("Enregistrement du bon de commande impossible:", erreur);
@@ -913,7 +1105,6 @@ export async function genererProforma(ordreId: string) {
     quantite: Number(ligne.quantite),
     prixUnitaire: ligne.prixUnitaire,
     remisePourcent: ligne.remisePourcent,
-    heures: ligne.heures ? Number(ligne.heures) : null,
     montant: ligne.montant,
   }));
   const montantPieces = lignes
@@ -971,6 +1162,7 @@ export async function facturerDossier(ordreId: string) {
     include: {
       vehicle: { include: { client: true } },
       facture: true,
+      devis: { include: { lignes: true } },
       picklists: { include: { items: { include: { piece: true } } } },
     },
   });
@@ -995,7 +1187,6 @@ export async function facturerDossier(ordreId: string) {
     quantite: number;
     prixUnitaire: number;
     montant: number;
-    heures: number | null;
   }[] = [];
   for (const picklist of picklistsValides) {
     for (const item of picklist.items) {
@@ -1006,19 +1197,38 @@ export async function facturerDossier(ordreId: string) {
         quantite: item.quantite,
         prixUnitaire: item.prixUnitaire,
         montant: item.quantite * item.prixUnitaire,
-        heures: null,
       });
     }
-    if (picklist.montantMainOeuvre > 0) {
-      lignes.push({
-        type: "MAIN_OEUVRE",
-        designation: `Main d'œuvre — ${picklist.mecanicienNom} (${picklist.numeroPicklist})`,
-        reference: picklist.numeroPicklist,
-        quantite: 1,
-        prixUnitaire: picklist.montantMainOeuvre,
-        montant: picklist.montantMainOeuvre,
-        heures: null,
-      });
+  }
+
+  // La main-d'œuvre facturée est le forfait saisi par le contrôleur dans le
+  // devis (prix unique). Les anciens dossiers sans forfait retombent sur les
+  // montants de main-d'œuvre des picklists.
+  const lignesDevis = ordre.devis?.lignes ?? [];
+  const mainOeuvreForfait = lignesDevis
+    .filter((ligne) => ligne.type === TypeLigneDevis.MAIN_OEUVRE)
+    .reduce((somme, ligne) => somme + ligne.montant, 0);
+  if (mainOeuvreForfait > 0) {
+    lignes.push({
+      type: "MAIN_OEUVRE",
+      designation: "Main-d'œuvre — forfait validé au devis",
+      reference: ordre.devis?.numero ?? null,
+      quantite: 1,
+      prixUnitaire: mainOeuvreForfait,
+      montant: mainOeuvreForfait,
+    });
+  } else {
+    for (const picklist of picklistsValides) {
+      if (picklist.montantMainOeuvre > 0) {
+        lignes.push({
+          type: "MAIN_OEUVRE",
+          designation: `Main d'œuvre — ${picklist.mecanicienNom} (${picklist.numeroPicklist})`,
+          reference: picklist.numeroPicklist,
+          quantite: 1,
+          prixUnitaire: picklist.montantMainOeuvre,
+          montant: picklist.montantMainOeuvre,
+        });
+      }
     }
   }
   if (lignes.length === 0) return { error: "Le picklist validé ne contient aucune ligne facturable." };
@@ -1029,14 +1239,11 @@ export async function facturerDossier(ordreId: string) {
   const montantMainOeuvre = lignes
     .filter((ligne) => ligne.type === "MAIN_OEUVRE")
     .reduce((somme, ligne) => somme + ligne.montant, 0);
-  const totalLignes = montantPieces + montantMainOeuvre;
-  const calcul = calculerFacture({
-    formule: ordre.vehicle.client.formuleFacturation,
-    montantTotal: totalLignes,
-    tvaPourcent: ordre.facture.tvaPourcent ?? ordre.vehicle.client.tvaPourcent ?? 0,
-    retenuePourcent: ordre.facture.retenuePourcent ?? ordre.vehicle.client.retenuePourcent ?? 0,
-    libelleRetenue: ordre.facture.libelleRetenue ?? ordre.vehicle.client.libelleRetenue ?? "IR",
-  });
+  const totalLignes = lignes.reduce((somme, ligne) => somme + ligne.montant, 0);
+  const tvaPourcent = Number(ordre.facture.tvaPourcent ?? ordre.devis?.tvaPourcent ?? 0);
+  const retenuePourcent = Number(ordre.facture.retenuePourcent ?? ordre.devis?.retenuePourcent ?? 0);
+  const libelleRetenue = ordre.facture.libelleRetenue ?? ordre.devis?.libelleRetenue ?? LIBELLE_IR_DEVIS;
+  const totaux = calculerTotauxAjoutes(totalLignes, tvaPourcent, retenuePourcent);
 
   const numero = await genererNumeroFacturePourClient(ordre.vehicle.client.id);
   const montantPaye = ordre.facture.montantPaye ?? 0;
@@ -1049,14 +1256,17 @@ export async function facturerDossier(ordreId: string) {
       lignes,
       montantPieces,
       montantMainOeuvre,
-      montantTotal: calcul.netAPayer,
-      montantRestant: Math.max(0, calcul.netAPayer - montantPaye),
+      montantTotal: totaux.netAPayer,
+      montantRestant: Math.max(0, totaux.netAPayer - montantPaye),
+      tvaPourcent,
+      retenuePourcent,
+      libelleRetenue,
     },
   });
   await db.ordreReparation.update({ where: { id: ordreId }, data: { etape: EtapeProcessus.FACTURE } });
   revalidatePath(`/dossiers/${ordreId}`);
   revalidatePath("/factures");
-  return { data: { numero, montant: calcul.netAPayer } };
+  return { data: { numero, montant: totaux.netAPayer } };
 }
 
 export async function enregistrerBordereau(ordreId: string, data: unknown) {

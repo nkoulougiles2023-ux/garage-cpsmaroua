@@ -19,14 +19,24 @@ import {
   genererProforma,
   validerProforma,
 } from "@/lib/actions/processus";
+import {
+  calculerTotauxAjoutes,
+  TAUX_IR_DEVIS,
+  TAUX_TVA_DEVIS,
+} from "@/lib/utils/devis-calcul";
 
 const selectClass = "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 const TYPES = [
   ["PIECE", "Pièce"],
-  ["MAIN_OEUVRE", "Main-d'œuvre"],
   ["FOURNITURE", "Fourniture"],
   ["SERVICE", "Service"],
 ];
+const TYPE_LABELS: Record<string, string> = {
+  PIECE: "Pièce",
+  FOURNITURE: "Fourniture",
+  SERVICE: "Service",
+  MAIN_OEUVRE: "Main-d'œuvre",
+};
 
 type Ligne = {
   type: string;
@@ -34,11 +44,10 @@ type Ligne = {
   reference: string;
   quantite: string;
   prixUnitaire: string;
-  heures: string;
 };
 
 function ligneVide(): Ligne {
-  return { type: "PIECE", designation: "", reference: "", quantite: "1", prixUnitaire: "0", heures: "" };
+  return { type: "PIECE", designation: "", reference: "", quantite: "1", prixUnitaire: "0" };
 }
 
 type LigneBon = {
@@ -56,24 +65,28 @@ function ligneBonVide(): LigneBon {
 
 function lignesBonInitiales(bon: any, devis: any): LigneBon[] {
   if (Array.isArray(bon?.lignes) && bon.lignes.length) {
-    return bon.lignes.map((l: any) => ({
-      type: String(l.type ?? "PIECE"),
-      designation: String(l.designation ?? ""),
-      reference: String(l.reference ?? ""),
-      quantite: String(Number(l.quantite ?? 1)),
-      unite: String(l.unite ?? "UNIT"),
-      prixUnitaire: String(Number(l.prixUnitaire ?? 0)),
-    }));
+    return bon.lignes
+      .filter((l: any) => String(l.type ?? "") !== "MAIN_OEUVRE")
+      .map((l: any) => ({
+        type: String(l.type ?? "PIECE"),
+        designation: String(l.designation ?? ""),
+        reference: String(l.reference ?? ""),
+        quantite: String(Number(l.quantite ?? 1)),
+        unite: String(l.unite ?? "UNIT"),
+        prixUnitaire: String(Number(l.prixUnitaire ?? 0)),
+      }));
   }
   if (devis?.lignes?.length) {
-    return devis.lignes.map((l: any) => ({
-      type: String(l.type ?? "PIECE"),
-      designation: String(l.designation ?? ""),
-      reference: String(l.reference ?? ""),
-      quantite: String(Number(l.quantite ?? 1)),
-      unite: String(l.unite ?? "UNIT"),
-      prixUnitaire: String(Number(l.prixUnitaire ?? 0)),
-    }));
+    return devis.lignes
+      .filter((l: any) => String(l.type ?? "") !== "MAIN_OEUVRE")
+      .map((l: any) => ({
+        type: String(l.type ?? "PIECE"),
+        designation: String(l.designation ?? ""),
+        reference: String(l.reference ?? ""),
+        quantite: String(Number(l.quantite ?? 1)),
+        unite: String(l.unite ?? "UNIT"),
+        prixUnitaire: String(Number(l.prixUnitaire ?? 0)),
+      }));
   }
   if (bon && (bon.designation || bon.reference || bon.coutUnitaire)) {
     return [
@@ -92,16 +105,67 @@ function lignesBonInitiales(bon: any, devis: any): LigneBon[] {
 
 function lignesInitiales(devis: any): Ligne[] {
   if (devis?.lignes?.length) {
-    return devis.lignes.map((l: any) => ({
-      type: l.type,
-      designation: l.designation,
-      reference: l.reference ?? "",
-      quantite: String(Number(l.quantite)),
-      prixUnitaire: String(l.prixUnitaire),
-      heures: l.heures ? String(Number(l.heures)) : "",
-    }));
+    const regulieres = devis.lignes
+      .filter((l: any) => l.type !== "MAIN_OEUVRE")
+      .map((l: any) => ({
+        type: l.type,
+        designation: l.designation,
+        reference: l.reference ?? "",
+        quantite: String(Number(l.quantite)),
+        prixUnitaire: String(l.prixUnitaire),
+      }));
+    return regulieres.length ? regulieres : [ligneVide()];
   }
   return [ligneVide()];
+}
+
+function montantMainOeuvreDe(lignes: any[]): number {
+  return lignes
+    .filter((l: any) => l.type === "MAIN_OEUVRE")
+    .reduce(
+      (somme: number, l: any) =>
+        somme + Number(l.montant ?? Number(l.quantite ?? 1) * Number(l.prixUnitaire ?? 0)),
+      0,
+    );
+}
+
+function mainOeuvreInitiale(devis: any): string {
+  const montant = montantMainOeuvreDe(Array.isArray(devis?.lignes) ? devis.lignes : []);
+  return montant > 0 ? String(Math.round(montant)) : "";
+}
+
+function mainOeuvreBonInitiale(bon: any, devis: any): string {
+  const lignes = Array.isArray(bon?.lignes) && bon.lignes.length ? bon.lignes : devis?.lignes ?? [];
+  const montant = montantMainOeuvreDe(Array.isArray(lignes) ? lignes : []);
+  return montant > 0 ? String(Math.round(montant)) : "";
+}
+
+type TaxesDevis = { tvaActive: boolean; irActive: boolean };
+
+function taxesDepuisClient(client: any): TaxesDevis {
+  const formule = String(client?.formuleFacturation ?? "STANDARD");
+  return {
+    tvaActive: Number(client?.tvaPourcent ?? 0) > 0 || formule === "TVA_IR",
+    irActive: Number(client?.retenuePourcent ?? 0) > 0 || formule === "TVA_IR",
+  };
+}
+
+function taxesInitialesDevis(devis: any, client: any): TaxesDevis {
+  if (!devis) return taxesDepuisClient(client);
+  return {
+    tvaActive: Number(devis.tvaPourcent ?? 0) > 0 || Number(devis.montantTVA ?? 0) > 0,
+    irActive: Number(devis.retenuePourcent ?? 0) > 0 || Number(devis.montantRetenue ?? 0) > 0,
+  };
+}
+
+function taxesInitialesBon(bon: any, devis: any, client: any): TaxesDevis {
+  if (bon) {
+    return {
+      tvaActive: Number(bon.montantTVA ?? 0) > 0,
+      irActive: Number(bon.montantIR ?? 0) > 0,
+    };
+  }
+  return taxesInitialesDevis(devis, client);
 }
 
 export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any; actions?: Record<string, boolean>; ongletActif?: string }) {
@@ -117,8 +181,17 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
   const devisAccepte = devis?.statut === "ACCEPTE";
   const picklists = dossier.picklists ?? [];
   const picklistsValides = picklists.filter((pk: any) => pk.statut === "SIGNE" || pk.statut === "DELIVRE");
+  const facturePartiellementPayee = Boolean(
+    facture && facture.statut !== "PROFORMA" && Number(facture.montantPaye ?? 0) > 0,
+  );
+  const devisVerrouille = Boolean(facture && (facture.statut === "PAYEE" || facturePartiellementPayee));
+  const taxesDevisInit = taxesInitialesDevis(devis, dossier.vehicle?.client);
+  const taxesBonInit = taxesInitialesBon(bon, devis, dossier.vehicle?.client);
   const [editionDevis, setEditionDevis] = useState(!devis);
   const [lignes, setLignes] = useState<Ligne[]>(lignesInitiales(devis));
+  const [devisMainOeuvre, setDevisMainOeuvre] = useState(() => mainOeuvreInitiale(devis));
+  const [tvaDevis, setTvaDevis] = useState(taxesDevisInit.tvaActive);
+  const [irDevis, setIrDevis] = useState(taxesDevisInit.irActive);
   const [devisObjet, setDevisObjet] = useState(devis?.objet ?? "");
   const [devisConditions, setDevisConditions] = useState(devis?.conditions ?? "");
 
@@ -145,6 +218,9 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
     montantTVA: bon?.montantTVA ? String(bon.montantTVA) : "",
     montantTTC: bon?.montantTTC ? String(bon.montantTTC) : String(devis?.netAPayer ?? ""),
     dateSignature: bon?.dateSignature ? String(bon.dateSignature).slice(0, 10) : "",
+    mainOeuvre: mainOeuvreBonInitiale(bon, devis),
+    tvaActive: taxesBonInit.tvaActive,
+    irActive: taxesBonInit.irActive,
   });
   const [bcFichier, setBcFichier] = useState<{ nom: string; type: string; data: string } | null>(null);
   const [editionBon, setEditionBon] = useState(false);
@@ -159,17 +235,37 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
     observation: bordereau?.observation ?? "Après réparation nous avons rien remarqué comme défaut.",
   });
 
-  const totalHT = lignes.reduce((somme, ligne) => {
+  const totalLignesDevis = lignes.reduce((somme, ligne) => {
     const q = Number(ligne.quantite) || 0;
     const p = Number(ligne.prixUnitaire) || 0;
     return somme + Math.round(q * p);
   }, 0);
-  const totalHTBon = lignesBon.reduce((somme, ligne) => {
+  const montantMainOeuvreDevis = Math.max(0, Math.round(Number(devisMainOeuvre) || 0));
+  const totauxDevis = calculerTotauxAjoutes(
+    totalLignesDevis + montantMainOeuvreDevis,
+    tvaDevis ? TAUX_TVA_DEVIS : 0,
+    irDevis ? TAUX_IR_DEVIS : 0,
+  );
+
+  const totalLignesBon = lignesBon.reduce((somme, ligne) => {
     const q = Number(ligne.quantite) || 0;
     const p = Number(ligne.prixUnitaire) || 0;
     return somme + Math.round(q * p);
   }, 0);
-  const totalTTCBon = totalHTBon + Math.max(0, Math.round(Number(bc.montantTVA) || 0));
+  const montantMainOeuvreBon = Math.max(0, Math.round(Number(bc.mainOeuvre) || 0));
+  const totauxBon = calculerTotauxAjoutes(
+    totalLignesBon + montantMainOeuvreBon,
+    bc.tvaActive ? TAUX_TVA_DEVIS : 0,
+    bc.irActive ? TAUX_IR_DEVIS : 0,
+  );
+  const bonAffiche = bon
+    ? {
+        ht: Number(bon.montantHT ?? totauxBon.montantHT),
+        tva: Number(bon.montantTVA ?? 0),
+        ir: Number(bon.montantIR ?? 0),
+        ttc: Number(bon.montantTTC ?? bon.montant ?? totauxBon.montantTTC),
+      }
+    : null;
 
   function majLigne(index: number, champ: keyof Ligne, valeur: string) {
     setLignes((prev) => prev.map((ligne, i) => (i === index ? { ...ligne, [champ]: valeur } : ligne)));
@@ -180,22 +276,49 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
     window.setTimeout(() => window.location.reload(), 400);
   }
 
+  function reinitialiserDevis() {
+    setLignes(lignesInitiales(devis));
+    setDevisMainOeuvre(mainOeuvreInitiale(devis));
+    setTvaDevis(taxesDevisInit.tvaActive);
+    setIrDevis(taxesDevisInit.irActive);
+    setDevisObjet(devis?.objet ?? "");
+    setDevisConditions(devis?.conditions ?? "");
+  }
+
+  function ouvrirEditionDevis() {
+    reinitialiserDevis();
+    setEditionDevis(true);
+  }
+
+  function annulerEditionDevis() {
+    reinitialiserDevis();
+    setEditionDevis(false);
+  }
+
   function soumettreDevis() {
-    if (!lignes.some((l) => l.designation.trim())) {
-      toast.error("Ajoutez au moins une ligne avec une désignation.");
+    const lignesValides = lignes.filter((l) => l.designation.trim());
+    const mainOeuvre = Math.max(0, Math.round(Number(devisMainOeuvre) || 0));
+    if (lignesValides.length === 0 && mainOeuvre <= 0) {
+      toast.error("Ajoutez au moins une ligne ou le montant de la main-d'œuvre.");
       return;
     }
     demarrer(async () => {
       const resultat = await enregistrerDevis(dossier.id, {
-        lignes,
+        lignes: lignesValides.map((l) => ({
+          type: l.type,
+          designation: l.designation.trim(),
+          reference: l.reference.trim() || null,
+          quantite: Number(l.quantite) || 0,
+          prixUnitaire: Number(l.prixUnitaire) || 0,
+        })),
+        mainOeuvre,
+        tvaActive: tvaDevis,
+        irActive: irDevis,
         objet: devisObjet,
         conditions: devisConditions,
-        tvaPourcent: dossier.vehicle?.client?.tvaPourcent ?? 0,
-        retenuePourcent: dossier.vehicle?.client?.retenuePourcent ?? 0,
-        libelleRetenue: dossier.vehicle?.client?.libelleRetenue ?? "IR",
       });
       if ("error" in resultat && resultat.error) { toast.error(String(resultat.error)); return; }
-      toast.success("Devis enregistré.");
+      toast.success(devis ? "Devis mis à jour." : "Devis enregistré.");
       setEditionDevis(false);
       rafraichir();
     });
@@ -232,16 +355,20 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
 
   function soumettreBon() {
     const lignesValides = lignesBon.filter((l) => l.designation.trim());
-    if (lignesValides.length === 0) {
-      toast.error("Ajoutez au moins une ligne de travaux ou de pièce au bon de commande.");
+    const mainOeuvre = Math.max(0, Math.round(Number(bc.mainOeuvre) || 0));
+    if (lignesValides.length === 0 && mainOeuvre <= 0) {
+      toast.error("Ajoutez au moins une ligne de travaux ou de pièce, ou le montant de la main-d'œuvre.");
       return;
     }
-    const montantHT = lignesValides.reduce(
+    const totalLignes = lignesValides.reduce(
       (somme, l) => somme + Math.round((Number(l.quantite) || 0) * (Number(l.prixUnitaire) || 0)),
       0,
     );
-    const montantTVA = Math.max(0, Math.round(Number(bc.montantTVA) || 0));
-    const montantTTC = montantHT + montantTVA;
+    const totaux = calculerTotauxAjoutes(
+      totalLignes + mainOeuvre,
+      bc.tvaActive ? TAUX_TVA_DEVIS : 0,
+      bc.irActive ? TAUX_IR_DEVIS : 0,
+    );
     demarrer(async () => {
       const resultat = await enregistrerBonCommande(dossier.id, {
         ...bc,
@@ -254,10 +381,12 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
           unite: l.unite.trim() || "UNIT",
           prixUnitaire: Number(l.prixUnitaire) || 0,
         })),
-        montantHT,
-        montantTVA,
-        montantTTC,
-        montant: montantTTC,
+        mainOeuvre,
+        montantHT: totaux.montantHT,
+        montantTVA: totaux.tva,
+        montantIR: totaux.ir,
+        montantTTC: totaux.montantTTC,
+        montant: totaux.montantTTC,
         fichierNom: bcFichier?.nom,
         fichierType: bcFichier?.type,
         fichierData: bcFichier?.data,
@@ -275,6 +404,17 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
 
   function majLigneBon(index: number, champ: keyof LigneBon, valeur: string) {
     setLignesBon((prev) => prev.map((ligne, i) => (i === index ? { ...ligne, [champ]: valeur } : ligne)));
+  }
+
+  function annulerEditionBon() {
+    setLignesBon(lignesBonInitiales(bon, devis));
+    setBc((prev) => ({
+      ...prev,
+      mainOeuvre: mainOeuvreBonInitiale(bon, devis),
+      tvaActive: taxesBonInit.tvaActive,
+      irActive: taxesBonInit.irActive,
+    }));
+    setEditionBon(false);
   }
 
   function generer() {
@@ -324,65 +464,96 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
             <CardTitle className="text-base">Fiche 04 · Devis client</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">{devis ? `${devis.numero} · ${devis.statut}` : "À établir après l'expertise"}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {devis && (
               <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/api/pdf/processus/devis/${devis.id}`} target="_blank" rel="noreferrer" />}>
                 <Download className="mr-1 h-4 w-4" /> PDF
               </Button>
             )}
-            {devis && !devisAccepte && !editionDevis && <Button variant="outline" size="sm" onClick={() => setEditionDevis(true)}>Modifier</Button>}
+            {devis && !editionDevis && peut("dossier.devis") && !devisVerrouille && (
+              <Button variant="outline" size="sm" onClick={ouvrirEditionDevis}>Modifier le devis</Button>
+            )}
           </div>
         </CardHeader>
         <CardContent>
-          {devisAccepte && !editionDevis ? (
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-4 text-sm">
-                <span>Montant HT : <strong>{Number(devis.montantHT).toLocaleString("fr-FR")} FCFA</strong></span>
-                <span>Net à payer : <strong>{Number(devis.netAPayer).toLocaleString("fr-FR")} FCFA</strong></span>
-                <Badge variant="outline" className="border-emerald-300 text-emerald-700">Accepté</Badge>
-              </div>
-              <div className="divide-y rounded-lg border text-sm">
-                {devis.lignes.map((ligne: any) => (
-                  <div key={ligne.id} className="flex justify-between gap-3 px-3 py-2">
-                    <span>{ligne.designation}</span>
-                    <span className="text-muted-foreground">{Number(ligne.quantite)} × {Number(ligne.prixUnitaire).toLocaleString("fr-FR")}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : editionDevis ? (
+          {editionDevis ? (
             <div className="space-y-4">
+              {devisAccepte && !devisVerrouille && (
+                <div className="rounded-lg border border-emerald-300/60 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-200">
+                  Devis accepté : vous pouvez encore le corriger. Le statut accepté est conservé ; le bon de commande, la proforma et la facture en attente liés suivent automatiquement.
+                </div>
+              )}
+              {devisVerrouille && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  {facture?.statut === "PAYEE"
+                    ? "La facture finale est payée : le devis est verrouillé pour préserver la comptabilité."
+                    : "Un paiement est déjà enregistré sur la facture finale : le devis est verrouillé pour préserver la comptabilité."}
+                </div>
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="devisObjet">Objet du devis</Label>
                 <Input id="devisObjet" value={devisObjet} onChange={(e) => setDevisObjet(e.target.value)} placeholder="Réparation et remplacement des pièces du véhicule" />
               </div>
               <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full min-w-[760px] text-sm">
+                <table className="w-full min-w-[720px] text-sm">
                   <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
                     <tr>
-                      <th className="p-2">Type</th>
+                      <th className="w-28 p-2">Type</th>
                       <th className="p-2">Désignation</th>
-                      <th className="p-2">Référence</th>
-                      <th className="p-2">Qté</th>
-                      <th className="p-2">P.U.</th>
-                      <th className="p-2">Heures</th>
-                      <th className="p-2 text-right">Total</th>
-                      <th className="p-2" />
+                      <th className="w-24 p-2">Référence</th>
+                      <th className="w-16 p-2">Qté</th>
+                      <th className="w-24 p-2">P.U. (FCFA)</th>
+                      <th className="w-24 p-2 text-right">Total</th>
+                      <th className="w-9 p-2" />
                     </tr>
                   </thead>
                   <tbody>
                     {lignes.map((ligne, index) => (
                       <tr key={index} className="border-t">
                         <td className="p-1.5">
-                          <select className={selectClass} value={ligne.type} onChange={(e) => majLigne(index, "type", e.target.value)}>
+                          <select
+                            className={selectClass}
+                            aria-label={`Type de la ligne ${index + 1}`}
+                            value={ligne.type}
+                            onChange={(e) => majLigne(index, "type", e.target.value)}
+                          >
                             {TYPES.map(([valeur, label]) => <option key={valeur} value={valeur}>{label}</option>)}
                           </select>
                         </td>
-                        <td className="p-1.5"><Input value={ligne.designation} onChange={(e) => majLigne(index, "designation", e.target.value)} placeholder="Désignation" /></td>
-                        <td className="p-1.5"><Input value={ligne.reference} onChange={(e) => majLigne(index, "reference", e.target.value)} placeholder="Réf." /></td>
-                        <td className="p-1.5 w-20"><Input type="number" value={ligne.quantite} onChange={(e) => majLigne(index, "quantite", e.target.value)} /></td>
-                        <td className="p-1.5 w-28"><Input type="number" value={ligne.prixUnitaire} onChange={(e) => majLigne(index, "prixUnitaire", e.target.value)} /></td>
-                        <td className="p-1.5 w-20"><Input type="number" value={ligne.heures} onChange={(e) => majLigne(index, "heures", e.target.value)} /></td>
+                        <td className="p-1.5">
+                          <Input
+                            aria-label={`Désignation de la ligne ${index + 1}`}
+                            value={ligne.designation}
+                            onChange={(e) => majLigne(index, "designation", e.target.value)}
+                            placeholder="Désignation"
+                          />
+                        </td>
+                        <td className="p-1.5">
+                          <Input
+                            aria-label={`Référence de la ligne ${index + 1}`}
+                            value={ligne.reference}
+                            onChange={(e) => majLigne(index, "reference", e.target.value)}
+                            placeholder="Réf."
+                          />
+                        </td>
+                        <td className="p-1.5">
+                          <Input
+                            aria-label={`Quantité de la ligne ${index + 1}`}
+                            type="number"
+                            min="0"
+                            value={ligne.quantite}
+                            onChange={(e) => majLigne(index, "quantite", e.target.value)}
+                          />
+                        </td>
+                        <td className="p-1.5">
+                          <Input
+                            aria-label={`Prix unitaire de la ligne ${index + 1}`}
+                            type="number"
+                            min="0"
+                            value={ligne.prixUnitaire}
+                            onChange={(e) => majLigne(index, "prixUnitaire", e.target.value)}
+                          />
+                        </td>
                         <td className="p-1.5 text-right font-medium">{Math.round((Number(ligne.quantite) || 0) * (Number(ligne.prixUnitaire) || 0)).toLocaleString("fr-FR")}</td>
                         <td className="p-1.5 text-right">
                           <Button variant="ghost" size="icon" onClick={() => setLignes((prev) => prev.filter((_, i) => i !== index))} aria-label="Supprimer la ligne">
@@ -392,29 +563,241 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot>
+                    <tr className="border-t bg-muted/40">
+                      <td colSpan={3} className="p-2 align-middle">
+                        <span className="font-semibold">Main-d&apos;œuvre</span>
+                        <span className="ml-2 text-xs font-normal text-muted-foreground">Prix forfaitaire, sans heures</span>
+                      </td>
+                      <td className="p-2 text-center text-xs text-muted-foreground">—</td>
+                      <td className="p-2 text-center text-xs text-muted-foreground">—</td>
+                      <td className="p-1.5">
+                        <Input
+                          id="devisMainOeuvre"
+                          aria-label="Prix de la main-d'œuvre"
+                          type="number"
+                          min="0"
+                          inputMode="numeric"
+                          value={devisMainOeuvre}
+                          onChange={(e) => setDevisMainOeuvre(e.target.value)}
+                          placeholder="0"
+                        />
+                      </td>
+                      <td className="p-1.5" />
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <Button variant="outline" size="sm" onClick={() => setLignes((prev) => [...prev, ligneVide()])}>
                   <Plus className="mr-1 h-4 w-4" /> Ajouter une ligne
                 </Button>
-                <div className="flex items-center gap-5 text-sm">
-                  <span>Total HT : <strong>{totalHT.toLocaleString("fr-FR")} FCFA</strong></span>
-                  {peut("dossier.devis") && <Button onClick={soumettreDevis} disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le devis"}</Button>}
+                <div className="min-w-[260px] space-y-1 rounded-lg border bg-muted/20 p-3 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <span>Total HT</span>
+                    <strong>{totauxDevis.montantHT.toLocaleString("fr-FR")} FCFA</strong>
+                  </div>
+                  {tvaDevis && (
+                    <div className="flex justify-between gap-4">
+                      <span>TVA (19,25 %)</span>
+                      <strong>{totauxDevis.tva.toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                  )}
+                  {irDevis && (
+                    <div className="flex justify-between gap-4">
+                      <span>IR (5,5 %)</span>
+                      <strong>{totauxDevis.ir.toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-4 border-t pt-1.5 text-base">
+                    <span>Total TTC</span>
+                    <strong>{totauxDevis.montantTTC.toLocaleString("fr-FR")} FCFA</strong>
+                  </div>
                 </div>
               </div>
+              <fieldset className="rounded-lg border p-3">
+                <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Taxes optionnelles — au choix du contrôleur
+                </legend>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Calculées sur le total HT (lignes + main-d&apos;œuvre). Décochez une taxe pour la retirer complètement du devis.
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label
+                    htmlFor="devisTva"
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${tvaDevis ? "border-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-background"}`}
+                  >
+                    <input
+                      id="devisTva"
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 accent-emerald-600"
+                      checked={tvaDevis}
+                      onChange={(e) => setTvaDevis(e.target.checked)}
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold">TVA — 19,25 %</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {tvaDevis
+                          ? `${totauxDevis.tva.toLocaleString("fr-FR")} FCFA ajoutés au devis.`
+                          : "Retirée : n'apparaît pas dans le devis."}
+                      </span>
+                    </span>
+                  </label>
+                  <label
+                    htmlFor="devisIr"
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${irDevis ? "border-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-background"}`}
+                  >
+                    <input
+                      id="devisIr"
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 accent-emerald-600"
+                      checked={irDevis}
+                      onChange={(e) => setIrDevis(e.target.checked)}
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold">IR — 5,5 %</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {irDevis
+                          ? `${totauxDevis.ir.toLocaleString("fr-FR")} FCFA ajoutés au devis.`
+                          : "Retiré : n'apparaît pas dans le devis."}
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
               <div className="space-y-1.5">
                 <Label htmlFor="conditionsDevis">Conditions</Label>
                 <Textarea id="conditionsDevis" rows={2} value={devisConditions} onChange={(e) => setDevisConditions(e.target.value)} placeholder="Validité, garantie, conditions de règlement…" />
               </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+                {devis && (
+                  <Button variant="outline" onClick={annulerEditionDevis} disabled={enCours}>
+                    Annuler
+                  </Button>
+                )}
+                {peut("dossier.devis") && (
+                  <Button onClick={soumettreDevis} disabled={enCours}>
+                    {enCours ? "Enregistrement…" : devis ? "Enregistrer les modifications" : "Enregistrer le devis"}
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : devis ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <Badge variant="outline" className={devisAccepte ? "border-emerald-300 text-emerald-700" : ""}>
+                  {devisAccepte ? "Accepté" : "Brouillon"}
+                </Badge>
+                {devisVerrouille ? (
+                  <span className="text-xs text-muted-foreground">
+                    {facture?.statut === "PAYEE" ? "Facture finale payée" : "Facture finale partiellement payée"} — devis verrouillé.
+                  </span>
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    {devisAccepte
+                      ? `Modifiable : les modifications conservent l'acceptation et mettent à jour le BC${facture ? (facture.statut === "PROFORMA" ? " et la proforma liés." : " et la facture en attente liés.") : " lié."}`
+                      : "Modifiable à tout moment avant la facture finale."}
+                  </span>
+                )}
+              </div>
+              {devis.objet && (
+                <p className="text-sm">
+                  <span className="text-muted-foreground">Objet : </span>
+                  {devis.objet}
+                </p>
+              )}
+              <div className="overflow-x-auto rounded-lg border">
+                <table className="w-full min-w-[620px] text-sm">
+                  <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                    <tr>
+                      <th className="p-2">Désignation</th>
+                      <th className="p-2">Réf.</th>
+                      <th className="p-2 text-right">Qté</th>
+                      <th className="p-2 text-right">P.U.</th>
+                      <th className="p-2 text-right">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {devis.lignes.filter((ligne: any) => ligne.type !== "MAIN_OEUVRE").map((ligne: any) => (
+                      <tr key={ligne.id} className="border-t">
+                        <td className="p-2">
+                          <span className="mr-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+                            {TYPE_LABELS[ligne.type] ?? ligne.type}
+                          </span>
+                          {ligne.designation}
+                        </td>
+                        <td className="p-2 font-mono text-xs">{ligne.reference || "—"}</td>
+                        <td className="p-2 text-right">{Number(ligne.quantite).toLocaleString("fr-FR")}</td>
+                        <td className="p-2 text-right">{Number(ligne.prixUnitaire).toLocaleString("fr-FR")}</td>
+                        <td className="p-2 text-right font-medium">{Number(ligne.montant).toLocaleString("fr-FR")}</td>
+                      </tr>
+                    ))}
+                    {montantMainOeuvreDe(devis.lignes) > 0 && (
+                      <tr className="border-t bg-muted/30">
+                        <td className="p-2">
+                          <span className="font-semibold">Main-d&apos;œuvre</span>
+                          <span className="ml-2 text-xs text-muted-foreground">forfait, sans heures</span>
+                        </td>
+                        <td className="p-2 text-muted-foreground">—</td>
+                        <td className="p-2 text-right text-muted-foreground">—</td>
+                        <td className="p-2 text-right text-muted-foreground">—</td>
+                        <td className="p-2 text-right font-medium">
+                          {montantMainOeuvreDe(devis.lignes).toLocaleString("fr-FR")}
+                        </td>
+                      </tr>
+                    )}
+                    {devis.lignes.length === 0 && montantMainOeuvreDe(devis.lignes) <= 0 && (
+                      <tr className="border-t">
+                        <td className="p-2 text-muted-foreground" colSpan={5}>Aucune ligne enregistrée.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex flex-wrap justify-end">
+                <div className="min-w-[260px] space-y-1 rounded-lg border bg-muted/20 p-3 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <span>Total HT</span>
+                    <strong>{Number(devis.montantHT).toLocaleString("fr-FR")} FCFA</strong>
+                  </div>
+                  {Number(devis.montantTVA) > 0 && (
+                    <div className="flex justify-between gap-4">
+                      <span>TVA ({Number(devis.tvaPourcent ?? 19.25).toLocaleString("fr-FR")} %)</span>
+                      <strong>{Number(devis.montantTVA).toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                  )}
+                  {Number(devis.montantRetenue) > 0 && (
+                    <div className="flex justify-between gap-4">
+                      <span>{devis.libelleRetenue || "IR"} ({Number(devis.retenuePourcent ?? 5.5).toLocaleString("fr-FR")} %)</span>
+                      <strong>{Number(devis.montantRetenue).toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-4 border-t pt-1.5 text-base">
+                    <span>Total TTC</span>
+                    <strong>{Number(devis.montantTTC ?? devis.netAPayer).toLocaleString("fr-FR")} FCFA</strong>
+                  </div>
+                  {Number(devis.netAPayer) !== Number(devis.montantTTC) && (
+                    <div className="flex justify-between gap-4">
+                      <span>Net à payer</span>
+                      <strong>{Number(devis.netAPayer).toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                  )}
+                </div>
+              </div>
+              {devis.conditions && (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  <span className="font-semibold text-foreground">Conditions : </span>
+                  {devis.conditions}
+                </p>
+              )}
+              {!devisAccepte && peut("dossier.devis.accepter") && (
+                <div className="flex justify-end">
+                  <Button onClick={accepter} disabled={enCours}>Marquer le devis comme accepté</Button>
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Le devis apparaîtra ici après enregistrement.</p>
-          )}
-          {devis && !devisAccepte && !editionDevis && (
-            <div className="mt-4 flex justify-end">
-              {peut("dossier.devis.accepter") && <Button onClick={accepter} disabled={enCours}>Marquer le devis comme accepté</Button>}
-            </div>
           )}
         </CardContent>
       </Card>
@@ -442,7 +825,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                   <span>
                     Bon de commande enregistré sans devis validé. Modifiez-le pour créer automatiquement le devis client validé à partir de ses lignes.
                   </span>
-                  {peut("dossier.bc") && (
+                  {peut("dossier.bc") && !devisVerrouille && (
                     <Button variant="outline" size="sm" onClick={() => setEditionBon(true)}>Régulariser le BC</Button>
                   )}
                 </div>
@@ -459,7 +842,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                 <Info label="Fournisseur / magasin" valeur={[bon.codeFournisseur, bon.codeMagasin].filter(Boolean).join(" · ") || "—"} />
               </div>
 
-              {lignesBon.some((l) => l.designation.trim()) ? (
+              {lignesBon.some((l) => l.designation.trim()) || montantMainOeuvreBon > 0 ? (
                 <div className="overflow-x-auto rounded-lg border">
                   <table className="w-full min-w-[620px] text-sm">
                     <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -482,10 +865,50 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                         </tr>
                       ))}
                     </tbody>
+                    {montantMainOeuvreBon > 0 && (
+                      <tfoot>
+                        <tr className="border-t bg-muted/40">
+                          <td className="p-2" colSpan={2}>
+                            <span className="font-semibold">Main-d&apos;œuvre</span>
+                            <span className="ml-2 text-xs text-muted-foreground">forfait, sans heures</span>
+                          </td>
+                          <td className="p-2 text-right text-muted-foreground">—</td>
+                          <td className="p-2 text-right text-muted-foreground">—</td>
+                          <td className="p-2 text-right font-medium">{montantMainOeuvreBon.toLocaleString("fr-FR")}</td>
+                        </tr>
+                      </tfoot>
+                    )}
                   </table>
                 </div>
               ) : (
                 <Info label="Désignation" valeur={bon.designation || bon.objet || "—"} />
+              )}
+
+              {bonAffiche && (
+                <div className="flex flex-wrap justify-end">
+                  <div className="min-w-[260px] space-y-1 rounded-lg border bg-muted/20 p-3 text-sm">
+                    <div className="flex justify-between gap-4">
+                      <span>Total HT</span>
+                      <strong>{bonAffiche.ht.toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                    {bonAffiche.tva > 0 && (
+                      <div className="flex justify-between gap-4">
+                        <span>TVA (19,25 %)</span>
+                        <strong>{bonAffiche.tva.toLocaleString("fr-FR")} FCFA</strong>
+                      </div>
+                    )}
+                    {bonAffiche.ir > 0 && (
+                      <div className="flex justify-between gap-4">
+                        <span>IR (5,5 %)</span>
+                        <strong>{bonAffiche.ir.toLocaleString("fr-FR")} FCFA</strong>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-4 border-t pt-1.5 text-base">
+                      <span>Total TTC</span>
+                      <strong>{bonAffiche.ttc.toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
+                  </div>
+                </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -496,7 +919,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                   {devisAccepte && <span className="text-xs text-muted-foreground">Devis accepté · proforma possible</span>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {peut("dossier.bc") && (
+                  {peut("dossier.bc") && !devisVerrouille && (
                     <Button variant="outline" size="sm" onClick={() => setEditionBon(true)}>Modifier le BC</Button>
                   )}
                   {bon.fichierNom ? (
@@ -515,7 +938,8 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
             <div className="space-y-5">
               <div className="rounded-lg border border-emerald-300/60 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-200">
                 Le bon de commande vaut validation du devis par le client. Enregistrer crée un devis accepté
-                s&apos;il n&apos;existe pas, ou met à jour le devis existant avec les lignes ci-dessous.
+                s&apos;il n&apos;existe pas, ou met à jour le devis existant avec les lignes, la main-d&apos;œuvre
+                et les taxes optionnelles ci-dessous.
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Champ label="N° bon de commande (auto si vide)" id="bcNumero" value={bc.numero} onChange={(v) => setBc((p) => ({ ...p, numero: v }))} />
@@ -590,22 +1014,110 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
                         </tr>
                       ))}
                     </tbody>
+                    <tfoot>
+                      <tr className="border-t bg-muted/40">
+                        <td colSpan={3} className="p-2 align-middle">
+                          <span className="font-semibold">Main-d&apos;œuvre</span>
+                          <span className="ml-2 text-xs font-normal text-muted-foreground">Prix forfaitaire, sans heures</span>
+                        </td>
+                        <td className="p-2 text-center text-xs text-muted-foreground">—</td>
+                        <td className="p-2 text-center text-xs text-muted-foreground">—</td>
+                        <td className="p-2 text-center text-xs text-muted-foreground">—</td>
+                        <td className="p-1.5">
+                          <Input
+                            id="bcMainOeuvre"
+                            aria-label="Prix de la main-d'œuvre"
+                            type="number"
+                            min="0"
+                            inputMode="numeric"
+                            value={bc.mainOeuvre}
+                            onChange={(e) => setBc((p) => ({ ...p, mainOeuvre: e.target.value }))}
+                            placeholder="0"
+                          />
+                        </td>
+                        <td className="p-1.5" />
+                      </tr>
+                    </tfoot>
                   </table>
                 </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_270px] sm:items-end">
+                <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_280px] sm:items-end">
                   <p className="text-xs text-muted-foreground">
                     Décrivez précisément ce que le client demande de réparer ou remplacer. Le total HT est calculé
-                    automatiquement à partir des lignes.
+                    automatiquement à partir des lignes et de la main-d&apos;œuvre.
                   </p>
                   <div className="space-y-2 rounded-lg border bg-background p-3 text-sm">
-                    <div className="flex justify-between"><span>Total HT</span><strong>{totalHTBon.toLocaleString("fr-FR")} FCFA</strong></div>
-                    <div className="flex items-center justify-between gap-3">
-                      <Label htmlFor="bcTVA">TVA (FCFA)</Label>
-                      <Input id="bcTVA" type="number" min="0" className="h-8 w-28 text-right" value={bc.montantTVA} onChange={(e) => setBc((p) => ({ ...p, montantTVA: e.target.value }))} />
+                    <div className="flex justify-between gap-4">
+                      <span>Total HT</span>
+                      <strong>{totauxBon.montantHT.toLocaleString("fr-FR")} FCFA</strong>
                     </div>
-                    <div className="flex justify-between border-t pt-2 text-base"><span>Total TTC</span><strong>{totalTTCBon.toLocaleString("fr-FR")} FCFA</strong></div>
+                    {bc.tvaActive && (
+                      <div className="flex justify-between gap-4">
+                        <span>TVA (19,25 %)</span>
+                        <strong>{totauxBon.tva.toLocaleString("fr-FR")} FCFA</strong>
+                      </div>
+                    )}
+                    {bc.irActive && (
+                      <div className="flex justify-between gap-4">
+                        <span>IR (5,5 %)</span>
+                        <strong>{totauxBon.ir.toLocaleString("fr-FR")} FCFA</strong>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-4 border-t pt-2 text-base">
+                      <span>Total TTC</span>
+                      <strong>{totauxBon.montantTTC.toLocaleString("fr-FR")} FCFA</strong>
+                    </div>
                   </div>
                 </div>
+                <fieldset className="mt-3 rounded-lg border bg-background p-3">
+                  <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Taxes optionnelles — au choix du contrôleur
+                  </legend>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    Calculées sur le total HT (lignes + main-d&apos;œuvre), ajoutées au total si cochées. Décochez pour les retirer du BC et du devis.
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label
+                      htmlFor="bcTvaActive"
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${bc.tvaActive ? "border-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-background"}`}
+                    >
+                      <input
+                        id="bcTvaActive"
+                        type="checkbox"
+                        className="mt-0.5 h-4 w-4 accent-emerald-600"
+                        checked={bc.tvaActive}
+                        onChange={(e) => setBc((p) => ({ ...p, tvaActive: e.target.checked }))}
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold">TVA — 19,25 %</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {bc.tvaActive
+                            ? `${totauxBon.tva.toLocaleString("fr-FR")} FCFA ajoutés.`
+                            : "Retirée : n'apparaît ni dans le BC ni dans le devis."}
+                        </span>
+                      </span>
+                    </label>
+                    <label
+                      htmlFor="bcIrActive"
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${bc.irActive ? "border-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-background"}`}
+                    >
+                      <input
+                        id="bcIrActive"
+                        type="checkbox"
+                        className="mt-0.5 h-4 w-4 accent-emerald-600"
+                        checked={bc.irActive}
+                        onChange={(e) => setBc((p) => ({ ...p, irActive: e.target.checked }))}
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold">IR — 5,5 %</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {bc.irActive
+                            ? `${totauxBon.ir.toLocaleString("fr-FR")} FCFA ajoutés.`
+                            : "Retiré : n'apparaît ni dans le BC ni dans le devis."}
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -638,7 +1150,7 @@ export function DossierEtapes({ dossier, actions, ongletActif }: { dossier: any;
 
               <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
                 {bon && (
-                  <Button variant="outline" onClick={() => { setEditionBon(false); setLignesBon(lignesBonInitiales(bon, devis)); }}>
+                  <Button variant="outline" onClick={annulerEditionBon} disabled={enCours}>
                     Annuler
                   </Button>
                 )}

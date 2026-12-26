@@ -24,8 +24,8 @@ Le template est enregistré dans :
 4. Bloc client : nom, téléphone, e-mail, adresse, mentions « DOIT ».
 5. Bloc véhicule : marque/modèle, immatriculation, châssis, kilométrage, service.
 6. Objet.
-7. Tableau : N°, désignation, référence, quantité (+ unité), P.U., prix total.
-8. Conditions et totaux : HT, TVA, retenue (IR/AIR…), TTC, **net à payer**.
+7. Tableau : N°, désignation, référence, quantité (+ unité), P.U., prix total, puis **ligne de pied « Main-d’œuvre »** (forfait, prix uniquement — sans quantité, P.U. ni heures).
+8. Conditions et totaux : HT, **TVA (19,25 %)** et **IR (5,5 %)** ajoutés uniquement si les cases correspondantes sont cochées dans le devis, TTC, **net à payer**.
 9. Montant en lettres.
 10. Bloc règlement : mode de paiement, validité/échéance, banque SGBC, référence à rappeler.
 11. Signatures client et CPS + mention « Bon pour accord » pour le devis.
@@ -53,8 +53,9 @@ Bordereau de livraison
 
 - Le devis porte les lignes, conditions et la signature du client.
 - La proforma reprend les informations du devis accepté et du bon de commande.
-- La facture définitive reprend le même modèle et les mêmes informations ; les lignes facturées proviennent du **picklist validé** (décision client), avec la main-d'œuvre.
-- Les profils de facturation (TVA, IR, AIR, TTC, etc.) restent appliqués selon le client.
+- La facture définitive reprend le même modèle et les mêmes informations ; les **pièces** facturées proviennent du **picklist validé**, la **main-d’œuvre** reprend le **forfait du devis** (prix unique saisi par le contrôleur) et les taxes reprennent les cases TVA/IR du devis.
+- **Depuis le 26/12/2026**, la TVA (19,25 %) et l’IR (5,5 %) sont des options du contrôleur dans le devis et le BC : ajoutés au total HT s’ils sont cochés, totalement absents des documents s’ils sont décochés. Les formules de retenue par client ne pilotent plus le circuit devis → BC → proforma → facture ; voir [`DESIGN-DEVIS-FLEXIBLE.md`](DESIGN-DEVIS-FLEXIBLE.md).
+- Le devis est **modifiable** (y compris accepté tant que la facture finale n’est pas payée) ; ses corrections suivent automatiquement le BC, la proforma et la facture en attente.
 
 ## Exemples générés
 
@@ -67,7 +68,7 @@ Les trois PDF sont générés à partir du **même composant**, avec les mêmes 
 ## Améliorations prévues
 
 - Gestion multi-pages automatique pour les devis/factures à nombreuses lignes.
-- Bloc « observations » et informations services rendus (heures, dates d’entrée/sortie) selon le client.
+- Bloc « observations » et informations services rendus (dates d’entrée/sortie) selon le client — les heures des lignes de devis ont été retirées le 26/12/2026.
 - Mentions légales spécifiques par profil de facturation.
 - Signature électronique directement dans le PDF et cachet CPS.
 - Modèles de mise en page par client (CFAO, OLAM, institutions) sans modifier le socle commun.

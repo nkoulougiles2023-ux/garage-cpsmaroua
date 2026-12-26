@@ -7,7 +7,11 @@ export function DevisPdf({ data }: { data: any }) {
   const vehicle = or.vehicle ?? {};
   const client = vehicle.client ?? {};
   const bon = devis.bonCommande ?? or.bonsCommande?.[0] ?? null;
-  const lignes = Array.isArray(devis.lignes) ? devis.lignes : [];
+  const toutesLignes = Array.isArray(devis.lignes) ? devis.lignes : [];
+  const lignes = toutesLignes.filter((ligne: any) => ligne.type !== "MAIN_OEUVRE");
+  const mainOeuvreMontant = toutesLignes
+    .filter((ligne: any) => ligne.type === "MAIN_OEUVRE")
+    .reduce((somme: number, ligne: any) => somme + Number(ligne.montant ?? 0), 0);
 
   const doc: DocumentCommercialData = {
     mode: "DEVIS",
@@ -41,6 +45,8 @@ export function DevisPdf({ data }: { data: any }) {
       prixUnitaire: Number(ligne.prixUnitaire ?? 0),
       montant: Number(ligne.montant ?? 0),
     })),
+    mainOeuvreMontant,
+    taxesAjoutees: true,
     montantHT: Number(devis.montantHT ?? 0),
     montantTVA: Number(devis.montantTVA ?? 0),
     tvaPourcent: devis.tvaPourcent,

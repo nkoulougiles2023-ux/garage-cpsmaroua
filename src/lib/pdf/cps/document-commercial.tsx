@@ -50,6 +50,10 @@ export interface DocumentCommercialData {
   };
   objet?: string | null;
   lignes: LigneDocumentCommercial[];
+  /** Main-d'œuvre forfaitaire : affichée en ligne de pied de tableau, prix unique seulement. */
+  mainOeuvreMontant?: number | null;
+  /** TVA et IR sont ajoutés au total (et non retenus) : IR affiché positivement. */
+  taxesAjoutees?: boolean;
   montantHT: number;
   montantTVA: number;
   tvaPourcent?: number | null;
@@ -341,6 +345,7 @@ function nombreLisible(n: number) {
 export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) {
   const totalTVA = doc.montantTVA;
   const totalRetenue = doc.montantRetenue;
+  const mainOeuvre = Math.max(0, Number(doc.mainOeuvreMontant ?? 0));
   const echeance = doc.mode === "DEVIS" ? doc.dateValidite : doc.dateEcheance;
   const echeanceLabel = doc.mode === "DEVIS" ? "Validité" : "Échéance";
   const conditions =
@@ -350,11 +355,14 @@ export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) 
       : "Paiement selon les conditions convenues. Merci de rappeler le numéro de facture lors de votre règlement.");
   // Au-delà de 6 lignes, on resserre uniquement les tableaux, les blocs et les
   // signatures : le document reste lisible et tient sur une seule page A4.
-  const compact = doc.lignes.length > 6;
+  const compact = doc.lignes.length + (mainOeuvre > 0 ? 1 : 0) > 6;
   const thStyle = (...extra: any[]) => [s.th, ...(compact ? [s.thCompact] : []), ...extra];
   const tdStyle = (...extra: any[]) => [s.td, ...(compact ? [s.tdCompact] : []), ...extra];
   const totalLigneStyle = compact ? [s.totalLigne, s.totalLigneCompact] : s.totalLigne;
   const totalLigneForteStyle = compact ? [s.totalLigneForte, s.totalLigneCompact] : s.totalLigneForte;
+  const afficherTTC = doc.taxesAjoutees
+    ? totalTVA > 0 || totalRetenue > 0
+    : Math.round(doc.montantTTC) !== Math.round(doc.montantHT - totalRetenue);
 
   return (
     <CpsPage>
@@ -443,7 +451,7 @@ export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) 
           <Text style={thStyle(s.cPu)}>P.U.</Text>
           <Text style={thStyle(s.cTot)}>Prix total</Text>
         </View>
-        {doc.lignes.length === 0 ? (
+        {doc.lignes.length === 0 && mainOeuvre <= 0 ? (
           <View style={s.tableRow}>
             <Text style={tdStyle(s.cDes)}>Aucune ligne enregistrée.</Text>
           </View>
@@ -453,8 +461,8 @@ export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) 
               key={`${ligne.designation}-${index}`}
               style={
                 compact
-                  ? [s.tableRow, s.tableRowCompact, index === doc.lignes.length - 1 ? s.tableRowLast : {}]
-                  : [s.tableRow, index === doc.lignes.length - 1 ? s.tableRowLast : {}]
+                  ? [s.tableRow, s.tableRowCompact, index === doc.lignes.length - 1 && mainOeuvre <= 0 ? s.tableRowLast : {}]
+                  : [s.tableRow, index === doc.lignes.length - 1 && mainOeuvre <= 0 ? s.tableRowLast : {}]
               }
             >
               <Text style={tdStyle(s.cNum)}>{index + 1}</Text>
@@ -469,6 +477,22 @@ export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) 
             </View>
           ))
         )}
+        {mainOeuvre > 0 ? (
+          <View
+            style={
+              compact
+                ? [s.tableRow, s.tableRowCompact, s.tableRowLast, { backgroundColor: "#f4f2ec" }]
+                : [s.tableRow, s.tableRowLast, { backgroundColor: "#f4f2ec" }]
+            }
+          >
+            <Text style={tdStyle(s.cNum, { color: couleurs.gris })}>—</Text>
+            <Text style={tdStyle(s.cDes, { fontFamily: "Helvetica-Bold" })}>Main-d&apos;œuvre</Text>
+            <Text style={tdStyle(s.cRef, { color: couleurs.gris })}>—</Text>
+            <Text style={tdStyle(s.cQte, { color: couleurs.gris })}>—</Text>
+            <Text style={tdStyle(s.cPu, { color: couleurs.gris })}>—</Text>
+            <Text style={tdStyle(s.cTot)}>{formater(mainOeuvre)}</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={s.bas}>
@@ -488,19 +512,25 @@ export function DocumentCommercialPdf({ doc }: { doc: DocumentCommercialData }) 
           </View>
           {totalTVA > 0 ? (
             <View style={totalLigneStyle}>
-              <Text style={s.totalLabel}>TVA {doc.tvaPourcent ? `(${doc.tvaPourcent} %)` : ""}</Text>
+              <Text style={s.totalLabel}>
+                TVA {doc.tvaPourcent ? `(${String(doc.tvaPourcent).replace(".", ",")} %)` : ""}
+              </Text>
               <Text style={s.totalValeur}>{formater(totalTVA)} FCFA</Text>
             </View>
           ) : null}
           {totalRetenue > 0 ? (
             <View style={totalLigneStyle}>
               <Text style={s.totalLabel}>
-                {doc.libelleRetenue || "IR"} {doc.retenuePourcent ? `(${doc.retenuePourcent} %)` : ""}
+                {doc.libelleRetenue || "IR"}{" "}
+                {doc.retenuePourcent ? `(${String(doc.retenuePourcent).replace(".", ",")} %)` : ""}
               </Text>
-              <Text style={s.totalValeur}>- {formater(totalRetenue)} FCFA</Text>
+              <Text style={s.totalValeur}>
+                {doc.taxesAjoutees ? "" : "- "}
+                {formater(totalRetenue)} FCFA
+              </Text>
             </View>
           ) : null}
-          {Math.round(doc.montantTTC) !== Math.round(doc.montantHT - totalRetenue) ? (
+          {afficherTTC ? (
             <View style={totalLigneStyle}>
               <Text style={s.totalLabel}>MONTANT TTC</Text>
               <Text style={s.totalValeur}>{formater(doc.montantTTC)} FCFA</Text>
