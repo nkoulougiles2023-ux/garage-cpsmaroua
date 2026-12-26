@@ -132,6 +132,8 @@ Captures : `docs/devis/apercus/`
 - `devis-flex-5-bc-lu.png` — BC validé, totaux et ligne MO.
 - `devis-flex-6-devis-apres-proforma.png` — devis rouvert après proforma, TVA retirée, MO 18 000.
 - `devis-flex-9-facture-avec-pieces.png` — facture finale avec pièces du picklist et forfait MO.
+- `prod-devis-form.png`, `prod-devis-lu.png` — production : formulaire et lecture d’un devis créé avec TVA + IR.
+- `prod-devis-poste.png`, `prod-devis-edition.png`, `prod-devis-poste-apres.png` — production : devis accepté rouvert, TVA ajoutée, MO passée à 17 000, proforma et BC synchronisés à 89 820 FCFA.
 
 ---
 
@@ -176,7 +178,7 @@ Captures : `docs/devis/apercus/`
 
 ### Contrôles transverses
 
-- PDF : `pypdf` — devis avec TVA/IR : `TVA (19,25 %) 12 898`, `IR (5,5 %) 3 685`, `MONTANT TTC 83 583` ; après retrait TVA : aucune occurrence de TVA, `IR (5.5 %)` … (libellé désormais « 5,5 % ») ; BC idem ; facture finale avec pièces : `IR (5,5 %) 4 290`, aucune TVA.
+- PDF : `pypdf` — devis avec TVA/IR : `TVA (19,25 %) 12 898`, `IR (5,5 %) 3 685`, `MONTANT TTC 83 583` ; après retrait TVA : aucune occurrence de TVA, `IR (5,5 %)` présent ; BC idem ; facture finale avec pièces : `IR (5,5 %) 4 290`, aucune TVA.
 - Aucune occurrence de « Heures » dans les PDF devis/proforma/facture.
 - `npx tsc --noEmit` : OK. ESLint : seuls les `any` préexistants et un import inutilisé préexistant.
 - Build production : `npm run build` (à reporter au journal de déploiement).
@@ -217,4 +219,13 @@ Captures : `docs/devis/apercus/`
 
 ## 8. Mise en production
 
-À compléter après build/déploiement : commit, déploiement Vercel, vérification production (création/modification de devis, taxes et PDF), et nettoyage final.
+- `npx tsc --noEmit` : OK ; `npm run build` : OK (Next 16, Turbopack).
+- Commit **`a23734f`** (`feat(devis): devis modifiable, main-d'oeuvre forfaitaire et taxes optionnelles`), poussé sur `main`.
+- Déploiement Vercel production **`garage-cpsmaroua-9jsuj6w5j`** : **Ready**, alias `https://garage-cpsmaroua.vercel.app`.
+- Vérification production (26/12/2026) :
+  - Création d’un devis via l’interface contrôleur : 2 lignes (25 000 + 2 × 15 000) + MO 12 000, TVA + IR cochés → `DEV-2026-007` : HT 67 000, TVA **12 898**, IR **3 685**, TTC **83 583** ; PDF 200 (`TVA (19,25 %)`, `IR (5,5 %)`, aucune mention « Heures », ligne MO au pied).
+  - Modification brouillon (MO 15 000, TVA retirée) → HT 70 000, TVA 0, IR 3 850, TTC 73 850 ; acceptation ; modification du devis accepté (MO 16 000) → statut **ACCEPTE** conservé, HT 71 000, IR 3 905, TTC 74 905.
+  - BC prérempli depuis le devis (2 lignes, MO 16 000, IR seul) → `BC-2026-968` : HT 71 000, TVA 0, IR 3 905, TTC 74 905 ; OR → PROFORMA ; proforma `FAC-2026-012` : pièces 55 000, MO 16 000, total 74 905.
+  - Second dossier de contrôle : devis accepté (`DEV-2026-967`, 55 000 + MO 16 000, IR 5,5 %) → proforma existante ; modification du devis (MO 17 000 + TVA cochée) → **devis, BC et proforma synchronisés** : HT 72 000, TVA **13 860**, IR **3 960**, TTC **89 820** ; PDF proforma et BC 200 ; textes `pypdf` : `TVA (19,25 %) 13 860`, `IR (5,5 %) 3 960`, `MONTANT TTC 89 820`, ligne MO au pied ; numéro de proforma conservé.
+  - Nettoyage : aucun OR-2026-967/968/98x, aucun client `TEST DEVIS PROD*` restant ; compteurs base revenus à l’état initial (OR 16, clients 66, devis 6, BC 9, factures 7, picklists 7).
+- Remarque : un premier script E2E production s’est arrêté sur une course de navigation du test (après génération de proforma), sans erreur applicative ; le scénario a été rejoué avec succès sur un dossier de contrôle dédié, puis nettoyé.
