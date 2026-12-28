@@ -38,9 +38,9 @@ Le pont Pure Neem (`kapso_bridge.py`) **ignore** désormais les messages préfix
 
 - **Titre :** `Pont WhatsApp Kapso — CPS Maroua`
 - **ID :** `schedule-ce4e5760-b190-4b02-8c7c-036ce0349c91`
-- **Rythme :** toutes les 15 min, de 7 h à 22 h 45 (Africa/Douala) — même cadence que le pont Pure Neem.
+- **Rythme :** toutes les 15 min, de 7 h 05 à 22 h 50 (Africa/Douala), soit **5 minutes après** le pont Pure Neem (:00/:15/:30/:45) — même cadence, mais décalée pour éviter que les deux scripts renouvellent le jeton OAuth partagé au même instant.
 - **Cible :** cette session (assistant CPS Maroua / garage).
-- **Prompt :** exécute `cps_bridge.py poll` ; si `NO_MESSAGES`, répond `📭 KAPSO CPS: aucun nouveau message.` et s’arrête ; sinon, pour chaque message préfixé CPS, répond via `cps_bridge.py reply <id> "<réponse>"` avec la signature « — Assistant CPS Maroua ». Les messages Pure Neem ne sont pas traités ici.
+- **Prompt :** exécute `cps_bridge.py poll` (chemin complet du script fourni dans le prompt) ; si `NO_MESSAGES`, répond `📭 KAPSO CPS: aucun nouveau message.` et s’arrête ; sinon, pour chaque message préfixé CPS, répond via `cps_bridge.py reply <id> "<réponse>"` avec la signature « — Assistant CPS Maroua ». Les messages Pure Neem ne sont pas traités ici.
 
 ### Message d’activation envoyé
 
@@ -98,7 +98,7 @@ Accusé API : `message_id ec5b0295-6de4-405d-8240-e06640114f5a`, HTTP 200, conve
 - **Préfixe obligatoire** : sans `CPS` / `GARAGE`, le message reste traité par l’assistant Pure Neem. Pour un canal 100 % CPS sans préfixe, il faudra un projet Kapso/numéro séparé ou un autre routage.
 - **Délai** : relève toutes les 15 min, uniquement quand DeepSeek Harness est en marche.
 - **Texte** : les notes vocales et médias sans légende ne sont pas traités (demander une version texte).
-- **OAuth partagé** : le pont CPS réutilise le token de l’application Kapso « Pure Neem DSH ». Révoquer cette application dans Kapso coupe les deux ponts.
+- **OAuth partagé** : le pont CPS réutilise le token de l’application Kapso « Pure Neem DSH ». Révoquer cette application dans Kapso coupe les deux ponts. Les relèves sont décalées de 5 min (Pure Neem : :00/:15/:30/:45 ; CPS : :05/:20/:35/:50) pour limiter les rafraîchissements simultanés ; le renouvellement du jeton n’est pas verrouillé entre processus.
 - **Sécurité** : ne jamais copier le token OAuth, les clés API ou les secrets dans le dépôt, les docs ou les messages. Les fichiers d’état/journaux sont dans `tools/` (non versionné).
 - **Sauvegarde** : l’ancienne version de `kapso_bridge.py` est dans `kapso_bridge.py.bak-20261228-cps`.
 - **Réversibilité** : supprimer la tâche `schedule-ce4e57…` et retirer le filtre CPS de `kapso_bridge.py` remet le fonctionnement Pure Neem d’origine.
@@ -112,7 +112,7 @@ Accusé API : `message_id ec5b0295-6de4-405d-8240-e06640114f5a`, HTTP 200, conve
 - `cps_bridge.py status 5` : lecture MCP OK ; message d’activation visible en sortie dans la conversation NKOULOU.
 - Envois d’activation et de clarification : HTTP 200, identifiants de message retournés (voir §2) ; messages visibles dans `status`.
 - Acquittement de 22 h 10 neutralisé côté Pure Neem (19 messages traités, 0 en attente) pour éviter une réponse hors contexte.
-- Tâche planifiée CPS : créée, active, prochaine exécution **28/12/2026 22:15** (Africa/Douala).
+- Tâche planifiée CPS : créée, active, prochaine exécution **28/12/2026 22:20** (Africa/Douala) ; décalée de 5 min par rapport à Pure Neem pour éviter un renouvellement OAuth simultané. Le prompt utilise le chemin complet du script et de l’éventuel fichier de réponse.
 - **À confirmer par un vrai message** : envoyer « CPS test » sur WhatsApp puis vérifier la réponse après la prochaine relève ; le journal `CPS-KAPSO-BRIDGE.log` et `CPS-KAPSO-STATE.json` l’attesteront.
 
 ---
