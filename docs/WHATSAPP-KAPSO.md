@@ -112,6 +112,7 @@ Accusé API : `message_id ec5b0295-6de4-405d-8240-e06640114f5a`, HTTP 200, conve
 - `cps_bridge.py status 5` : lecture MCP OK ; message d’activation visible en sortie dans la conversation NKOULOU.
 - Envois d’activation et de clarification : HTTP 200, identifiants de message retournés (voir §2) ; messages visibles dans `status`.
 - Acquittement de 22 h 10 neutralisé côté Pure Neem (19 messages traités, 0 en attente) pour éviter une réponse hors contexte.
+- Relève de contrôle le 28/12 à 22 h 14, avec le chemin complet du script : `poll` → `NO_MESSAGES` (aucun message préfixé CPS à ce moment), état `CPS-KAPSO-STATE.json` créé, 0 message en attente ; le curseur `last_inbound_at` n’a pas été avancé, donc le premier message CPS réel sera bien relevé.
 - Tâche planifiée CPS : créée, active, prochaine exécution **28/12/2026 22:20** (Africa/Douala) ; décalée de 5 min par rapport à Pure Neem pour éviter un renouvellement OAuth simultané. Le prompt utilise le chemin complet du script et de l’éventuel fichier de réponse.
 - **À confirmer par un vrai message** : envoyer « CPS test » sur WhatsApp puis vérifier la réponse après la prochaine relève ; le journal `CPS-KAPSO-BRIDGE.log` et `CPS-KAPSO-STATE.json` l’attesteront.
 
